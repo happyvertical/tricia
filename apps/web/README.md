@@ -1,8 +1,8 @@
 # @tricia/web
 
-The Tricia homepage: one static page (SvelteKit, Svelte 5, `adapter-static`,
+The Tricia website: three static pages (SvelteKit, Svelte 5, `adapter-static`,
 TypeScript). It has no trackers, no analytics, no third-party scripts and no
-runtime server. The copy is a draft.
+runtime server.
 
 ## Run it
 
@@ -19,20 +19,18 @@ pnpm --filter @tricia/web preview # serve the built output locally
 
 The site has three pages: the home page (`/`), `/download/` and `/docs/`.
 
-`pnpm build` writes plain files to `apps/web/build`: `index.html`, the
-`_app/` assets and `favicon.svg`. Any static file host can serve that folder.
+`pnpm build` writes plain files to `apps/web/build`: `index.html`,
+`download/index.html`, `docs/index.html`, the `_app/` assets and `favicon.svg`.
 Pages are pre-rendered with trailing slashes.
 
-The illustration on the page is plain HTML and CSS with a small script that
+The illustration on the home page is plain HTML and CSS with a small script that
 steps through it. With reduced motion requested, or without script, all four
 steps are shown at once.
 
-## Hosting options for tricia.happyvertical.com
+## Deployment
 
-Nothing is set up yet. Each option needs a decision from the domain owner.
-
-| Option                 | What it needs                                                                                                                                         |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GitHub Pages           | A Pages source (a deploy workflow publishing `apps/web/build`), a `CNAME` for the domain, and a DNS `CNAME` record pointing at the GitHub Pages host. |
-| Any static host or CDN | A build step running `pnpm build`, the `apps/web/build` folder as the publish directory, and a DNS record pointing the subdomain at the host.         |
-| Own web server         | A copy of `apps/web/build` in the web root, TLS for the subdomain, and a DNS record for it.                                                           |
+Pushes to `main` that touch `apps/web` or workspace manifests (and manual
+`workflow_dispatch` runs) deploy `apps/web/build` to `https://tricia.happyvertical.com`
+via [`.github/workflows/deploy-site.yaml`](../../.github/workflows/deploy-site.yaml),
+syncing to S3 with immutable caching on `_app/immutable/*` and invalidating
+CloudFront.

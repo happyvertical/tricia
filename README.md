@@ -15,14 +15,15 @@ packaged as a desktop app.
 
 ## Status
 
-Tricia is **not released yet**. There is no installer, and signing is not done. Only macOS and
-Linux are planned so far.
+Tricia is **not released yet**. No signed installer has been published to GitHub Releases yet;
+macOS (Apple silicon) and Linux (x64) are configured for the first release.
 
-- **Works in the app shell today:** building and changing lists and fields, calculated fields,
-  reports with a CSV download, drafts you review before publishing, approval for risky changes, and
-  a history with undo.
-- **Being built for Tricia:** spreadsheet import, which is required before she ships, and loading
-  data in bulk.
+- **Works in the app shell today:** importing an `.xlsx` workbook into a reviewed draft (checked
+  against the workbook before anything goes live), building and changing lists and fields,
+  calculated fields, reports with a CSV download, drafts you review before publishing, approval for
+  risky changes, and a history with undo.
+- **Next for Tricia:** cutting the first signed desktop release, refreshing the screenshots below
+  to include workbook import, re-importing into existing tables, and Windows builds.
 - **Planned:** optional cloud services.
 
 The [download page](https://tricia.happyvertical.com/download) explains how to run the app shell
@@ -31,8 +32,8 @@ from source today.
 ## Screenshots
 
 These show the app shell on smrt 0.62.0, in a made-up bakery with invented data. They are not
-Tricia's final look, and spreadsheet import is not in them yet: they will be added to this list when
-it is released. The assistant is off in them because no AI account is connected.
+Tricia's final look, and workbook import (added in smrt afterwards) is not in them yet. The
+assistant is off in them because no AI account is connected.
 
 <img src="docs/screenshots/01-home.png" alt="The home page of an app, with its menu and the assistant panel, which is off" width="800">
 

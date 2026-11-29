@@ -2,7 +2,7 @@
   <title>Download Tricia (not released yet)</title>
   <meta
     name="description"
-    content="There is no Tricia installer yet. This page explains what exists today and how to run the app shell Tricia is built on from source."
+    content="No signed Tricia installer is published yet. This page explains what exists today and how to run the app shell Tricia is built on from source."
   />
 </svelte:head>
 
@@ -10,24 +10,23 @@
   <h1>Download</h1>
 
   <p class="note">
-    <strong>There is nothing to download yet.</strong> Tricia has no release and no installer.
-    Signing is not done. When a signed release exists, this page will list installers for each
-    platform. Only macOS and Linux are planned so far.
+    <strong>No installer is published yet.</strong> Desktop packaging and signing are configured for
+    macOS (Apple silicon) and Linux (x64), and this page will list installers as soon as the first
+    signed release is cut.
   </p>
 
   <h2 id="run">Run the app shell from source</h2>
   <p>
     Tricia is the <a href="https://github.com/happyvertical/smrt">smrt</a> app shell with its
-    built-in assistant, packaged as a desktop app. You can run the app shell today. It is not
-    branded Tricia yet, and spreadsheet import is not in it. You build it yourself, and that takes a
-    while.
+    built-in assistant and workbook import, packaged as a desktop app. You can run the app shell
+    from source today. You build it yourself, and that takes a while.
   </p>
-  <p>You need Node 26, pnpm 11 and git. The commands below use smrt release 0.62.0.</p>
+  <p>You need Node 26, pnpm 11 and git. The commands below use smrt release 0.74.0.</p>
 
   <h3>Build</h3>
   <pre><code>git clone https://github.com/happyvertical/smrt
 cd smrt
-git checkout v0.62.0
+git checkout v0.74.0
 pnpm install
 pnpm turbo run build \
   --filter='@happyvertical/smrt-app-shell...' \
@@ -53,8 +52,8 @@ node build</code></pre>
 
   <h2 id="later">When a release exists</h2>
   <p>
-    Releases and the update feed will be published on
-    <a href="https://github.com/happyvertical/tricia/releases">GitHub</a>. Optional cloud services
-    are planned and not built.
+    Signed installers and the update feed will be published on
+    <a href="https://github.com/happyvertical/tricia/releases">GitHub Releases</a>. Optional cloud
+    services are planned and not built.
   </p>
 </main>

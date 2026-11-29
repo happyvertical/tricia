@@ -2,16 +2,16 @@
   <title>Tricia documentation</title>
   <meta
     name="description"
-    content="How the Tricia app shell works today: getting started, drafts and publishing, the assistant, approvals and undo, calculated fields and reports."
+    content="How the Tricia app shell works today: getting started, importing a spreadsheet, drafts and publishing, the assistant, approvals and undo, calculated fields and reports."
   />
 </svelte:head>
 
 <main id="main" class="wrap page">
   <h1>Documentation</h1>
   <p>
-    This describes the app shell that Tricia is built on, as it works today. Tricia has no release
-    yet, and spreadsheet import is not in it. The screenshots in the
-    <a href="https://github.com/happyvertical/tricia#readme">README</a> show the same screens.
+    This describes the app shell that Tricia is built on, as it works today on smrt 0.74.0. Tricia
+    has no signed installer release yet. The screenshots in the
+    <a href="https://github.com/happyvertical/tricia#readme">README</a> show the main screens.
   </p>
 
   <nav aria-label="On this page">
@@ -29,19 +29,19 @@
 
   <h2 id="start">Getting started</h2>
   <p>
-    There is no installer yet. To run the app shell yourself, follow the steps on the
+    There is no published installer yet. To run the app shell yourself, follow the steps on the
     <a href="/download/#run">download page</a>. Then:
   </p>
   <ol>
     <li>Open the one-time setup link and enter your name and email to create the owner. You are the only user.</li>
     <li>
       The welcome page asks you to connect an AI: Claude Code, a ChatGPT sign-in, Codex, or an API
-      key under Advanced. You can skip it. Without one the assistant stays off, and the rest of the
-      app works.
+      key under Advanced. You can skip it. Without one the assistant and workbook import stay off,
+      and the rest of the app works.
     </li>
     <li>
-      A new app is empty. Ask the assistant to build what you need. That needs the AI connection
-      from the previous step.
+      Import an existing <code>.xlsx</code> workbook, or ask the assistant to build what you need.
+      Both use the AI connection from the previous step.
     </li>
   </ol>
   <p>
@@ -50,10 +50,35 @@
 
   <h2 id="import">Importing a spreadsheet</h2>
   <p>
-    <strong>Not available yet.</strong> Building an app from a spreadsheet is what Tricia is being
-    built for, and it is required before she ships. When it is released, this section will explain
-    how to choose a workbook, review the app Tricia proposes, and what the size limits are.
+    Open <strong>Import</strong> (<code>/import</code>) and choose an <code>.xlsx</code> workbook.
+    Importing needs a connected AI account and no unapplied changes already waiting.
   </p>
+  <p>
+    Tricia profiles the workbook and sends only its structure, formulas and a handful of sample
+    rows to your AI provider — never the whole file — to propose tables, typed fields, links between
+    tables, and calculated fields. She then loads the rows into a held draft and checks row counts,
+    numeric totals and values against the workbook.
+  </p>
+  <ul>
+    <li>
+      <strong>Size limits:</strong> workbooks up to <strong>25 MiB</strong> and
+      <strong>250,000 cells</strong> by default. You can adjust the cell limit between
+      <strong>1,000</strong> and <strong>2,000,000</strong> under <code>/settings/import</code>.
+      Very wide or complex workbooks whose structural summary exceeds 120,000 characters are
+      refused rather than truncated.
+    </li>
+    <li>
+      <strong>Formulas and proof:</strong> formulas that cannot be translated keep their saved
+      values as plain columns and are listed under <em>Formulas not translated</em>. If a load fails
+      its proof, the draft is discarded and your live app is untouched.
+    </li>
+    <li>
+      <strong>Publishing:</strong> review the proposed tables, row counts, findings and proof, then
+      apply and approve the waiting changes to make them live, or choose <strong>Discard</strong> to
+      drop the import. Importing builds new tables; re-importing into existing tables is not built
+      yet.
+    </li>
+  </ul>
 
   <h2 id="draft">Reviewing and publishing</h2>
   <p>
@@ -63,8 +88,9 @@
   </p>
   <p>
     <strong>Review and publish</strong> lists what the draft would add, remove, change and archive.
-    Publishing is a risky change, so it waits for your approval (see below). Records you add in a
-    draft are thrown away when you publish. <strong>Discard</strong> drops the draft.
+    Publishing is a risky change, so it waits for your approval (see below). Manual test records
+    you add in a draft are thrown away when you publish, whereas records from a verified workbook
+    import are applied with its changes. <strong>Discard</strong> drops the draft.
   </p>
 
   <h2 id="assistant">Changing your app with the assistant</h2>
@@ -104,7 +130,10 @@
 
   <h2 id="faq">FAQ</h2>
   <h3>Can I download Tricia?</h3>
-  <p>No. There is no release or installer yet. See the <a href="/download/">download page</a>.</p>
+  <p>
+    Not as a packaged installer yet. No signed release has been published. See the
+    <a href="/download/">download page</a> to run from source today.
+  </p>
   <h3>Where is my data?</h3>
   <p>In a local database on your own computer, in the data folder you chose.</p>
   <h3>Whose AI account does the assistant use?</h3>
@@ -114,10 +143,11 @@
   </p>
   <h3>Do I need an AI account to use the app?</h3>
   <p>
-    No. Without one the assistant is off, and you can still use your lists, forms and reports.
+    Not to use an existing app. Without one the assistant and workbook import are off, and you can
+    still use your lists, forms and reports.
   </p>
   <h3>Which systems does it run on?</h3>
-  <p>macOS and Linux only so far.</p>
+  <p>macOS (Apple silicon) and Linux (x64) so far.</p>
   <h3>Are there cloud services?</h3>
   <p>Optional cloud services are planned. None are built.</p>
 </main>
