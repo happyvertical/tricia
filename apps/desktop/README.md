@@ -19,31 +19,34 @@ pnpm build
 ```
 
 To bundle the runtime and build an installer, follow "Building an installer" in the smrt-desktop
-README. The [Desktop workflow](../../.github/workflows/desktop.yml) does this on every pull request
-for macOS (Apple silicon) and Linux (x64), unsigned, with a launch smoke test.
+README. The [Desktop workflow](../../.github/workflows/desktop.yml) does this on pull requests and
+`main` pushes that touch `apps/desktop` or the workflow, for macOS (Apple silicon) and Linux (x64),
+unsigned, with a launch smoke test.
 
 ## Upgrade smrt
 
-Set every `@happyvertical/smrt-*` version in `package.json` to the same release, then update the
-versions in `pnpm-workspace.yaml` and, in the Desktop workflow, `smrt_desktop_version` and the
-pinned commit.
+Set every `@happyvertical/smrt-*` version in `package.json` to the same release, run
+`pnpm install --ignore-scripts` in `apps/desktop` to refresh `pnpm-lock.yaml`, and update
+`smrt_desktop_version` and the tagged workflow commit in `.github/workflows/desktop.yml`.
+Renovate's custom manager in [`renovate.json`](../../renovate.json) keeps `smrt_desktop_version` in
+step with `@happyvertical/smrt-desktop`.
 
 ## Release
 
-Nothing has been released. A release is a manual run of the Desktop workflow from `main` with
-"release" ticked, and it refuses to start until all of these exist:
+A signed release is a manual run of the [Desktop workflow](../../.github/workflows/desktop.yml)
+from `main` with `release` ticked. It fails closed unless every release input is present:
 
-- a `desktop-release` environment with a required reviewer, no admin bypass, and `main` as its only
-  deployment branch;
-- its secrets: `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`,
-  `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`, `TAURI_SIGNING_PRIVATE_KEY` and
-  `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`;
-- `updaterPublicKey` in `smrt-desktop.json`, the public half of that updater key.
+- Product identity in `smrt-desktop.json`: `productId` (`tricia`), `bundleId`
+  (`com.happyvertical.tricia`), `displayName` (`Tricia`), and `updaterPublicKey` (minisign key ID
+  `9100CCAB173F4804`). Note that `bundleId` cannot be changed cleanly once people have installed the
+  first release.
+- Protected `desktop-release` GitHub environment (`main` only, required reviewer, no admin bypass)
+  holding `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`,
+  `APPLE_PASSWORD`, `APPLE_TEAM_ID`, `TAURI_SIGNING_PRIVATE_KEY`, and
+  `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
 
-**Placeholders to settle before any release.** The product identity is not decided: `bundleId` is
-`invalid.example.tricia-placeholder`, and `productId` and `displayName` are provisional.
-`updaterPublicKey` is left out, because the file's format has no way to mark a key as a placeholder.
-The release preflight refuses the placeholder bundle identifier. Choose it carefully: it cannot be
-changed cleanly once people have installed the app.
+When approved, the workflow builds, signs, notarizes, verifies updater signatures against
+`updaterPublicKey`, and publishes the installers and `latest.json` update feed to this repository's
+GitHub Releases.
 
 The icons are generated from the homepage's favicon with `tauri icon` and can be replaced.

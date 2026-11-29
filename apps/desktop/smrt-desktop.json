@@ -1,8 +1,9 @@
 {
   "version": 1,
   "productId": "tricia",
-  "bundleId": "invalid.example.tricia-placeholder",
+  "bundleId": "com.happyvertical.tricia",
   "displayName": "Tricia",
+  "updaterPublicKey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkxMDBDQ0FCMTczRjQ4MDQKUldRRVNEOFhxOHdBa2VEVkhIS0VCb3Z1R0dzNlBGelpXL01GcUF3NGRRclFmdDJ4dVZDemVRcWMK",
   "bridge": { "envPrefix": "TRICIA", "mcpPath": "/mcp" },
   "sidecar": {
     "healthRoute": "/api/_runtime/health",

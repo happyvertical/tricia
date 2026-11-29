@@ -2,7 +2,7 @@
   "name": "tricia",
   "private": true,
   "license": "MIT",
-  "description": "Tricia: homepage now, desktop app releases and update feed later.",
+  "description": "Tricia: the smrt app shell packaged as a desktop app, plus tricia.happyvertical.com.",
   "packageManager": "pnpm@11.25.0",
   "engines": {
     "node": ">=26",
