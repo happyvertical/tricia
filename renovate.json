@@ -7,7 +7,7 @@
       "description": "Keep smrt_desktop_version in .github/workflows/desktop.yml in step with @happyvertical/smrt-desktop",
       "managerFilePatterns": ["/^\\.github/workflows/desktop\\.ya?ml$/"],
       "matchStrings": [
-        "smrt_desktop_version:\\s*['\"]?(?<currentValue>\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?)['\"]?\\s*$"
+        "smrt_desktop_version:[ \\t]*['\"]?(?<currentValue>\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?)['\"]?[ \\t]*(?:\\r?\\n|$)"
       ],
       "depNameTemplate": "@happyvertical/smrt-desktop",
       "datasourceTemplate": "npm"

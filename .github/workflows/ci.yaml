@@ -60,3 +60,15 @@ jobs:
           node "$preflight" \
             --config apps/desktop/smrt-desktop.json \
             --inputs apps/desktop apps/desktop/node_modules/@happyvertical/smrt-app-cli/dist/bin/smrt-mcp-bridge.mjs
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const pkg = JSON.parse(readFileSync("apps/desktop/package.json", "utf8"));
+            const renovate = JSON.parse(readFileSync("renovate.json", "utf8"));
+            const wf = readFileSync(".github/workflows/desktop.yml", "utf8");
+            const matches = [...wf.matchAll(new RegExp(renovate.customManagers[0].matchStrings[0], "g"))];
+            const expected = pkg.devDependencies["@happyvertical/smrt-desktop"];
+            if (matches.length !== 1 || matches[0].groups?.currentValue !== expected) {
+              console.error("Renovate customManager failed to extract expected smrt_desktop_version:", expected, matches.map((m) => m.groups));
+              process.exit(1);
+            }
+          '
