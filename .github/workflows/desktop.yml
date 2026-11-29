@@ -1,13 +1,21 @@
 name: Desktop
 
-# Pull requests build unsigned installers and run the launch smoke test. A signed
-# release happens only on a manual run from main with "release" ticked. Create
-# and protect the `desktop-release` environment before the first one: a run
-# against a missing environment creates it unprotected, and the guard refuses.
+# Pull requests and desktop changes on main build unsigned installers and run
+# the launch smoke test. A signed release happens only on a manual run from main
+# with "release" ticked, gated by the protected `desktop-release` environment.
 on:
   pull_request:
     branches:
       - main
+    paths:
+      - "apps/desktop/**"
+      - ".github/workflows/desktop.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/desktop/**"
+      - ".github/workflows/desktop.yml"
   workflow_dispatch:
     inputs:
       release:
@@ -23,18 +31,18 @@ permissions:
 
 concurrency:
   group: desktop-${{ github.ref }}
-  # Never cancel a release mid-publish.
+  # Never cancel a release or post-merge build mid-run.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   desktop:
-    # Pinned to the commit tagged v0.73.0, matching apps/desktop's lockfile.
-    uses: happyvertical/smrt/.github/workflows/desktop-consumer-build.yml@d0db154ac0540afef05bfab1e523861020bada12
+    # Pinned to v0.74.0, matching apps/desktop's lockfile and smrt_desktop_version.
+    uses: happyvertical/smrt/.github/workflows/desktop-consumer-build.yml@13a3d0c56361857b099389e3d39e409ee5c13cec # v0.74.0
     with:
       app_dir: apps/desktop
       targets: aarch64-apple-darwin,x86_64-unknown-linux-gnu
       bridge_path: apps/desktop/node_modules/@happyvertical/smrt-app-cli/dist/bin/smrt-mcp-bridge.mjs
-      smrt_desktop_version: 0.73.0
+      smrt_desktop_version: 0.74.0
       release: ${{ github.event_name == 'workflow_dispatch' && inputs.release }}
     # The signing secrets live in this repository's `desktop-release` environment.
     secrets: inherit
