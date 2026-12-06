@@ -90,10 +90,12 @@ See [`apps/web/README.md`](apps/web/README.md) for details.
 
 ## Contributing and issues
 
-Please [open an issue](https://github.com/happyvertical/tricia/issues) to report a problem or
-suggest a change, and open a pull request against `main` with checks passing (`pnpm lint`,
-`pnpm typecheck`, `pnpm build`). Changes to the app shell itself belong in the
-[smrt repository](https://github.com/happyvertical/smrt).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. For help, see
+[SUPPORT.md](SUPPORT.md) (best effort, no SLA) or ask in
+[Discussions](https://github.com/happyvertical/tricia/discussions). Report bugs and request
+features in [Issues](https://github.com/happyvertical/tricia/issues/new/choose). Report
+vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Changes to the app shell
+itself belong in the [smrt repository](https://github.com/happyvertical/smrt).
 
 ## Licence
 
