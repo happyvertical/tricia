@@ -51,4 +51,15 @@ When approved, the workflow builds, signs, notarizes, verifies updater signature
 `updaterPublicKey`, and publishes the installers and `latest.json` update feed to this repository's
 GitHub Releases.
 
+### Release event to Work
+
+Publishing a GitHub release runs the
+[Work Release Events workflow](../../.github/workflows/work-release-events.yml), which sends a
+signed `package-publish` event (product `tricia`, version from the tag, changelog from the release
+notes, release URL) to Work's `/api/public/release-events`. Work drafts a social post for the
+owner's approval queue. The workflow never fails a release and skips with a notice when the
+`WORK_RELEASE_EVENT_SECRET` Actions secret is absent; the owner adds that secret. Releases created
+by another workflow with the default `GITHUB_TOKEN` do not trigger it, so run it manually with the
+tag. Test the sender with `node --test scripts/` from the repository root.
+
 The icons are generated from the homepage's favicon with `tauri icon` and can be replaced.
