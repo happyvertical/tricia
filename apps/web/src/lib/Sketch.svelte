@@ -66,8 +66,8 @@
   }}
 >
   <p class="note">
-    An illustration of the idea, made of plain HTML. It is not a recording of the product, and the
-    spreadsheet step is not built yet.
+    An illustration of the idea, made of plain HTML, not a recording of the screen. Screenshots of
+    the app shell are in the README.
   </p>
 
   <div class="controls">
@@ -96,7 +96,8 @@
         </figcaption>
 
         <!-- svelte-ignore a11y_no_noninteractive_tabindex (a sideways-scrolling region must be reachable by keyboard) -->
-          <div class="window" role="region" aria-label={f.title} tabindex="0">
+        <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: sideways-scrolling region must be reachable by keyboard -->
+        <section class="window" aria-label={f.title} tabindex="0">
           {#if f.id === 'sheet'}
             <table class="grid messy">
               <caption class="sr">A spreadsheet with inconsistent values</caption>
@@ -154,7 +155,7 @@
             </div>
             <p class="hint">Once approved, the change goes in the history and can usually be undone.</p>
           {/if}
-        </div>
+        </section>
       </figure>
     {/each}
   </div>

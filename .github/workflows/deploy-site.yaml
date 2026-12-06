@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "apps/web/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/deploy-site.yaml"
   workflow_dispatch:
 
 permissions:
@@ -34,8 +40,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
       - name: Build
-        run: pnpm build
+        run: pnpm --filter @tricia/web build
 
       - name: Configure AWS credentials
         if: hashFiles('apps/web/build/index.html') != ''
