@@ -6,6 +6,7 @@
   import * as publicEnv from '$app/env/public';
   import { afterNavigate } from '$app/navigation';
   import { page } from '$app/state';
+  import { canonicalUrl, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from '../lib/site';
   import type { LayoutProps } from './$types';
 
   let { data, children }: LayoutProps = $props();
@@ -20,6 +21,22 @@
   });
 </script>
 
+<svelte:head>
+  <link rel="canonical" href={canonicalUrl(page.url.pathname)} />
+  <meta property="og:site_name" content={SITE_NAME} />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={SITE_TITLE} />
+  <meta property="og:description" content={SITE_DESCRIPTION} />
+  <meta property="og:url" content={canonicalUrl(page.url.pathname)} />
+  <meta property="og:image" content={OG_IMAGE.url} />
+  <meta property="og:image:width" content={String(OG_IMAGE.width)} />
+  <meta property="og:image:height" content={String(OG_IMAGE.height)} />
+  <meta property="og:image:alt" content={OG_IMAGE.alt} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content={OG_IMAGE.url} />
+  <meta name="twitter:image:alt" content={OG_IMAGE.alt} />
+</svelte:head>
+
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="top">
@@ -28,7 +45,8 @@
     <nav aria-label="Site">
       <a href="/download/">Download</a>
       <a href="/docs/">Documentation</a>
-      <a href="/docs/#privacy">Privacy</a>
+      <a href="/about/">About</a>
+      <a href="/support/">Support</a>
       <a href={repo}>Source on GitHub</a>
     </nav>
   </div>
@@ -40,8 +58,17 @@
   <div class="wrap">
     <p>
       Tricia by HappyVertical. No sign-up required; site analytics use no cookies and desktop error
-      reports are off until you opt in. <a href="/docs/#privacy">Privacy details</a>.
+      reports are off until you opt in. <a href="/privacy/">Privacy details</a>.
     </p>
+    <nav class="legal" aria-label="Footer">
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="/about/">About</a>
+      <a href="/support/">Support</a>
+      <a href="/changelog/">Changelog</a>
+      <a href="/brand/">Brand</a>
+      <a href={repo}>GitHub</a>
+    </nav>
   </div>
 </footer>
 
@@ -88,5 +115,13 @@
   }
   .foot p {
     margin: 0;
+  }
+  .legal {
+    margin-top: 1rem;
+    gap: 0.5rem 1.25rem;
+  }
+  .legal a {
+    display: inline-block;
+    padding-block: 0.25rem;
   }
 </style>
