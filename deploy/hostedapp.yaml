@@ -47,6 +47,13 @@ spec:
           value: production
         - name: PORT
           value: "3000"
+        # Behind the platform proxy the per-IP rate limits on /api/support and
+        # /api/desktop-errors need the real client address. Set XFF_DEPTH to the
+        # number of trusted proxy hops in front of the pool (confirm in the iac review).
+        - name: ADDRESS_HEADER
+          value: x-forwarded-for
+        - name: XFF_DEPTH
+          value: "1"
         # Binding-generated variables (below) are injected and not listed here.
       probes:
         readiness:

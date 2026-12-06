@@ -14,8 +14,9 @@ COPY apps/web/package.json apps/web/package.json
 COPY tools/screenshots/package.json tools/screenshots/package.json
 RUN --mount=type=cache,id=tricia-pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 COPY apps/web apps/web
-RUN pnpm --filter @tricia/web build \
+RUN --mount=type=cache,id=tricia-pnpm,target=/pnpm/store pnpm --filter @tricia/web build \
   && pnpm --filter @tricia/web deploy --legacy --prod /prod \
+  && rm -rf /prod/build \
   && cp -r apps/web/build /prod/build
 
 FROM ${NODE_IMAGE} AS runtime
