@@ -23,6 +23,7 @@
       <li><a href="#approvals">Approvals and undo</a></li>
       <li><a href="#calculated">Calculated fields</a></li>
       <li><a href="#reports">Reports</a></li>
+      <li><a href="#privacy">Privacy, analytics and error reporting</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
   </nav>
@@ -101,6 +102,29 @@
     <strong>Table</strong>, choose <strong>Run again</strong> to refresh it, or
     <strong>Download CSV</strong>.
   </p>
+
+  <h2 id="privacy">Privacy, analytics and error reporting</h2>
+  <ul>
+    <li>
+      <strong>Desktop error reports (strictly opt-in):</strong> The desktop app reports nothing by
+      default. Crash and error reporting stays off until you explicitly turn it on in Support
+      &amp; Privacy settings, and turning it off stops reporting immediately. When enabled, reports
+      carry only the redacted exception (error type and base file names, with error messages and
+      paths stripped) — never your spreadsheets, database contents, request data, user identity, or
+      breadcrumbs.
+    </li>
+    <li>
+      <strong>Problem reports:</strong> Submitting a problem from the desktop app sends only what
+      you enter, any screenshot you choose to attach, and the app version, platform, and update
+      status shown before you send.
+    </li>
+    <li>
+      <strong>Website analytics and server errors:</strong> When configured, this website records
+      cookieless page views using only route templates (never query strings, fragments, or visitor
+      cookies). Website error reports carry only the redacted exception with route template, HTTP
+      method, and status tags — no request data, user identity, or breadcrumbs.
+    </li>
+  </ul>
 
   <h2 id="faq">FAQ</h2>
   <h3>Can I download Tricia?</h3>

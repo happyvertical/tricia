@@ -1,8 +1,7 @@
 # @tricia/web
 
-The Tricia homepage: one static page (SvelteKit, Svelte 5, `adapter-static`,
-TypeScript). It has no trackers, no analytics, no third-party scripts and no
-runtime server. The copy is a draft.
+The Tricia website and hosted support/error relay (`https://tricia.happyvertical.com`),
+built on SvelteKit 3, Svelte 5, `@sveltejs/adapter-node`, and `@happyvertical/smrt-product-kit`.
 
 ## Run it
 
@@ -11,28 +10,36 @@ From the repository root (Node 26, pnpm 11):
 ```sh
 pnpm install
 pnpm dev                          # dev server
-pnpm build                        # writes apps/web/build
-pnpm --filter @tricia/web preview # serve the built output locally
+pnpm test                         # unit and relay route tests
+pnpm typecheck                    # svelte-kit sync + svelte-check
+pnpm build                        # writes Node server to apps/web/build
 ```
+
+## Features & Environment Bindings
+
+Every product-kit feature is disabled when its variables are unset:
+
+- **In-app support relay (`/api/support/[...path]`):** Powered by
+  `@happyvertical/smrt-product-kit/support`. Configured via `WORK_SUPPORT_URL`,
+  `WORK_SUPPORT_PRODUCT_KEY`, and `WORK_SUPPORT_SECRET` (`support` binding).
+  Admin routes are not mounted; desktop installs use guest sessions.
+- **Opt-in desktop error relay (`POST /api/desktop-errors`):** Rate-limited
+  endpoint accepting only already-redacted `DesktopErrorReport` payloads from
+  `@happyvertical/smrt-product-kit/desktop` and forwarding them server-side when
+  `GLITCHTIP_DSN` is set. No DSN or secret is ever embedded in `apps/desktop`.
+- **Hosted error reporting (`hooks.server.ts`, `hooks.client.ts`):** Powered by
+  `@happyvertical/smrt-product-kit/errors` (`GLITCHTIP_DSN`, `PUBLIC_GLITCHTIP_DSN`,
+  `errors` binding). Sends only redacted exceptions (`sendDefaultPii: false`).
+- **Cookieless page-view analytics (`+layout.server.ts`, `+layout.svelte`):**
+  Powered by `@happyvertical/smrt-product-kit/analytics` (`MATOMO_URL`,
+  `MATOMO_SITE_ID`, or `PUBLIC_MATOMO_URL`, `PUBLIC_MATOMO_SITE_ID`, `analytics`
+  binding). Reports static route templates only, with no cookies.
+- **Health check (`GET /healthz`):** Readiness/liveness endpoint for hosted deployments.
 
 ## Output
 
-The site has three pages: the home page (`/`), `/download/` and `/docs/`.
-
-`pnpm build` writes plain files to `apps/web/build`: `index.html`, the
-`_app/` assets and `favicon.svg`. Any static file host can serve that folder.
-Pages are pre-rendered with trailing slashes.
-
-The illustration on the page is plain HTML and CSS with a small script that
-steps through it. With reduced motion requested, or without script, all four
-steps are shown at once.
-
-## Hosting options for tricia.happyvertical.com
-
-Nothing is set up yet. Each option needs a decision from the domain owner.
-
-| Option                 | What it needs                                                                                                                                         |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GitHub Pages           | A Pages source (a deploy workflow publishing `apps/web/build`), a `CNAME` for the domain, and a DNS `CNAME` record pointing at the GitHub Pages host. |
-| Any static host or CDN | A build step running `pnpm build`, the `apps/web/build` folder as the publish directory, and a DNS record pointing the subdomain at the host.         |
-| Own web server         | A copy of `apps/web/build` in the web root, TLS for the subdomain, and a DNS record for it.                                                           |
+`pnpm build` writes the Node server to `apps/web/build` (`node apps/web/build`),
+defaulting `BODY_SIZE_LIMIT` to `15728640` (15 MiB) so screenshot attachments up
+to the support kit's 14 MiB request cap succeed without hitting adapter-node's
+512 KiB default.
+Pages are `/`, `/download/`, and `/docs/` (with `/docs/#privacy`), all with trailing slashes.

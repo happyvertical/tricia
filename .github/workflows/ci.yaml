@@ -32,6 +32,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # apps/desktop is a standalone project with its own lockfile.
+      - name: Install desktop dependencies
+        run: pnpm --dir apps/desktop install --frozen-lockfile --ignore-scripts
+
       - name: Lint
         run: pnpm lint
 
@@ -40,3 +44,9 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Build desktop
+        run: pnpm --dir apps/desktop build
+
+      - name: Test
+        run: pnpm test

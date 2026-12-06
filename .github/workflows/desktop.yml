@@ -28,13 +28,13 @@ concurrency:
 
 jobs:
   desktop:
-    # Pinned to the commit tagged v0.73.0, matching apps/desktop's lockfile.
-    uses: happyvertical/smrt/.github/workflows/desktop-consumer-build.yml@d0db154ac0540afef05bfab1e523861020bada12
+    # Pinned to the commit tagged v0.76.1, matching apps/desktop's lockfile.
+    uses: happyvertical/smrt/.github/workflows/desktop-consumer-build.yml@c5dd13fe36abb2c2063e0ea46c450c1f56799700 # v0.76.1
     with:
       app_dir: apps/desktop
       targets: aarch64-apple-darwin,x86_64-unknown-linux-gnu
       bridge_path: apps/desktop/node_modules/@happyvertical/smrt-app-cli/dist/bin/smrt-mcp-bridge.mjs
-      smrt_desktop_version: 0.73.0
+      smrt_desktop_version: 0.76.1
       release: ${{ github.event_name == 'workflow_dispatch' && inputs.release }}
     # The signing secrets live in this repository's `desktop-release` environment.
     secrets: inherit
