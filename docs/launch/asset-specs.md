@@ -52,16 +52,16 @@ Status: not produced. Notes for the ergot video tool:
 
 Status: not produced. Needs design tool (Pencil or similar). Brand tokens only.
 
-| Template | Size | Notes |
-| --- | --- | --- |
-| Square post | 1080x1080 | 1:1 feed; keep text inside 80 px margins |
-| Portrait post | 1080x1350 | 4:5; margins 80 px |
-| Story/Short | 1080x1920 | 9:16; keep text and logo out of top 250 px and bottom 340 px (proposed safe zones; verify against each platform's current guide, unverified) |
-| Landscape / video | 1920x1080 | 16:9; title safe margin 96 px |
-| Display ad | 300x250 | proposal only; no spend without owner say-so |
-| Leaderboard | 728x90 | proposal only |
-| Mobile banner | 320x50 | proposal only |
-| Social share image | 1200x630 | for the site's link previews; not requested but useful |
+| Template           | Size      | Notes                                                                                                                                        |
+| ------------------ | --------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Square post        | 1080x1080 | 1:1 feed; keep text inside 80 px margins                                                                                                     |
+| Portrait post      | 1080x1350 | 4:5; margins 80 px                                                                                                                           |
+| Story/Short        | 1080x1920 | 9:16; keep text and logo out of top 250 px and bottom 340 px (proposed safe zones; verify against each platform's current guide, unverified) |
+| Landscape / video  | 1920x1080 | 16:9; title safe margin 96 px                                                                                                                |
+| Display ad         | 300x250   | proposal only; no spend without owner say-so                                                                                                 |
+| Leaderboard        | 728x90    | proposal only                                                                                                                                |
+| Mobile banner      | 320x50    | proposal only                                                                                                                                |
+| Social share image | 1200x630  | for the site's link previews; not requested but useful                                                                                       |
 
 Each template: light and dark variant, mark plus "Tricia by HappyVertical", one headline, one screenshot or illustration, editable text layers.
 
@@ -69,14 +69,14 @@ Each template: light and dark variant, mark plus "Tricia by HappyVertical", one 
 
 Status: not produced. Needs the AI account connected and a real recorded session.
 
-| Time | Scene | Caption |
-| --- | --- | --- |
-| 0-5 s | Bakery spreadsheet in a sheet app (invented data) | "Your business runs on a spreadsheet." |
-| 5-15 s | Import page, choose workbook, proposed tables and proof | "Tricia proposes the tables and checks them against your sheet." |
-| 15-25 s | Orders list and form, calculated Total | "Real lists and forms. The total works itself out." |
-| 25-35 s | Sales by customer report, Table, Download CSV | "Reports, with CSV download." |
-| 35-48 s | Ask the assistant for a field; draft review; Approve card | "Changes wait in a draft. Risky ones wait for you." |
-| 48-55 s | History, Undo this change | "Changes are kept. The latest can usually be undone." |
-| 55-60 s | End card | "Tricia by HappyVertical. Open source." plus status line |
+| Time    | Scene                                                     | Caption                                                          |
+| ------- | --------------------------------------------------------- | ---------------------------------------------------------------- |
+| 0-5 s   | Bakery spreadsheet in a sheet app (invented data)         | "Your business runs on a spreadsheet."                           |
+| 5-15 s  | Import page, choose workbook, proposed tables and proof   | "Tricia proposes the tables and checks them against your sheet." |
+| 15-25 s | Orders list and form, calculated Total                    | "Real lists and forms. The total works itself out."              |
+| 25-35 s | Sales by customer report, Table, Download CSV             | "Reports, with CSV download."                                    |
+| 35-48 s | Ask the assistant for a field; draft review; Approve card | "Changes wait in a draft. Risky ones wait for you."              |
+| 48-55 s | History, Undo this change                                 | "Changes are kept. The latest can usually be undone."            |
+| 55-60 s | End card                                                  | "Tricia by HappyVertical. Open source." plus status line         |
 
 GIF cut: scenes 3 and 5 only, under 10 s, under 5 MB, 1280 px wide.

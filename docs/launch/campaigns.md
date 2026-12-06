@@ -4,14 +4,14 @@ Status of every campaign: `to create in Work when credential works`. Nothing is 
 
 Standard Work /app/marketing keys. UTM rule: `utm_campaign=<campaignKey>` (see [creative-brief.md](creative-brief.md)).
 
-| Key | Purpose | First content ideas | Status |
-| --- | --- | --- | --- |
-| tricia-launch | Official launch announcement, only after a published signed release | Announcement drafts in [announcement-drafts.md](announcement-drafts.md); 60-90 s workflow clip; launch article | to create in Work when credential works |
-| tricia-test | Proposal only: a possible small paid micro-test after unpaid channels show interest | See proposal below | proposal only; to create in Work when credential works; zero budget |
-| tricia-social | Ongoing feature and build-in-public posts under HappyVertical | The three build-in-public posts; one post per notable merge, citing the PR | to create in Work when credential works |
-| tricia-educational | Teach the problem space without selling | "From workbook to app: what a proof against your sheet means"; "Why risky changes wait for approval"; spreadsheet-to-app walkthrough using the bakery | to create in Work when credential works |
-| tricia-lifecycle | Messages to people who opted in (waitlist or release watchers) | Welcome note; "first release is out" note; update note; none until an opt-in list and sending domain exist | to create in Work when credential works |
-| tricia-house | Owned surfaces: README, site, docs, repo, release notes | README and homepage links tagged for attribution; docs cross-links; release notes template | to create in Work when credential works |
+| Key                | Purpose                                                                             | First content ideas                                                                                                                                   | Status                                                              |
+| ------------------ | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| tricia-launch      | Official launch announcement, only after a published signed release                 | Announcement drafts in [announcement-drafts.md](announcement-drafts.md); 60-90 s workflow clip; launch article                                        | to create in Work when credential works                             |
+| tricia-test        | Proposal only: a possible small paid micro-test after unpaid channels show interest | See proposal below                                                                                                                                    | proposal only; to create in Work when credential works; zero budget |
+| tricia-social      | Ongoing feature and build-in-public posts under HappyVertical                       | The three build-in-public posts; one post per notable merge, citing the PR                                                                            | to create in Work when credential works                             |
+| tricia-educational | Teach the problem space without selling                                             | "From workbook to app: what a proof against your sheet means"; "Why risky changes wait for approval"; spreadsheet-to-app walkthrough using the bakery | to create in Work when credential works                             |
+| tricia-lifecycle   | Messages to people who opted in (waitlist or release watchers)                      | Welcome note; "first release is out" note; update note; none until an opt-in list and sending domain exist                                            | to create in Work when credential works                             |
+| tricia-house       | Owned surfaces: README, site, docs, repo, release notes                             | README and homepage links tagged for attribution; docs cross-links; release notes template                                                            | to create in Work when credential works                             |
 
 ## tricia-test (proposal only)
 

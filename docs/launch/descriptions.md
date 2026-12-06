@@ -36,8 +36,8 @@ From the [voice guide](../../../handbook/company/voice.md) (a draft; founder rev
 
 ## Word counts (verified)
 
-| Item | Words |
-| --- | --- |
-| One-liner | 28 |
-| 50-word | 50 |
-| 150-word | 150 |
+| Item      | Words |
+| --------- | ----- |
+| One-liner | 28    |
+| 50-word   | 50    |
+| 150-word  | 150   |

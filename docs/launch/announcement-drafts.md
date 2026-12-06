@@ -61,7 +61,7 @@ HappyVertical
 5. Where data goes: local database, own AI account, what is sent to the provider.
 6. What is not there yet: Windows, re-import, exporting back to .xlsx, cloud services.
 7. How to try it and where to report problems (release link, issues).
-Evidence: README, docs, release notes only. No benchmarks.
+   Evidence: README, docs, release notes only. No benchmarks.
 
 ## Build-in-public drafts (true today; no release needed)
 

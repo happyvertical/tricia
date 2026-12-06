@@ -28,14 +28,14 @@ Hook lines (all conditional on being "being built", not "available"):
 
 ## Proof-backed angles
 
-| Angle | Claim we can make | Evidence in the repo |
-| --- | --- | --- |
-| Start from your workbook | Import an .xlsx into a reviewed draft, checked against the workbook (row counts, numeric totals) before anything goes live; a failed proof discards the draft | README "Works in the app shell today"; docs #import; smrt app shell |
-| Real lists, forms, calculated fields | Lists and forms with calculated fields such as Total = Quantity x Unit price, shown with the formula and not editable by hand | docs/screenshots/02-orders-list.png, 03-order-form.png; docs #calculated |
-| Reports you can export | Sales by customer as a chart or table, with CSV download | docs/screenshots/04-report.png; docs #reports |
-| You stay in control | Draft is a test copy; publishing is a risky change that waits for Approve or Deny | docs/screenshots/05-draft-review.png, 06-approval.png; docs #draft, #approvals |
-| Undo | Every change in a history; latest change can usually be undone; removed-field values are archived and restored by undo | docs/screenshots/07-history.png; docs #approvals |
-| Open source | MIT licence, public repo, built on smrt | LICENSE, README, github.com/happyvertical/tricia |
+| Angle                                | Claim we can make                                                                                                                                             | Evidence in the repo                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Start from your workbook             | Import an .xlsx into a reviewed draft, checked against the workbook (row counts, numeric totals) before anything goes live; a failed proof discards the draft | README "Works in the app shell today"; docs #import; smrt app shell            |
+| Real lists, forms, calculated fields | Lists and forms with calculated fields such as Total = Quantity x Unit price, shown with the formula and not editable by hand                                 | docs/screenshots/02-orders-list.png, 03-order-form.png; docs #calculated       |
+| Reports you can export               | Sales by customer as a chart or table, with CSV download                                                                                                      | docs/screenshots/04-report.png; docs #reports                                  |
+| You stay in control                  | Draft is a test copy; publishing is a risky change that waits for Approve or Deny                                                                             | docs/screenshots/05-draft-review.png, 06-approval.png; docs #draft, #approvals |
+| Undo                                 | Every change in a history; latest change can usually be undone; removed-field values are archived and restored by undo                                        | docs/screenshots/07-history.png; docs #approvals                               |
+| Open source                          | MIT licence, public repo, built on smrt                                                                                                                       | LICENSE, README, github.com/happyvertical/tricia                               |
 
 Screenshot caveat: they show smrt 0.62.0, a made-up bakery with invented data, assistant off, and predate workbook import. Caption accordingly.
 
@@ -82,12 +82,12 @@ Do not use "Buy", "Sign up", "Start free trial", or anything implying pricing.
 
 ## Destination URLs and UTM convention
 
-| Purpose | URL |
-| --- | --- |
-| Home | https://tricia.happyvertical.com/ |
-| Docs | https://tricia.happyvertical.com/docs/ |
-| Download page | https://tricia.happyvertical.com/download/ |
-| Repo | https://github.com/happyvertical/tricia |
+| Purpose                  | URL                                              |
+| ------------------------ | ------------------------------------------------ |
+| Home                     | https://tricia.happyvertical.com/                |
+| Docs                     | https://tricia.happyvertical.com/docs/           |
+| Download page            | https://tricia.happyvertical.com/download/       |
+| Repo                     | https://github.com/happyvertical/tricia          |
 | Releases (after release) | https://github.com/happyvertical/tricia/releases |
 
 Convention: `?utm_source=<platform>&utm_medium=<social|email|video|article|paid>&utm_campaign=<campaignKey>` where campaignKey is one of: `tricia-launch`, `tricia-test`, `tricia-social`, `tricia-educational`, `tricia-lifecycle`, `tricia-house`. Lowercase, no spaces. Example: `https://tricia.happyvertical.com/?utm_source=linkedin&utm_medium=social&utm_campaign=tricia-launch`. No personal data in any parameter. The site records cookieless page views by route template only (docs #privacy), so query strings may not appear in site analytics; verify attribution before relying on it (unverified).

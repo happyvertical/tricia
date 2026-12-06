@@ -4,36 +4,36 @@ Status: draft derived from `apps/web/src/app.css` and `apps/web/static/favicon.s
 
 ## Colour tokens
 
-| Token | Light HEX | Light RGB | Dark HEX | Dark RGB |
-| --- | --- | --- | --- | --- |
-| bg | #f1f5f2 | 241, 245, 242 | #0d1511 | 13, 21, 17 |
-| paper | #fbfdfb | 251, 253, 251 | #131e19 | 19, 30, 25 |
-| ink | #12201b | 18, 32, 27 | #e5efe9 | 229, 239, 233 |
-| muted | #475750 | 71, 87, 80 | #a6b9b0 | 166, 185, 176 |
-| rule | #b9c8c0 | 185, 200, 192 | #34493f | 52, 73, 63 |
-| control | #5f7a6e | 95, 122, 110 | #6e887b | 110, 136, 123 |
-| head | #e1ebe5 | 225, 235, 229 | #1b2b24 | 27, 43, 36 |
-| accent | #0a6354 | 10, 99, 84 | #6fd9be | 111, 217, 190 |
-| mark (highlight) | #ffe28a | 255, 226, 138 | #4a3b05 | 74, 59, 5 |
-| mark-ink | #2b2100 | 43, 33, 0 | #ffe9a6 | 255, 233, 166 |
-| mark-edge | #8a6600 | 138, 102, 0 | #d9a920 | 217, 169, 32 |
-| icon green (favicon) | #0b6a5a | 11, 106, 90 | same | same |
-| icon mark (favicon) | #f3f6f4 | 243, 246, 244 | same | same |
+| Token                | Light HEX | Light RGB     | Dark HEX | Dark RGB      |
+| -------------------- | --------- | ------------- | -------- | ------------- |
+| bg                   | #f1f5f2   | 241, 245, 242 | #0d1511  | 13, 21, 17    |
+| paper                | #fbfdfb   | 251, 253, 251 | #131e19  | 19, 30, 25    |
+| ink                  | #12201b   | 18, 32, 27    | #e5efe9  | 229, 239, 233 |
+| muted                | #475750   | 71, 87, 80    | #a6b9b0  | 166, 185, 176 |
+| rule                 | #b9c8c0   | 185, 200, 192 | #34493f  | 52, 73, 63    |
+| control              | #5f7a6e   | 95, 122, 110  | #6e887b  | 110, 136, 123 |
+| head                 | #e1ebe5   | 225, 235, 229 | #1b2b24  | 27, 43, 36    |
+| accent               | #0a6354   | 10, 99, 84    | #6fd9be  | 111, 217, 190 |
+| mark (highlight)     | #ffe28a   | 255, 226, 138 | #4a3b05  | 74, 59, 5     |
+| mark-ink             | #2b2100   | 43, 33, 0     | #ffe9a6  | 255, 233, 166 |
+| mark-edge            | #8a6600   | 138, 102, 0   | #d9a920  | 217, 169, 32  |
+| icon green (favicon) | #0b6a5a   | 11, 106, 90   | same     | same          |
+| icon mark (favicon)  | #f3f6f4   | 243, 246, 244 | same     | same          |
 
 ## Contrast-safe pairings
 
-| Pair | Light | Dark | Use |
-| --- | --- | --- | --- |
-| ink on bg | 15.29 | 15.77 | body text (AAA) |
-| ink on paper | 16.46 | 14.55 | body text on cards (AAA) |
-| muted on bg | 6.95 | 9.00 | secondary text (AA, AAA large) |
-| muted on paper | 7.48 | 8.30 | secondary text |
-| accent on bg | 6.52 | 10.90 | links, numbers, headings accent (AA) |
-| accent on paper | 7.02 | 10.06 | same |
-| accent on head | 5.88 | 8.71 | accent on table header |
-| mark-ink on mark | 12.50 | 9.10 | highlight/status banner (AAA) |
-| mark-edge on mark | 4.14 | 5.03 | border only; below 4.5 in light so never for text |
-| icon mark on icon green | 5.99 | 5.99 | favicon glyph (AA) |
+| Pair                    | Light | Dark  | Use                                               |
+| ----------------------- | ----- | ----- | ------------------------------------------------- |
+| ink on bg               | 15.29 | 15.77 | body text (AAA)                                   |
+| ink on paper            | 16.46 | 14.55 | body text on cards (AAA)                          |
+| muted on bg             | 6.95  | 9.00  | secondary text (AA, AAA large)                    |
+| muted on paper          | 7.48  | 8.30  | secondary text                                    |
+| accent on bg            | 6.52  | 10.90 | links, numbers, headings accent (AA)              |
+| accent on paper         | 7.02  | 10.06 | same                                              |
+| accent on head          | 5.88  | 8.71  | accent on table header                            |
+| mark-ink on mark        | 12.50 | 9.10  | highlight/status banner (AAA)                     |
+| mark-edge on mark       | 4.14  | 5.03  | border only; below 4.5 in light so never for text |
+| icon mark on icon green | 5.99  | 5.99  | favicon glyph (AA)                                |
 
 Avoid: `rule` (1.58 light, 1.92 dark vs bg) for anything but decorative dividers; `control` (4.24 on bg light) for text, borders only (the site uses it for button borders, 3:1 non-text is met); `mark-edge` as text on `mark` in light.
 
