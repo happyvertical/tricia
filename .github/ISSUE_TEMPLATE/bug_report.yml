@@ -1,0 +1,54 @@
+name: Bug report
+description: Something in Tricia, its website or its packaging is not working.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Support is best-effort with no promised response time. Do not post secrets, API keys,
+        the one-time setup link or private data. For vulnerabilities use the private advisory link
+        on the issue chooser instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Tricia or smrt version
+      description: For example a Tricia release, or the smrt release you run from source (v0.76.1).
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and CPU
+      placeholder: macOS on Apple silicon, Linux x64
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error text
+      description: Paste the exact error message, with anything private removed.
+      render: text
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checks
+      options:
+        - label: I removed secrets and private data from this report.
+          required: true
