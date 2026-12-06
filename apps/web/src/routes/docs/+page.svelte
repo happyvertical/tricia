@@ -23,7 +23,12 @@
       <li><a href="#approvals">Approvals and undo</a></li>
       <li><a href="#calculated">Calculated fields</a></li>
       <li><a href="#reports">Reports</a></li>
+      <li><a href="#install">Install, update and uninstall</a></li>
+      <li><a href="#data">Your data</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+      <li><a href="#known-issues">Known issues</a></li>
       <li><a href="#privacy">Privacy, analytics and error reporting</a></li>
+      <li><a href="#support">Getting help</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
   </nav>
@@ -127,6 +132,101 @@
     grouped by something such as a customer or a month. Switch between <strong>Chart</strong> and
     <strong>Table</strong>, choose <strong>Run again</strong> to refresh it, or
     <strong>Download CSV</strong>.
+  </p>
+
+  <h2 id="install">Install, update and uninstall</h2>
+  <p>
+    <strong>No installer is published yet.</strong> Today you run the app shell from source by
+    following the <a href="/download/#run">download page</a>. When a release exists, signed
+    installers will be listed on
+    <a href="https://github.com/happyvertical/tricia/releases">GitHub Releases</a>.
+  </p>
+  <ul>
+    <li>
+      <strong>System requirements:</strong> to run from source you need Node 26, pnpm 11 and git.
+      Installers are planned for macOS (Apple silicon) and Linux (x64).
+    </li>
+    <li>
+      <strong>Update:</strong> from source, check out a newer smrt release, rebuild, and start it
+      with the same data folder. How updates will work for installers is not decided yet.
+    </li>
+    <li>
+      <strong>Uninstall:</strong> stop the app and delete it (the smrt checkout you built, or the
+      installed app once there is one). Your data is not inside the app. To remove it too, delete
+      the data folder you chose at setup (see <a href="#data">Your data</a>).
+    </li>
+  </ul>
+
+  <h2 id="data">Your data</h2>
+  <ul>
+    <li>
+      <strong>Where it lives:</strong> in a local database inside the data folder you chose when
+      you set the app up (the <code>SMRT_DATA_DIR</code> folder when running from source). Keep it
+      private to you.
+    </li>
+    <li>
+      <strong>Export:</strong> each report has a <strong>Download CSV</strong> button. Exporting
+      the whole app to a spreadsheet file is not built.
+    </li>
+    <li>
+      <strong>Delete your data:</strong> stop the app, then delete the data folder. This cannot be
+      undone unless you made a copy.
+    </li>
+    <li>
+      <strong>Back up:</strong> stop the app, then copy the whole data folder somewhere safe. The
+      folder holds files and directories only, so a plain copy is a complete copy. Your AI sign-in
+      is stored in the same folder, so protect the copy the same way.
+    </li>
+    <li>
+      <strong>Restore:</strong> stop the app, put the copied folder back in place (or point the
+      app at it), and start the app. A built-in backup and restore screen has not been verified
+      for this release, so rely on a folder copy for now.
+    </li>
+  </ul>
+
+  <h2 id="troubleshooting">Troubleshooting</h2>
+  <dl>
+    <dt>The assistant is off, or Import is unavailable</dt>
+    <dd>
+      No AI account is connected. Connect one from the welcome page (Claude Code, a ChatGPT
+      sign-in, Codex, or an API key under Advanced). The rest of the app works without one.
+    </dd>
+    <dt>An import is refused</dt>
+    <dd>
+      Workbooks are limited to 25 MiB and 250,000 cells by default. Raise the cell limit (1,000 to
+      2,000,000) under <code>/settings/import</code>, or split the workbook. A workbook whose
+      structural summary exceeds 120,000 characters is refused rather than truncated.
+    </dd>
+    <dt>Import will not start because of unapplied changes</dt>
+    <dd>
+      Importing needs no unapplied changes already waiting. Apply and approve them, or choose
+      <strong>Discard</strong>, then import again.
+    </dd>
+    <dt>The port is already in use</dt>
+    <dd>
+      When running from source, pick a different <code>PORT</code> and use the same value, in the
+      <code>ORIGIN</code> too, for setup, start and the setup link. See the
+      <a href="/download/#run">download page</a>.
+    </dd>
+  </dl>
+
+  <h2 id="known-issues">Known issues</h2>
+  <ul>
+    <li>Re-importing a workbook into existing tables is not built. Importing builds new tables.</li>
+    <li>Exporting your whole app as an <code>.xlsx</code> file is not built. Reports download as CSV.</li>
+    <li>There are no Windows builds yet.</li>
+    <li>
+      The screenshots in the README were taken before workbook import was added, so they do not show it.
+    </li>
+  </ul>
+
+  <h2 id="support">Getting help</h2>
+  <p>
+    Support is best-effort and has no promised response time. See the
+    <a href="/support/">support page</a>, ask in
+    <a href="https://github.com/happyvertical/tricia/discussions">GitHub Discussions</a>, or report
+    a bug in <a href="https://github.com/happyvertical/tricia/issues/new/choose">GitHub Issues</a>.
+    In the desktop app you can also use <strong>Report a problem</strong>, which is opt-in.
   </p>
 
   <h2 id="privacy">Privacy, analytics and error reporting</h2>
