@@ -1,0 +1,16 @@
+**/node_modules
+**/.svelte-kit
+**/build
+**/dist
+.git
+.github
+.agents
+.env
+.env.*
+docs
+tools
+# apps/desktop is a standalone project outside the workspace.
+apps/desktop
+deploy
+*.log
+.DS_Store
