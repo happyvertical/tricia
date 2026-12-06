@@ -1,9 +1,23 @@
 <script lang="ts">
   import '../app.css';
+  import { enableAnalytics } from '@happyvertical/smrt-product-kit/analytics';
+  import { untrack } from 'svelte';
+  import { dev } from '$app/env';
+  import * as publicEnv from '$app/env/public';
+  import { afterNavigate } from '$app/navigation';
+  import { page } from '$app/state';
+  import type { LayoutProps } from './$types';
 
-  let { children } = $props();
+  let { data, children }: LayoutProps = $props();
 
   const repo = 'https://github.com/happyvertical/tricia';
+
+  enableAnalytics({
+    env: { ...publicEnv, ...untrack(() => data.analytics) },
+    afterNavigate,
+    routeId: () => page.route.id,
+    development: dev,
+  });
 </script>
 
 <a class="skip" href="#main">Skip to content</a>
@@ -14,6 +28,7 @@
     <nav aria-label="Site">
       <a href="/download/">Download</a>
       <a href="/docs/">Documentation</a>
+      <a href="/docs/#privacy">Privacy</a>
       <a href={repo}>Source on GitHub</a>
     </nav>
   </div>
@@ -23,7 +38,10 @@
 
 <footer class="foot">
   <div class="wrap">
-    <p>Tricia by HappyVertical. This site has no trackers, analytics or sign-up form.</p>
+    <p>
+      Tricia by HappyVertical. No sign-up required; site analytics use no cookies and desktop error
+      reports are off until you opt in. <a href="/docs/#privacy">Privacy details</a>.
+    </p>
   </div>
 </footer>
 

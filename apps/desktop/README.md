@@ -1,10 +1,12 @@
 # Tricia desktop app
 
 The [smrt app shell](https://github.com/happyvertical/smrt/tree/main/packages/app-shell) packaged
-with [smrt-desktop](https://github.com/happyvertical/smrt/tree/main/packages/smrt-desktop). All the
-code comes from the published packages. This folder holds only the product's identity
-(`smrt-desktop.json`), its icons, and a one-line entry that starts the published server
-(`server.js`, built by `vite.config.js`).
+with [smrt-desktop](https://github.com/happyvertical/smrt/tree/main/packages/smrt-desktop) and
+wired with `@happyvertical/smrt-product-kit/desktop` for in-app problem reporting, GitHub Releases
+update awareness, and strictly opt-in redacted crash reporting (off by default, zero secrets or
+DSNs in the desktop bundle). All application code comes from the published packages. This folder
+holds Tricia's product identity (`smrt-desktop.json`), its icons, and the `server.js` wrapper entry
+built by `vite.config.js`.
 
 It is a standalone pnpm project with its own lockfile, outside the repository's workspace.
 
