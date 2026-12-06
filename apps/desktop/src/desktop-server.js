@@ -150,6 +150,17 @@ function wrapHtmlForWidget(res) {
     return code === 200 && ct.startsWith('text/html') && !ce;
   }
 
+  function toBuffer(chunk, encoding) {
+    if (Buffer.isBuffer(chunk)) return chunk;
+    if (chunk instanceof Uint8Array) {
+      return Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength);
+    }
+    if (ArrayBuffer.isView(chunk)) {
+      return Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength);
+    }
+    return Buffer.from(String(chunk), typeof encoding === 'string' ? encoding : 'utf8');
+  }
+
   function stripContentLength(headers) {
     for (const key of Object.keys(headers)) {
       if (key.toLowerCase() === 'content-length') {
@@ -214,10 +225,7 @@ function wrapHtmlForWidget(res) {
         return origWrite(chunk, encoding, callback);
       }
     }
-    const buf = Buffer.isBuffer(chunk)
-      ? chunk
-      : Buffer.from(String(chunk), typeof encoding === 'string' ? encoding : 'utf8');
-    chunks.push(buf);
+    chunks.push(toBuffer(chunk, encoding));
     if (typeof encoding === 'function') encoding();
     else if (typeof callback === 'function') callback();
     return true;
@@ -243,10 +251,7 @@ function wrapHtmlForWidget(res) {
     }
 
     if (chunk !== undefined) {
-      const buf = Buffer.isBuffer(chunk)
-        ? chunk
-        : Buffer.from(String(chunk), typeof encoding === 'string' ? encoding : 'utf8');
-      chunks.push(buf);
+      chunks.push(toBuffer(chunk, encoding));
     }
 
     const originalBuf = Buffer.concat(chunks);

@@ -38,5 +38,8 @@ Every product-kit feature is disabled when its variables are unset:
 
 ## Output
 
-`pnpm build` writes the Node server to `apps/web/build` (`node apps/web/build`).
+`pnpm build` writes the Node server to `apps/web/build` (`node apps/web/build`),
+defaulting `BODY_SIZE_LIMIT` to `15728640` (15 MiB) so screenshot attachments up
+to the support kit's 14 MiB request cap succeed without hitting adapter-node's
+512 KiB default.
 Pages are `/`, `/download/`, and `/docs/` (with `/docs/#privacy`), all with trailing slashes.

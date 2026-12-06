@@ -104,6 +104,57 @@ describe('desktop error relay', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it('accepts node:<builtin> frames emitted by smrt-product-kit/desktop and rejects arbitrary colons or paths', async () => {
+    const err = new Error('event error');
+    err.stack = [
+      'Error: event error',
+      '    at Server.emit (node:events:519:28)',
+      '    at onParserExecuteCommon (node:_http_server:842:14)',
+      '    at handleRequest (/Users/will/tricia/server.js:42:9)',
+    ].join('\n');
+
+    let captured: DesktopErrorReport | undefined;
+    const reporter = createDesktopErrorReporter({
+      optIn: createMemoryOptInStore(true),
+      sink: (report) => {
+        captured = report;
+      },
+    });
+    await reporter.captureException(err);
+    expect(captured).toBeDefined();
+
+    const validated = validateDesktopErrorReport(captured);
+    expect(validated).toEqual(captured);
+
+    expect(
+      validateDesktopErrorReport({
+        exception: {
+          values: [
+            {
+              type: 'Error',
+              value: '[redacted]',
+              stacktrace: { frames: [{ filename: 'C:secret.js', lineno: 1 }] },
+            },
+          ],
+        },
+      }),
+    ).toBeNull();
+
+    expect(
+      validateDesktopErrorReport({
+        exception: {
+          values: [
+            {
+              type: 'Error',
+              value: '[redacted]',
+              stacktrace: { frames: [{ filename: 'https://evil.example/x.js', lineno: 1 }] },
+            },
+          ],
+        },
+      }),
+    ).toBeNull();
+  });
+
   it('rejects unredacted messages, path filenames, and extra fields', () => {
     expect(
       validateDesktopErrorReport({

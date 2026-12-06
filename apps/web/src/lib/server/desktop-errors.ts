@@ -68,10 +68,13 @@ function hasOnlyKeys(obj: Record<string, unknown>, allowed: ReadonlySet<string>)
   return Object.keys(obj).every((key) => allowed.has(key));
 }
 
+const NODE_BUILTIN_FILENAME = /^node:[A-Za-z0-9_]+$/;
+
 function isBasenameOnly(name: string): boolean {
   if (name.length === 0 || name.length > MAX_STRING_LENGTH) return false;
   if (CONTROL_CHARS.test(name)) return false;
   if (name === '.' || name === '..') return false;
+  if (NODE_BUILTIN_FILENAME.test(name)) return true;
   return !name.includes('/') && !name.includes('\\') && !name.includes(':');
 }
 

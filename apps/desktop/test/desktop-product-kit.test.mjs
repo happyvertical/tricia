@@ -305,4 +305,37 @@ describe('Tricia desktop HTTP server & UI affordances', () => {
       await new Promise((resolveClose) => server.close(resolveClose));
     }
   });
+
+  it('preserves HTML integrity when shellHandler streams Uint8Array chunks (adapter-node behavior)', async () => {
+    const dataDir = makeTempDir();
+    const runtime = createTriciaDesktopRuntime({
+      currentVersion: '0.1.0',
+      platform: 'darwin',
+      dataDir,
+    });
+
+    const encoder = new TextEncoder();
+    const shellHandler = (_req, res) => {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.write(encoder.encode('<!doctype html><html><body><main>'));
+      res.write(encoder.encode('App Shell</main></body></html>'));
+      res.end();
+    };
+
+    const handler = createDesktopRequestHandler({ shellHandler, runtime });
+    const server = http.createServer((req, res) => void handler(req, res));
+    await new Promise((resolveListen) => server.listen(0, '127.0.0.1', resolveListen));
+    const { port } = server.address();
+
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}/`, { headers: { accept: 'text/html' } });
+      assert.equal(res.status, 200);
+      const html = await res.text();
+      assert.ok(html.includes('<!doctype html><html><body><main>App Shell</main>'));
+      assert.ok(html.includes('href="/_desktop/support"'));
+      assert.equal(html.includes('60,33,100'), false);
+    } finally {
+      await new Promise((resolveClose) => server.close(resolveClose));
+    }
+  });
 });

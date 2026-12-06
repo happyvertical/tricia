@@ -134,4 +134,45 @@ describe('Tricia web support relay', () => {
     );
     expect(seenIps).toEqual(['198.51.100.42']);
   });
+
+  it('maps adapter-node 413 stream aborts to 413 payload_too_large instead of 500', async () => {
+    const { client } = createInMemorySupportClient();
+    const handler = createTriciaSupportHandler({
+      config: {
+        baseUrl: 'https://work.example.test',
+        productKey: 'tricia',
+        secret: 'test-signing-secret',
+      },
+      client,
+    });
+
+    const guestRes = await handleSupportEvent(
+      makeEvent('https://tricia.example.test/api/support/guest-session', { method: 'POST' }),
+      handler,
+    );
+    const { guestToken } = (await guestRes.json()) as { guestToken: string };
+
+    const stream413 = new ReadableStream({
+      start(controller) {
+        controller.error(Object.assign(new Error('Payload Too Large'), { status: 413 }));
+      },
+    });
+    const res = await handleSupportEvent(
+      makeEvent('https://tricia.example.test/api/support/requests', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-support-guest-token': guestToken,
+        },
+        body: stream413,
+        duplex: 'half',
+      } as RequestInit),
+      handler,
+    );
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({
+      error: 'Support request exceeds body size limit',
+      code: 'payload_too_large',
+    });
+  });
 });
