@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://github.com/happyvertical/tricia/discussions/categories/q-a
+    about: Questions and how-to help belong in Discussions, not Issues.
+  - name: Report a security vulnerability
+    url: https://github.com/happyvertical/tricia/security/advisories/new
+    about: Report vulnerabilities privately. Do not open a public issue.
+  - name: Report a problem in the app shell, assistant or workbook import
+    url: https://github.com/happyvertical/smrt/issues
+    about: The app shell and assistant are built in the smrt repository.
