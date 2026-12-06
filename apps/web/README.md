@@ -43,3 +43,12 @@ defaulting `BODY_SIZE_LIMIT` to `15728640` (15 MiB) so screenshot attachments up
 to the support kit's 14 MiB request cap succeed without hitting adapter-node's
 512 KiB default.
 Pages are `/`, `/download/`, and `/docs/` (with `/docs/#privacy`), all with trailing slashes.
+
+## Deployment
+
+The site is a Node app published as a container image, not a static bundle.
+After CI passes on `main`, `.github/workflows/publish-container.yml` publishes
+`ghcr.io/happyvertical/tricia-web:<sha>` (see the root `Dockerfile`). It runs as
+a happyvertical-operator `HostedApp` with `support`, `errors` and `analytics`
+bindings; see `deploy/README.md` and the proposed `deploy/hostedapp.yaml`. The
+earlier S3 + CloudFront static deploy is retired.
