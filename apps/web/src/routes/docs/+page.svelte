@@ -9,7 +9,7 @@
 <main id="main" class="wrap page">
   <h1>Documentation</h1>
   <p>
-    This describes the app shell that Tricia is built on, as it works today on smrt 0.74.0. Tricia
+    This describes the app shell that Tricia is built on, as it works today on smrt 0.76.1. Tricia
     has no signed installer release yet. The screenshots in the
     <a href="https://github.com/happyvertical/tricia#readme">README</a> show the main screens.
   </p>

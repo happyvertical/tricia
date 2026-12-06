@@ -21,12 +21,12 @@
     built-in assistant and workbook import, packaged as a desktop app. You can run the app shell
     from source today. You build it yourself, and that takes a while.
   </p>
-  <p>You need Node 26, pnpm 11 and git. The commands below use smrt release 0.74.0.</p>
+  <p>You need Node 26, pnpm 11 and git. The commands below use smrt release 0.76.1.</p>
 
   <h3>Build</h3>
   <pre><code>git clone https://github.com/happyvertical/smrt
 cd smrt
-git checkout v0.74.0
+git checkout v0.76.1
 pnpm install
 pnpm turbo run build \
   --filter='@happyvertical/smrt-app-shell...' \
