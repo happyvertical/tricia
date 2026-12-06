@@ -1,0 +1,49 @@
+<svelte:head>
+  <title>About Tricia</title>
+  <meta
+    name="description"
+    content="Tricia is a free, open source desktop app for one person that turns the spreadsheets a business runs on into an app. Built by HappyVertical. In development."
+  />
+</svelte:head>
+
+<main id="main" class="wrap page">
+  <h1>About Tricia</h1>
+
+  <p>
+    Tricia is a desktop app for one person that turns the spreadsheets a business runs on into an
+    app, with lists, forms and reports. A built-in assistant changes the app when you ask, using
+    your own AI account.
+  </p>
+
+  <h2 id="who">Who builds it</h2>
+  <p>
+    Tricia is built by <a href="https://github.com/happyvertical">HappyVertical</a>. It is packaged
+    on the open source <a href="https://github.com/happyvertical/smrt">smrt</a> framework, which
+    holds the application code.
+  </p>
+
+  <h2 id="free">Free and open source</h2>
+  <p>
+    Tricia is free and open source under the
+    <a href="https://github.com/happyvertical/tricia/blob/main/LICENSE">MIT License</a>. The
+    <a href="https://github.com/happyvertical/tricia">source is on GitHub</a>. You pay your own AI
+    provider for the assistant and workbook import; Tricia does not supply an AI account.
+  </p>
+
+  <h2 id="stage">Where it stands</h2>
+  <p class="note">
+    <strong>In development, not released.</strong> There is no signed installer yet. See the
+    <a href="/download/">download page</a> and the <a href="/changelog/">changelog</a>.
+  </p>
+
+  <h2 id="help">Get help or get in touch</h2>
+  <ul>
+    <li><a href="/support/">How to get support</a></li>
+    <li>
+      <a href="https://github.com/happyvertical/tricia/discussions">GitHub Discussions</a> for
+      questions
+    </li>
+    <li><a href="https://github.com/happyvertical/tricia/issues">GitHub Issues</a> for bugs</li>
+    <li><a href="/docs/">Documentation</a> and <a href="/privacy/">privacy policy</a></li>
+  </ul>
+</main>
