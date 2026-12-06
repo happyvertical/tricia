@@ -57,6 +57,9 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Test release scripts
+        run: node --test scripts/
+
       - name: Verify desktop release preflight inputs
         run: |
           preflight="$(realpath apps/desktop/node_modules/@happyvertical/smrt-desktop/wrapper/scripts/release-preflight.mjs)"
