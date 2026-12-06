@@ -1,0 +1,104 @@
+<svelte:head>
+  <title>Tricia privacy policy (draft)</title>
+  <meta
+    name="description"
+    content="Draft privacy policy for Tricia: where your data lives, what leaves your computer, and what the website and optional error reports collect."
+  />
+</svelte:head>
+
+<main id="main" class="wrap page">
+  <h1>Privacy policy</h1>
+
+  <p class="note" role="note">
+    <strong>Draft pending legal review.</strong> This text describes how the software works today.
+    It has not been approved by the owner's legal counsel and may change before the first release.
+  </p>
+
+  <p>Effective date: 2026-12-06. Tricia has no signed release yet.</p>
+
+  <h2 id="who">Who is responsible</h2>
+  <p>
+    Tricia is made by Happy Vertical Corporation (&ldquo;HappyVertical&rdquo;), which runs this
+    website and the support relay described below. To reach us, use the
+    <a href="/support/">support page</a>: GitHub Discussions or Issues for general questions, or a
+    <a href="https://github.com/happyvertical/tricia/security/advisories/new"
+      >private security advisory</a
+    >
+    for anything sensitive. We do not publish an email address yet.
+  </p>
+
+  <h2 id="local">Your data stays on your computer</h2>
+  <p>
+    The desktop app stores your data in a local database in the data folder you chose when you set
+    the app up. HappyVertical does not receive it.
+  </p>
+
+  <h2 id="ai">Your AI account</h2>
+  <p>
+    The assistant and workbook import run on your own AI account or provider. What the assistant
+    needs to answer you, including your data, goes to the provider you chose, under that provider's
+    terms and privacy policy. Workbook import sends only the structure, formulas and a handful of
+    sample rows to your provider, never the whole file. Without a connected AI account these
+    features stay off.
+  </p>
+
+  <h2 id="reports">Problem reports</h2>
+  <p>
+    If you choose <strong>Report a problem</strong> in the desktop app, it sends what you enter, a
+    screenshot only if you attach one, and the app version, platform and update status shown before
+    you send. These go through the relay at tricia.happyvertical.com to HappyVertical's support
+    system (Work). Nothing is sent unless you submit a report.
+  </p>
+
+  <h2 id="errors">Desktop error reports (opt-in)</h2>
+  <p>
+    Error reporting is strictly opt-in and off by default. You can turn it on in Support &amp;
+    Privacy settings, and turning it off stops reporting immediately. A report carries only a
+    redacted exception: the error type and base file names. It excludes error messages, file paths,
+    your spreadsheets, database contents and user identity.
+  </p>
+
+  <h2 id="updates">Update checks</h2>
+  <p>
+    The desktop app checks GitHub Releases to see whether a newer version exists. GitHub receives
+    that request under its own privacy terms.
+  </p>
+
+  <h2 id="web">This website</h2>
+  <p>
+    When configured, the website records cookieless page views that use route templates only
+    (never query strings, fragments or visitor cookies), and sends redacted server error reports
+    (exception, route template, HTTP method and status). It sets no advertising or tracking
+    cookies.
+  </p>
+
+  <h2 id="sale">No ads, no selling data</h2>
+  <p>Tricia shows no ads, and HappyVertical does not sell your data.</p>
+
+  <h2 id="retention">Retention</h2>
+  <p>
+    Retention periods for support cases, error reports and analytics are not yet published. They
+    will be added here before the first release.
+  </p>
+
+  <h2 id="export">Export and deletion</h2>
+  <ul>
+    <li>
+      <strong>Export:</strong> reports can be downloaded as CSV, and your data folder holds your
+      data in a local database you can copy.
+    </li>
+    <li>
+      <strong>Delete local data:</strong> delete the data folder. HappyVertical holds no copy of it.
+    </li>
+    <li>
+      <strong>Delete support data:</strong> ask for it to be removed in a support case.
+    </li>
+  </ul>
+
+  <h2 id="changes">Changes to this policy</h2>
+  <p>
+    We will update this page and its effective date when the policy changes. Earlier versions
+    remain in the
+    <a href="https://github.com/happyvertical/tricia">repository history</a>.
+  </p>
+</main>
