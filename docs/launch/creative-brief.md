@@ -41,7 +41,7 @@ Screenshot caveat: they show smrt 0.62.0, a made-up bakery with invented data, a
 
 ## Objection answers
 
-1. "Where is my data?" In a local database on your own machine, in the data folder you chose at setup (README, docs FAQ). Caveat to keep: what the assistant needs to answer you, including your data, goes to the AI provider you chose. For import only structure, formulas and a handful of sample rows are sent, never the whole file (docs #import).
+1. "Where is my data?" In a local database on your own machine, in the app's own data folder (README, docs FAQ). Caveat to keep: what the assistant needs to answer you, including your data, goes to the AI provider you chose. For import only structure, formulas and a handful of sample rows are sent, never the whole file (docs #import).
 2. "Whose AI account?" Yours: Claude Code or ChatGPT plan, or an API key from Anthropic, OpenAI or Gemini. Tricia does not supply one. Without one the assistant and workbook import are off; existing lists, forms and reports still work (docs FAQ).
 3. "Can the assistant break my data?" Changes that could lose or overwrite data (removing a field, changing a type, deleting a record, publishing a draft) wait until you press Approve; the assistant does not decide that. Changes are versioned and the latest can usually be undone. Say "usually", never "always".
 

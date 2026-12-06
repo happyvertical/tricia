@@ -29,8 +29,8 @@
 
   <h2 id="local">Your data stays on your computer</h2>
   <p>
-    The desktop app stores your data in a local database in the data folder you chose when you set
-    the app up. HappyVertical does not receive it.
+    The desktop app stores your data in a local database in the app's own data folder (when you run
+    the app shell from source, in the folder you chose at setup). HappyVertical does not receive it.
   </p>
 
   <h2 id="ai">Your AI account</h2>
@@ -54,8 +54,9 @@
   <p>
     Error reporting is strictly opt-in and off by default. You can turn it on in Support &amp;
     Privacy settings, and turning it off stops reporting immediately. A report carries only a
-    redacted exception: the error type and base file names. It excludes error messages, file paths,
-    your spreadsheets, database contents and user identity.
+    redacted exception: the error type and, for each stack frame, the base file name, function name,
+    line and column number and an in-app flag. It excludes error messages, file paths, your
+    spreadsheets, database contents and user identity.
   </p>
 
   <h2 id="updates">Update checks</h2>

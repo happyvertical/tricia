@@ -24,7 +24,7 @@ Tricia is the smrt app shell and assistant, packaged as a desktop app. She is no
 
 ## Voice and tone note
 
-From the [voice guide](../../../handbook/company/voice.md) (a draft; founder review pending):
+From the handbook voice guide (company/voice.md in happyvertical/handbook) (a draft; founder review pending):
 
 - Short, factual, plain language. No hype, no emojis.
 - No invented numbers, customers, prices, dates, savings or guarantees. "The goal is" is a goal, not a result.

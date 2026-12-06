@@ -8,7 +8,10 @@
 .env
 .env.*
 docs
-tools
+tools/*
+!tools/screenshots
+tools/screenshots/*
+!tools/screenshots/package.json
 # apps/desktop is a standalone project outside the workspace.
 apps/desktop
 deploy

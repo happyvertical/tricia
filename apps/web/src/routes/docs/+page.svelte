@@ -51,7 +51,7 @@
     </li>
   </ol>
   <p>
-    Your data is stored in a local database in the data folder you chose when you set the app up.
+    Your data is stored in a local database in the app's own data folder (the folder you chose at setup when you run from source).
   </p>
 
   <h2 id="import">Importing a spreadsheet</h2>
@@ -71,7 +71,7 @@
       <strong>250,000 cells</strong> by default. You can adjust the cell limit between
       <strong>1,000</strong> and <strong>2,000,000</strong> under <code>/settings/import</code>.
       Very wide or complex workbooks whose structural summary exceeds 120,000 characters are
-      refused rather than truncated.
+      refused rather than truncated. The importer's default also refuses any table over 10,000 rows.
     </li>
     <li>
       <strong>Formulas and proof:</strong> formulas that cannot be translated keep their saved
@@ -148,20 +148,20 @@
     </li>
     <li>
       <strong>Update:</strong> from source, check out a newer smrt release, rebuild, and start it
-      with the same data folder. How updates will work for installers is not decided yet.
+      with the same data folder. Installers will check GitHub Releases for a signed update feed (<code>latest.json</code>) and verify it against the updater public key built into the app; nothing is published yet.
     </li>
     <li>
       <strong>Uninstall:</strong> stop the app and delete it (the smrt checkout you built, or the
       installed app once there is one). Your data is not inside the app. To remove it too, delete
-      the data folder you chose at setup (see <a href="#data">Your data</a>).
+      the app's data folder (see <a href="#data">Your data</a>).
     </li>
   </ul>
 
   <h2 id="data">Your data</h2>
   <ul>
     <li>
-      <strong>Where it lives:</strong> in a local database inside the data folder you chose when
-      you set the app up (the <code>SMRT_DATA_DIR</code> folder when running from source). Keep it
+      <strong>Where it lives:</strong> in a local database inside the app's own data folder (the
+      <code>SMRT_DATA_DIR</code> folder you chose when running from source). Keep it
       private to you.
     </li>
     <li>
@@ -259,7 +259,7 @@
     <a href="/download/">download page</a> to run from source today.
   </p>
   <h3>Where is my data?</h3>
-  <p>In a local database on your own computer, in the data folder you chose.</p>
+  <p>In a local database on your own computer, in the app's own data folder.</p>
   <h3>Whose AI account does the assistant use?</h3>
   <p>
     Yours. Tricia does not supply one. What the assistant needs to answer you, including your data,

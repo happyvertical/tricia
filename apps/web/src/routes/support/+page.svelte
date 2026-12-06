@@ -46,8 +46,8 @@
 
   <h2 id="commercial">Paid, hosted and commercial use</h2>
   <p>
-    If you need paid, hosted or commercial support, contact HappyVertical through a
-    <a href="https://github.com/happyvertical/tricia/discussions">GitHub Discussion</a>. Such
+    If you need paid, hosted or commercial support, contact HappyVertical through
+    <a href="https://happyvertical.com">happyvertical.com</a>. Such
     arrangements get prioritized handling under their own terms, which are agreed separately.
   </p>
 </main>

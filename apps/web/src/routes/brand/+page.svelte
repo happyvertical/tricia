@@ -72,7 +72,7 @@
   <p>
     The assistant runs on your own AI account, so Tricia supplies no AI service. Risky changes wait
     for your approval, drafts let you test before publishing, and a history page lets you undo.
-    Your data is stored in a local database in a folder you choose; workbook import sends only
+    Your data is stored in a local database in the app's own data folder; workbook import sends only
     structure, formulas and a few sample rows to your AI provider, never the whole file. Desktop
     error reporting is off unless you opt in.
   </p>
