@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import {
+    buildDate,
     fetchReleases,
     formatDate,
     RELEASES_URL,
@@ -60,8 +61,8 @@
       <p class="stage">
         <span class="badge">Desktop beta</span>
         {#if latest}
-          Latest signed build{#if versionOf(latest.assets)}: {versionOf(latest.assets)}{/if}{#if formatDate(latest.publishedAt)},
-            {formatDate(latest.publishedAt)}{/if}. Installers are on
+          Latest signed build{#if versionOf(latest.assets)}: {versionOf(latest.assets)}{/if}{#if formatDate(buildDate(latest))},
+            {formatDate(buildDate(latest))}{/if}. Installers are on
           <a href={latest.url}>GitHub Releases</a>.
         {:else}
           Signed installers for macOS (Apple silicon) and Linux (x64) are published on GitHub
@@ -193,7 +194,7 @@
         <div>
           <h3>Next for Tricia</h3>
           <ul>
-            <li>The first signed macOS and Linux releases, and updating inside the app</li>
+            <li>Updating inside the app</li>
             <li>Re-importing into existing tables and exporting back to <code>.xlsx</code></li>
           </ul>
         </div>

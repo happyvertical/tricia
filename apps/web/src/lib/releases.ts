@@ -9,9 +9,12 @@ export const RELEASES_API = `https://api.github.com/repos/${REPO}/releases?per_p
  * docs/releasing.md).
  */
 export const ROLLING_TAG = 'desktop-latest';
+export const ROLLING_API = `https://api.github.com/repos/${REPO}/releases/tags/${ROLLING_TAG}`;
 
 export interface ReleaseAsset {
   name: string;
+  /** ISO time GitHub last updated the asset; the rolling build keeps its release date. */
+  updatedAt: string;
   url: string;
   size: number;
   /** "sha256:..." when GitHub reports it. */
@@ -58,6 +61,7 @@ export function parseReleases(json: unknown): ReleaseFeed {
       assets.push({
         name: str(asset.name),
         url: downloadUrl,
+        updatedAt: str(asset.updated_at),
         size: typeof asset.size === 'number' ? asset.size : 0,
         digest: str(asset.digest) || null,
       });
@@ -88,10 +92,30 @@ export function versionOf(assets: ReleaseAsset[]): string | null {
   return null;
 }
 
+/** When the rolling build's files were last replaced (its release date never changes). */
+export function buildDate(release: Release): string {
+  return (
+    release.assets
+      .map((a) => a.updatedAt)
+      .sort()
+      .at(-1) || release.publishedAt
+  );
+}
+
 export async function fetchReleases(fetchFn: typeof fetch = fetch): Promise<ReleaseFeed> {
-  const res = await fetchFn(RELEASES_API, { headers: { accept: 'application/vnd.github+json' } });
-  if (!res.ok) throw new Error(`GitHub responded ${res.status}`);
-  return parseReleases(await res.json());
+  const headers = { accept: 'application/vnd.github+json' };
+  const [list, rollingRes] = await Promise.all([
+    fetchFn(RELEASES_API, { headers }),
+    fetchFn(ROLLING_API, { headers }),
+  ]);
+  if (!list.ok) throw new Error(`GitHub responded ${list.status}`);
+  if (!rollingRes.ok && rollingRes.status !== 404)
+    throw new Error(`GitHub responded ${rollingRes.status}`);
+  const feed = parseReleases(await list.json());
+  // The rolling release is created once and then only updated, so it can fall off the first page
+  // of the list. Read it directly by tag.
+  const direct = rollingRes.ok ? parseReleases([await rollingRes.json()]).rolling : null;
+  return { versioned: feed.versioned, rolling: direct ?? feed.rolling };
 }
 
 /** Human label for an installer asset, or null for files that are not installers. */
@@ -124,16 +148,19 @@ export type NoteBlock =
  * Splits release notes (GitHub markdown) into plain blocks. Everything is rendered as text, never
  * as HTML, so release bodies cannot inject markup into the page.
  */
+const plain = (t: string) =>
+  t.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)').replace(/(\*\*|__|`)/g, '');
+
 export function parseNotes(body: string): NoteBlock[] {
   const blocks: NoteBlock[] = [];
   let list: string[] | null = null;
   let para: string[] = [];
   const flushPara = () => {
-    if (para.length) blocks.push({ kind: 'paragraph', text: para.join(' ') });
+    if (para.length) blocks.push({ kind: 'paragraph', text: plain(para.join(' ')) });
     para = [];
   };
   const flushList = () => {
-    if (list) blocks.push({ kind: 'list', items: list });
+    if (list) blocks.push({ kind: 'list', items: list.map(plain) });
     list = null;
   };
   for (const line of body.replace(/\r\n?/g, '\n').split('\n')) {
@@ -143,7 +170,7 @@ export function parseNotes(body: string): NoteBlock[] {
     if (heading) {
       flushPara();
       flushList();
-      blocks.push({ kind: 'heading', text: heading[1] });
+      blocks.push({ kind: 'heading', text: plain(heading[1]) });
     } else if (item) {
       flushPara();
       list ??= [];

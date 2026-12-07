@@ -34,9 +34,9 @@ gh release create vX.Y.Z -R happyvertical/tricia --target main \
 gh release edit vX.Y.Z -R happyvertical/tricia --draft=false
 ```
 
-`.github/release.yml` groups the generated notes by label. A published, non-prerelease release:
+`.github/release.yml` groups the generated notes by label. A published release:
 
-- appears on the site's `/changelog/` page, newest first, and in the releases Atom feed;
+- appears on the site's `/changelog/` page, newest first, and in the releases Atom feed (a published prerelease appears too, labelled);
 - fires the `Work Release Events` workflow when it is created with a user token, so a social
   draft can be prepared for approval. A release created with the default `GITHUB_TOKEN` does not
   fire it; run that workflow manually with the tag.

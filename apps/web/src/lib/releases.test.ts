@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildDate,
+  fetchReleases,
   formatBytes,
   installerLabel,
   parseNotes,
@@ -68,7 +70,13 @@ describe('parseReleases', () => {
 });
 
 describe('versionOf', () => {
-  const asset = (name: string) => ({ name, url: 'https://github.com/x', size: 1, digest: null });
+  const asset = (name: string) => ({
+    name,
+    url: 'https://github.com/x',
+    updatedAt: '',
+    size: 1,
+    digest: null,
+  });
   it('reads the version from an installer name', () => {
     expect(versionOf([asset('latest.json'), asset('Tricia_0.1.0_aarch64.dmg')])).toBe('0.1.0');
     expect(versionOf([asset('tricia_1.2.3-beta.1_amd64.AppImage')])).toBe('1.2.3-beta.1');
@@ -100,6 +108,63 @@ describe('parseNotes', () => {
       { kind: 'list', items: ['one', 'two'] },
       { kind: 'paragraph', text: 'Some <script>alert(1)</script> text wraps.' },
     ]);
+  });
+});
+
+describe('parseNotes inline markdown', () => {
+  it('shows links and emphasis as plain text', () => {
+    expect(parseNotes('See [the page](https://x.example) for **bold** `code`')).toEqual([
+      { kind: 'paragraph', text: 'See the page (https://x.example) for bold code' },
+    ]);
+  });
+});
+
+describe('fetchReleases', () => {
+  const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+  it('reads the rolling build directly when it is off the first page', async () => {
+    const calls: string[] = [];
+    const fetchFn = (async (url: string) => {
+      calls.push(url);
+      return url.endsWith(`/tags/${ROLLING_TAG}`)
+        ? ok(release({ tag_name: ROLLING_TAG, prerelease: true }))
+        : ok([release({})]);
+    }) as unknown as typeof fetch;
+    const feed = await fetchReleases(fetchFn);
+    expect(feed.rolling?.tag).toBe(ROLLING_TAG);
+    expect(feed.versioned).toHaveLength(1);
+    expect(calls).toHaveLength(2);
+  });
+  it('treats a missing rolling build as none and surfaces API failures', async () => {
+    const none = (async (url: string) =>
+      url.includes('/tags/')
+        ? new Response('', { status: 404 })
+        : ok([])) as unknown as typeof fetch;
+    expect((await fetchReleases(none)).rolling).toBeNull();
+    const limited = (async () => new Response('', { status: 403 })) as unknown as typeof fetch;
+    await expect(fetchReleases(limited)).rejects.toThrow();
+  });
+});
+
+describe('buildDate', () => {
+  it('uses the newest asset update, not the original release date', () => {
+    const [r] = parseReleases([
+      release({
+        published_at: '2026-12-01T00:00:00Z',
+        assets: [
+          {
+            name: 'a.dmg',
+            updated_at: '2026-12-05T00:00:00Z',
+            browser_download_url: 'https://github.com/a',
+          },
+          {
+            name: 'b.dmg',
+            updated_at: '2026-12-08T00:00:00Z',
+            browser_download_url: 'https://github.com/b',
+          },
+        ],
+      }),
+    ]).versioned;
+    expect(buildDate(r)).toBe('2026-12-08T00:00:00Z');
   });
 });
 

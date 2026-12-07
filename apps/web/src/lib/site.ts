@@ -2,7 +2,7 @@ export const SITE_URL = 'https://tricia.happyvertical.com';
 export const SITE_NAME = 'Tricia';
 export const SITE_TITLE = 'Tricia: an app that builds itself from your spreadsheets (desktop beta)';
 export const SITE_DESCRIPTION =
-  'Tricia is an open source desktop app for one person. She turns the spreadsheets a business runs on into an app, one conversation at a time. Desktop beta: installers for macOS and Linux are published on GitHub Releases.';
+  'Tricia is an open source desktop app for one person. She turns the spreadsheets a business runs on into an app, one conversation at a time. Desktop beta: installers for macOS and Linux are published on GitHub Releases as builds are cut.';
 export const OG_IMAGE = {
   url: `${SITE_URL}/og.png`,
   width: 1200,

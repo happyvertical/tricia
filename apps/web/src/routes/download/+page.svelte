@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import {
+    buildDate,
     fetchReleases,
     formatBytes,
     formatDate,
@@ -59,8 +60,8 @@
     <p>Could not reach GitHub just now. Open the releases page to see the latest version.</p>
   {:else if build}
     <p>
-      Latest signed build{#if version}: version {version}{/if}{#if formatDate(build.publishedAt)},
-        published {formatDate(build.publishedAt)}{/if}. Installers are on one rolling GitHub
+      Latest signed build{#if version}: version {version}{/if}{#if formatDate(buildDate(build))},
+        published {formatDate(buildDate(build))}{/if}. Installers are on one rolling GitHub
       prerelease whose files are replaced by each new build.
       {#if released}Notes for <a href={released.url}>{released.name}</a> are on the
         <a href="/changelog/">changelog</a>.{/if}

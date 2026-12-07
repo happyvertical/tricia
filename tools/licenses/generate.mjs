@@ -28,7 +28,8 @@ function resolveDep(fromDir, name) {
     if (name.startsWith('@') === false && existsSync(join(sibling, 'package.json')))
       return realpathSync(sibling);
     const parent = dirname(dir);
-    if (parent === dir) return null;
+    // Never look above the desktop app: the root workspace's packages are not part of it.
+    if (parent === dir || dir === appDir) return null;
     dir = parent;
   }
 }
