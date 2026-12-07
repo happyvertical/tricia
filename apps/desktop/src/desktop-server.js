@@ -7,6 +7,7 @@ import {
   WIDGET_INJECT_HTML,
   WIDGET_JS,
 } from './desktop-ui.js';
+import { buildHelpDiagnosticsText, HELP_DISCUSSIONS_URL, HELP_ISSUES_URL } from './product-kit.js';
 
 const MAX_SMALL_JSON_BYTES = 64 * 1024;
 const MAX_REPORT_JSON_BYTES = 12 * 1024 * 1024;
@@ -300,12 +301,18 @@ export function createDesktopRequestHandler({ shellHandler, runtime }) {
             runtime.optInStore.isEnabled(),
             runtime.support.api.status().catch(() => ({ enabled: false })),
           ]);
+          const diagnostics = runtime.update.diagnostics();
           return json(res, 200, {
             relayUrl: runtime.relayUrl,
             sendErrorReports: sendErrorReports === true,
             supportEnabled: supportStatus.enabled === true,
             update: runtime.update.snapshot(),
-            diagnostics: runtime.update.diagnostics(),
+            diagnostics,
+            help: {
+              discussionsUrl: HELP_DISCUSSIONS_URL,
+              issuesUrl: HELP_ISSUES_URL,
+              diagnosticsText: buildHelpDiagnosticsText(diagnostics),
+            },
           });
         }
 
