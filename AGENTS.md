@@ -4,7 +4,7 @@ Hindsight bank: `repo-happyvertical-tricia`
 
 ## Repository Layout
 
-- `apps/web` (`@tricia/web`): SvelteKit 3 + Svelte 5 node app (hosted support/error relay) for `https://tricia.happyvertical.com`, published as a container image by `.github/workflows/publish-container.yml`; the static S3 deploy is retired (see `deploy/README.md`). Part of the root pnpm workspace.
+- `apps/web` (`@tricia/web`): SvelteKit 3 + Svelte 5 site for `https://tricia.happyvertical.com`. Deployed as a static build (`TRICIA_STATIC=1`) to S3 + CloudFront by `.github/workflows/deploy-site.yaml`; the node build is the hosted support/error relay, deferred until after the desktop launch (branch `later/relay-hosting` holds its container and HostedApp work). Part of the root pnpm workspace.
 - `apps/desktop` (`@tricia/desktop`): Standalone pnpm project (excluded from the root workspace) packaging `@happyvertical/smrt-app-shell` with `@happyvertical/smrt-desktop`. Owns its own `pnpm-lock.yaml` and `smrt-desktop.json`.
 - `tools/screenshots` (`@tricia/screenshots`): Playwright screenshot regenerator for `docs/screenshots`, seeded against a local `smrt-app-shell` instance.
 
