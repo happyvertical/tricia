@@ -41,7 +41,7 @@
     The desktop app has a <strong>Report a problem</strong> option. Nothing is sent unless you
     submit it. It sends what you enter, an optional screenshot you attach, and the app version,
     platform and update status. Desktop error reports are separate and off until you opt in. See
-    the <a href="/privacy/">privacy policy</a> for details.
+    the <a href="/docs/#privacy">privacy notes</a> for details.
   </p>
 
   <h2 id="commercial">Paid, hosted and commercial use</h2>

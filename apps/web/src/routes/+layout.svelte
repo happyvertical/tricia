@@ -58,15 +58,13 @@
   <div class="wrap">
     <p>
       Tricia by HappyVertical. No sign-up required; site analytics use no cookies and desktop error
-      reports are off until you opt in. <a href="/privacy/">Privacy details</a>.
+      reports are off until you opt in. <a href="/docs/#privacy">Privacy details</a>.
     </p>
     <nav class="legal" aria-label="Footer">
-      <a href="/privacy/">Privacy</a>
-      <a href="/terms/">Terms</a>
+      <a href="/docs/#privacy">Privacy</a>
       <a href="/about/">About</a>
       <a href="/support/">Support</a>
       <a href="/changelog/">Changelog</a>
-      <a href="/brand/">Brand</a>
       <a href={repo}>GitHub</a>
     </nav>
   </div>

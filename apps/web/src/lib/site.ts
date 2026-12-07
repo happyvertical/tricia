@@ -16,12 +16,9 @@ export const SITEMAP_PATHS = [
   '/',
   '/download/',
   '/docs/',
-  '/privacy/',
-  '/terms/',
   '/about/',
   '/support/',
   '/changelog/',
-  '/brand/',
 ] as const;
 
 /** Absolute canonical URL for a pathname, using the site's trailing-slash convention. */

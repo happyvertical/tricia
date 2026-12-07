@@ -44,6 +44,6 @@
       questions
     </li>
     <li><a href="https://github.com/happyvertical/tricia/issues">GitHub Issues</a> for bugs</li>
-    <li><a href="/docs/">Documentation</a> and <a href="/privacy/">privacy policy</a></li>
+    <li><a href="/docs/">Documentation</a> and <a href="/docs/#privacy">privacy notes</a></li>
   </ul>
 </main>
