@@ -12,6 +12,6 @@ describe('bundled licences', () => {
   it('ships the third-party notices in the build output', () => {
     const notices = read('THIRD_PARTY_NOTICES.md');
     assert.match(notices, /Third-party notices/);
-    assert.match(notices, /\| gsap \|/);
+    assert.match(notices, /\| gsap\s+\|/);
   });
 });
