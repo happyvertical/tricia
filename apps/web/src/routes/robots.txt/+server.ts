@@ -7,3 +7,5 @@ export const GET = () =>
       'cache-control': 'public, max-age=3600',
     },
   });
+
+export const prerender = true;
