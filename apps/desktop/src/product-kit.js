@@ -9,8 +9,26 @@ import {
 } from '@happyvertical/smrt-product-kit/desktop';
 
 export const DEFAULT_RELAY_URL = 'https://tricia.happyvertical.com';
+// Tauri `latest.json` feed on the rolling `desktop-latest` prerelease. The
+// GitHub `releases/latest` API ignores prereleases, so it cannot be used here.
 export const DEFAULT_GITHUB_RELEASES_URL =
-  'https://api.github.com/repos/happyvertical/tricia/releases/latest';
+  'https://github.com/happyvertical/tricia/releases/download/desktop-latest/latest.json';
+export const HELP_DISCUSSIONS_URL = 'https://github.com/happyvertical/tricia/discussions';
+export const HELP_ISSUES_URL = 'https://github.com/happyvertical/tricia/issues/new/choose';
+
+/**
+ * Non-personal text users can paste into a GitHub issue or discussion.
+ * Contains only app version, platform and update state (no paths or identity).
+ */
+export function buildHelpDiagnosticsText(diagnostics = {}) {
+  const lines = [
+    `Tricia version: ${diagnostics.appVersion ?? 'unknown'}`,
+    `Platform: ${diagnostics.platform ?? 'unknown'}`,
+  ];
+  if (diagnostics.updateStatus) lines.push(`Update status: ${diagnostics.updateStatus}`);
+  if (diagnostics.latestVersion) lines.push(`Latest version: ${diagnostics.latestVersion}`);
+  return lines.join('\n');
+}
 
 /**
  * Resolve and validate the hosted relay origin from TRICIA_RELAY_URL.
@@ -126,7 +144,7 @@ export function createFileTokenStore({ dataDir } = {}) {
 }
 
 /**
- * Read the latest released version from GitHub Releases API or `latest.json`.
+ * Read the latest released version from the Tauri `latest.json` feed (or a GitHub release API body).
  * Never throws; returns null when offline or unavailable.
  */
 export async function fetchLatestGitHubReleaseVersion({

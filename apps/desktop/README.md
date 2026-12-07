@@ -51,6 +51,16 @@ When approved, the workflow builds, signs, notarizes, verifies updater signature
 `updaterPublicKey`, and publishes the installers and `latest.json` update feed to this repository's
 GitHub Releases.
 
+### Updates and help before the hosted relay exists
+
+The hosted relay (`/api/support`, `/api/desktop-errors`) may not exist at first launch. Update
+awareness does not need it: it reads the Tauri `latest.json` published to the rolling
+`desktop-latest` prerelease
+(`https://github.com/happyvertical/tricia/releases/download/desktop-latest/latest.json`; override
+with `TRICIA_UPDATE_FEED_URL`). When the relay is unreachable or unconfigured, Support & Privacy
+shows links to GitHub Discussions (Q&A) and GitHub Issues plus a copyable block with only the app
+version and platform. When the relay works, the in-app report flow is unchanged.
+
 ### Release event to Work
 
 Publishing a GitHub release runs the
