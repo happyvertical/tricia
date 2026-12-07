@@ -71,9 +71,9 @@ describe('desktop error relay', () => {
     expect(sent[0]?.url).toBe('https://glitchtip.example.test/api/42/envelope/');
     expect(sent[0]?.headers.get('x-sentry-auth')).toContain('sentry_key=secretpublickey123');
 
-    const lines = sent[0]!.body.trim().split('\n');
+    const lines = (sent[0]?.body ?? '').trim().split('\n');
     expect(lines).toHaveLength(3);
-    const payload = JSON.parse(lines[2]!) as Record<string, unknown>;
+    const payload = JSON.parse(lines[2] ?? '{}') as Record<string, unknown>;
     expect(payload.exception).toEqual(report.exception);
     expect(payload.user).toBeUndefined();
     expect(payload.request).toBeUndefined();

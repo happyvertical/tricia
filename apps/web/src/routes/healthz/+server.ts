@@ -8,3 +8,5 @@ export const GET: RequestHandler = () =>
       'cache-control': 'no-store',
     },
   });
+
+export const prerender = false;

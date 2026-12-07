@@ -33,6 +33,29 @@ export const SUPPORT_PAGE_HTML = `<!doctype html>
       <section class="card" aria-labelledby="report-h">
         <h2 id="report-h">Report a problem</h2>
         <p id="support-banner" class="notice" hidden></p>
+        <div id="help-fallback" class="notice" hidden>
+          <p>
+            <strong>Need help?</strong> The in-app support relay is not available, so reach us on
+            GitHub instead (if a link does not open, copy the address into your browser):
+          </p>
+          <ul>
+            <li>
+              <a id="help-discussions" href="https://github.com/happyvertical/tricia/discussions" target="_blank" rel="noopener noreferrer">Ask a question on GitHub Discussions (Q&amp;A)</a><br><code>https://github.com/happyvertical/tricia/discussions</code>
+            </li>
+            <li>
+              <a id="help-issues" href="https://github.com/happyvertical/tricia/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a bug on GitHub Issues</a><br><code>https://github.com/happyvertical/tricia/issues/new/choose</code>
+            </li>
+          </ul>
+          <p class="muted">
+            Paste this into your issue. It contains only the app version and platform, no personal
+            data or file paths.
+          </p>
+          <textarea id="help-diagnostics" rows="3" readonly></textarea>
+          <div class="actions">
+            <button id="help-copy-btn" type="button" class="secondary">Copy details</button>
+            <span id="help-copy-status" class="status-line" aria-live="polite"></span>
+          </div>
+        </div>
         <form id="report-form">
           <div class="field">
             <label for="category">Category</label>
@@ -289,6 +312,12 @@ export const SUPPORT_PAGE_JS = `(() => {
   const replyBody = document.getElementById('reply-body');
   const replyStatus = document.getElementById('reply-status');
   const updateStatus = document.getElementById('update-status');
+  const helpFallback = document.getElementById('help-fallback');
+  const helpDiscussions = document.getElementById('help-discussions');
+  const helpIssues = document.getElementById('help-issues');
+  const helpDiagnostics = document.getElementById('help-diagnostics');
+  const helpCopyBtn = document.getElementById('help-copy-btn');
+  const helpCopyStatus = document.getElementById('help-copy-status');
   const checkUpdatesBtn = document.getElementById('check-updates-btn');
 
   let activeSubmissionId = null;
@@ -301,6 +330,28 @@ export const SUPPORT_PAGE_JS = `(() => {
     }
     return data;
   }
+
+  function showHelpFallback(status) {
+    if (!helpFallback) return;
+    const help = status && status.help;
+    if (help) {
+      if (helpDiscussions && help.discussionsUrl) helpDiscussions.href = help.discussionsUrl;
+      if (helpIssues && help.issuesUrl) helpIssues.href = help.issuesUrl;
+      if (helpDiagnostics) helpDiagnostics.value = help.diagnosticsText || '';
+    }
+    helpFallback.hidden = false;
+  }
+
+  helpCopyBtn?.addEventListener('click', async () => {
+    if (!helpDiagnostics) return;
+    try {
+      await navigator.clipboard.writeText(helpDiagnostics.value);
+      if (helpCopyStatus) helpCopyStatus.textContent = 'Copied.';
+    } catch {
+      helpDiagnostics.select();
+      if (helpCopyStatus) helpCopyStatus.textContent = 'Press Ctrl/Cmd+C to copy.';
+    }
+  });
 
   function renderDiagnostics(status) {
     if (relayEl) relayEl.textContent = status.relayUrl || '';
@@ -318,8 +369,10 @@ export const SUPPORT_PAGE_JS = `(() => {
         supportBanner.hidden = false;
         supportBanner.textContent =
           'Support relay (' + status.relayUrl + ') is not configured yet.';
+        showHelpFallback(status);
       } else {
         supportBanner.hidden = true;
+        if (helpFallback) helpFallback.hidden = true;
       }
     }
   }
@@ -456,6 +509,11 @@ export const SUPPORT_PAGE_JS = `(() => {
       await loadRequests();
     } catch (err) {
       reportStatus.textContent = err.message;
+      try {
+        showHelpFallback(await api('/api/desktop/status'));
+      } catch {
+        showHelpFallback(null);
+      }
     } finally {
       submitBtn.disabled = false;
     }

@@ -1,0 +1,58 @@
+name: Work Release Events
+
+# Tells HappyVertical Work about a published release so Garrula can draft a
+# social post for approval. A missing WORK_RELEASE_EVENT_SECRET (forks never
+# receive it) skips with a notice; this workflow never fails a release. Releases
+# created with the default GITHUB_TOKEN do not fire `release` events, so run it
+# manually with the tag in that case.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to announce (for example v0.1.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package-publish:
+    name: Notify Work of Release
+    # Never announce a prerelease or the rolling desktop-latest feed.
+    if: github.event_name == 'workflow_dispatch' || (!github.event.release.prerelease && github.event.release.tag_name != 'desktop-latest')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      # Tag and release body are passed through env, never interpolated into the script.
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+
+      - name: Send package-publish event to Work
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          EVENT_BODY: ${{ github.event.release.body }}
+          INPUT_TAG: ${{ inputs.tag }}
+          WORK_RELEASE_EVENT_SECRET: ${{ secrets.WORK_RELEASE_EVENT_SECRET }}
+          WORK_RELEASE_EVENT_URL: ${{ vars.WORK_RELEASE_EVENT_URL }}
+        run: |
+          tag="$EVENT_TAG"
+          RELEASE_BODY="$EVENT_BODY"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            tag="$INPUT_TAG"
+            RELEASE_BODY="$(gh release view "$tag" --json body --jq .body || true)"
+          fi
+          export RELEASE_BODY
+          node scripts/send-work-release-event.mjs \
+            --tag "$tag" \
+            --repo "$GH_REPO" \
+            --release-url "https://github.com/$GH_REPO/releases/tag/$tag" \
+            || echo "::warning::Work release event sender failed."

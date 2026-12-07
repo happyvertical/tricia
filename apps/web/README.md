@@ -38,8 +38,28 @@ Every product-kit feature is disabled when its variables are unset:
 
 ## Output
 
-`pnpm build` writes the Node server to `apps/web/build` (`node apps/web/build`),
-defaulting `BODY_SIZE_LIMIT` to `15728640` (15 MiB) so screenshot attachments up
-to the support kit's 14 MiB request cap succeed without hitting adapter-node's
-512 KiB default.
-Pages are `/`, `/download/`, and `/docs/` (with `/docs/#privacy`), all with trailing slashes.
+Two build modes, selected by `TRICIA_STATIC`:
+
+- **Static (`pnpm build:static`, i.e. `TRICIA_STATIC=1`)**: uses
+  `@sveltejs/adapter-static` and prerenders every page into `apps/web/build`
+  (`index.html`, `docs/`, `download/`, `about/`, `support/`, `changelog/`,
+  `sitemap.xml`, `robots.txt`, plus `static/` assets). Server-only routes
+  (`api/support/*`, `api/desktop-errors`, `healthz`) are skipped
+  (`prerender = false`, `strict: false`). `404.html` is the SPA fallback: point
+  CloudFront's 404/403 custom error response at `/404.html`, and the client
+  router renders `+error.svelte`.
+- **Node (`pnpm build`, default)**: uses `@sveltejs/adapter-node` and writes the
+  server to `apps/web/build` (`node apps/web/build`), defaulting
+  `BODY_SIZE_LIMIT` to `15728640` (15 MiB) so screenshot attachments up to the
+  support kit's 14 MiB request cap succeed. This is the build that hosts the
+  support and desktop error relay.
+
+All pages use trailing slashes.
+
+## Deployment
+
+Launch is desktop-first: `tricia.happyvertical.com` is the static build
+published to S3 + CloudFront by `.github/workflows/deploy-site.yaml` on pushes
+to `main` that touch the site (it fails loudly if `build/index.html` is
+missing). The hosted relay (node build, container image) is deployed
+separately later.

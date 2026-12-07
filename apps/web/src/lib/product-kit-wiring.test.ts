@@ -48,7 +48,7 @@ describe('apps/web product-kit analytics & error wiring', () => {
     };
 
     const callbacks: Array<() => void> = [];
-    let currentRoute = '/docs/';
+    const currentRoute = '/docs/';
     const analytics = enableAnalytics({
       env: publicVars,
       afterNavigate: (cb) => callbacks.push(cb),

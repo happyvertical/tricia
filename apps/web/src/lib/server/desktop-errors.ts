@@ -19,7 +19,7 @@ const EXCEPTION_CONTAINER_KEYS = new Set(['values']);
 const EXCEPTION_KEYS = new Set(['type', 'value', 'stacktrace']);
 const STACKTRACE_KEYS = new Set(['frames']);
 const FRAME_KEYS = new Set(['filename', 'function', 'lineno', 'colno', 'in_app']);
-// eslint-disable-next-line no-control-regex
+// biome-ignore lint/suspicious/noControlCharactersInRegex: intentionally rejects control characters
 const CONTROL_CHARS = /[\x00-\x1f\x7f]/;
 
 export interface DesktopErrorRateLimiterOptions {

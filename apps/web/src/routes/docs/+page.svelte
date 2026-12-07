@@ -2,16 +2,16 @@
   <title>Tricia documentation</title>
   <meta
     name="description"
-    content="How the Tricia app shell works today: getting started, drafts and publishing, the assistant, approvals and undo, calculated fields and reports."
+    content="How the Tricia app shell works today: getting started, importing a spreadsheet, drafts and publishing, the assistant, approvals and undo, calculated fields and reports."
   />
 </svelte:head>
 
 <main id="main" class="wrap page">
   <h1>Documentation</h1>
   <p>
-    This describes the app shell that Tricia is built on, as it works today. Tricia has no release
-    yet, and spreadsheet import is not in it. The screenshots in the
-    <a href="https://github.com/happyvertical/tricia#readme">README</a> show the same screens.
+    This describes the app shell that Tricia is built on, as it works today on smrt 0.76.1. Tricia
+    has no signed installer release yet. The screenshots in the
+    <a href="https://github.com/happyvertical/tricia#readme">README</a> show the main screens.
   </p>
 
   <nav aria-label="On this page">
@@ -23,38 +23,68 @@
       <li><a href="#approvals">Approvals and undo</a></li>
       <li><a href="#calculated">Calculated fields</a></li>
       <li><a href="#reports">Reports</a></li>
+      <li><a href="#install">Install, update and uninstall</a></li>
+      <li><a href="#data">Your data</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+      <li><a href="#known-issues">Known issues</a></li>
       <li><a href="#privacy">Privacy, analytics and error reporting</a></li>
+      <li><a href="#support">Getting help</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
   </nav>
 
   <h2 id="start">Getting started</h2>
   <p>
-    There is no installer yet. To run the app shell yourself, follow the steps on the
+    There is no published installer yet. To run the app shell yourself, follow the steps on the
     <a href="/download/#run">download page</a>. Then:
   </p>
   <ol>
     <li>Open the one-time setup link and enter your name and email to create the owner. You are the only user.</li>
     <li>
       The welcome page asks you to connect an AI: Claude Code, a ChatGPT sign-in, Codex, or an API
-      key under Advanced. You can skip it. Without one the assistant stays off, and the rest of the
-      app works.
+      key under Advanced. You can skip it. Without one the assistant and workbook import stay off,
+      and the rest of the app works.
     </li>
     <li>
-      A new app is empty. Ask the assistant to build what you need. That needs the AI connection
-      from the previous step.
+      Import an existing <code>.xlsx</code> workbook, or ask the assistant to build what you need.
+      Both use the AI connection from the previous step.
     </li>
   </ol>
   <p>
-    Your data is stored in a local database in the data folder you chose when you set the app up.
+    Your data is stored in a local database in the app's own data folder (the folder you chose at setup when you run from source).
   </p>
 
   <h2 id="import">Importing a spreadsheet</h2>
   <p>
-    <strong>Not available yet.</strong> Building an app from a spreadsheet is what Tricia is being
-    built for, and it is required before she ships. When it is released, this section will explain
-    how to choose a workbook, review the app Tricia proposes, and what the size limits are.
+    Open <strong>Import</strong> (<code>/import</code>) and choose an <code>.xlsx</code> workbook.
+    Importing needs a connected AI account and no unapplied changes already waiting.
   </p>
+  <p>
+    Tricia profiles the workbook and sends only its structure, formulas and a handful of sample
+    rows to your AI provider — never the whole file — to propose tables, typed fields, links between
+    tables, and calculated fields. She then loads the rows into a held draft and checks row counts,
+    numeric totals and values against the workbook.
+  </p>
+  <ul>
+    <li>
+      <strong>Size limits:</strong> workbooks up to <strong>25 MiB</strong> and
+      <strong>250,000 cells</strong> by default. You can adjust the cell limit between
+      <strong>1,000</strong> and <strong>2,000,000</strong> under <code>/settings/import</code>.
+      Very wide or complex workbooks whose structural summary exceeds 120,000 characters are
+      refused rather than truncated. The importer's default also refuses any table over 10,000 rows.
+    </li>
+    <li>
+      <strong>Formulas and proof:</strong> formulas that cannot be translated keep their saved
+      values as plain columns and are listed under <em>Formulas not translated</em>. If a load fails
+      its proof, the draft is discarded and your live app is untouched.
+    </li>
+    <li>
+      <strong>Publishing:</strong> review the proposed tables, row counts, findings and proof, then
+      apply and approve the waiting changes to make them live, or choose <strong>Discard</strong> to
+      drop the import. Importing builds new tables; re-importing into existing tables is not built
+      yet.
+    </li>
+  </ul>
 
   <h2 id="draft">Reviewing and publishing</h2>
   <p>
@@ -64,8 +94,9 @@
   </p>
   <p>
     <strong>Review and publish</strong> lists what the draft would add, remove, change and archive.
-    Publishing is a risky change, so it waits for your approval (see below). Records you add in a
-    draft are thrown away when you publish. <strong>Discard</strong> drops the draft.
+    Publishing is a risky change, so it waits for your approval (see below). Manual test records
+    you add in a draft are thrown away when you publish, whereas records from a verified workbook
+    import are applied with its changes. <strong>Discard</strong> drops the draft.
   </p>
 
   <h2 id="assistant">Changing your app with the assistant</h2>
@@ -103,6 +134,101 @@
     <strong>Download CSV</strong>.
   </p>
 
+  <h2 id="install">Install, update and uninstall</h2>
+  <p>
+    <strong>No installer is published yet.</strong> Today you run the app shell from source by
+    following the <a href="/download/#run">download page</a>. When a release exists, signed
+    installers will be listed on
+    <a href="https://github.com/happyvertical/tricia/releases">GitHub Releases</a>.
+  </p>
+  <ul>
+    <li>
+      <strong>System requirements:</strong> to run from source you need Node 26, pnpm 11 and git.
+      Installers are planned for macOS (Apple silicon) and Linux (x64).
+    </li>
+    <li>
+      <strong>Update:</strong> from source, check out a newer smrt release, rebuild, and start it
+      with the same data folder. Installers will check GitHub Releases for a signed update feed (<code>latest.json</code>) and verify it against the updater public key built into the app; nothing is published yet.
+    </li>
+    <li>
+      <strong>Uninstall:</strong> stop the app and delete it (the smrt checkout you built, or the
+      installed app once there is one). Your data is not inside the app. To remove it too, delete
+      the app's data folder (see <a href="#data">Your data</a>).
+    </li>
+  </ul>
+
+  <h2 id="data">Your data</h2>
+  <ul>
+    <li>
+      <strong>Where it lives:</strong> in a local database inside the app's own data folder (the
+      <code>SMRT_DATA_DIR</code> folder you chose when running from source). Keep it
+      private to you.
+    </li>
+    <li>
+      <strong>Export:</strong> each report has a <strong>Download CSV</strong> button. Exporting
+      the whole app to a spreadsheet file is not built.
+    </li>
+    <li>
+      <strong>Delete your data:</strong> stop the app, then delete the data folder. This cannot be
+      undone unless you made a copy.
+    </li>
+    <li>
+      <strong>Back up:</strong> stop the app, then copy the whole data folder somewhere safe. The
+      folder holds files and directories only, so a plain copy is a complete copy. Your AI sign-in
+      is stored in the same folder, so protect the copy the same way.
+    </li>
+    <li>
+      <strong>Restore:</strong> stop the app, put the copied folder back in place (or point the
+      app at it), and start the app. A built-in backup and restore screen has not been verified
+      for this release, so rely on a folder copy for now.
+    </li>
+  </ul>
+
+  <h2 id="troubleshooting">Troubleshooting</h2>
+  <dl>
+    <dt>The assistant is off, or Import is unavailable</dt>
+    <dd>
+      No AI account is connected. Connect one from the welcome page (Claude Code, a ChatGPT
+      sign-in, Codex, or an API key under Advanced). The rest of the app works without one.
+    </dd>
+    <dt>An import is refused</dt>
+    <dd>
+      Workbooks are limited to 25 MiB and 250,000 cells by default. Raise the cell limit (1,000 to
+      2,000,000) under <code>/settings/import</code>, or split the workbook. A workbook whose
+      structural summary exceeds 120,000 characters is refused rather than truncated.
+    </dd>
+    <dt>Import will not start because of unapplied changes</dt>
+    <dd>
+      Importing needs no unapplied changes already waiting. Apply and approve them, or choose
+      <strong>Discard</strong>, then import again.
+    </dd>
+    <dt>The port is already in use</dt>
+    <dd>
+      When running from source, pick a different <code>PORT</code> and use the same value, in the
+      <code>ORIGIN</code> too, for setup, start and the setup link. See the
+      <a href="/download/#run">download page</a>.
+    </dd>
+  </dl>
+
+  <h2 id="known-issues">Known issues</h2>
+  <ul>
+    <li>Re-importing a workbook into existing tables is not built. Importing builds new tables.</li>
+    <li>Exporting your whole app as an <code>.xlsx</code> file is not built. Reports download as CSV.</li>
+    <li>There are no Windows builds yet.</li>
+    <li>
+      The screenshots in the README were taken before workbook import was added, so they do not show it.
+    </li>
+  </ul>
+
+  <h2 id="support">Getting help</h2>
+  <p>
+    Support is best-effort and has no promised response time. See the
+    <a href="/support/">support page</a>, ask in
+    <a href="https://github.com/happyvertical/tricia/discussions">GitHub Discussions</a>, or report
+    a bug in <a href="https://github.com/happyvertical/tricia/issues/new/choose">GitHub Issues</a>.
+    In the desktop app you can also use <strong>Report a problem</strong>, which is opt-in.
+  </p>
+
   <h2 id="privacy">Privacy, analytics and error reporting</h2>
   <ul>
     <li>
@@ -128,9 +254,12 @@
 
   <h2 id="faq">FAQ</h2>
   <h3>Can I download Tricia?</h3>
-  <p>No. There is no release or installer yet. See the <a href="/download/">download page</a>.</p>
+  <p>
+    Not as a packaged installer yet. No signed release has been published. See the
+    <a href="/download/">download page</a> to run from source today.
+  </p>
   <h3>Where is my data?</h3>
-  <p>In a local database on your own computer, in the data folder you chose.</p>
+  <p>In a local database on your own computer, in the app's own data folder.</p>
   <h3>Whose AI account does the assistant use?</h3>
   <p>
     Yours. Tricia does not supply one. What the assistant needs to answer you, including your data,
@@ -138,10 +267,11 @@
   </p>
   <h3>Do I need an AI account to use the app?</h3>
   <p>
-    No. Without one the assistant is off, and you can still use your lists, forms and reports.
+    Not to use an existing app. Without one the assistant and workbook import are off, and you can
+    still use your lists, forms and reports.
   </p>
   <h3>Which systems does it run on?</h3>
-  <p>macOS and Linux only so far.</p>
+  <p>macOS (Apple silicon) and Linux (x64) so far.</p>
   <h3>Are there cloud services?</h3>
   <p>Optional cloud services are planned. None are built.</p>
 </main>

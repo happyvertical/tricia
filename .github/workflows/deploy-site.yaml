@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "apps/web/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/deploy-site.yaml"
   workflow_dispatch:
 
 permissions:
@@ -34,8 +40,23 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
-        run: pnpm build
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build static site
+        run: pnpm --filter @tricia/web build
+        env:
+          TRICIA_STATIC: "1"
+
+      - name: Verify static build output
+        run: |
+          if [ ! -f apps/web/build/index.html ]; then
+            echo "::error::apps/web/build/index.html is missing; static build regressed" >&2
+            exit 1
+          fi
 
       - name: Configure AWS credentials
         if: hashFiles('apps/web/build/index.html') != ''

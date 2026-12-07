@@ -9,8 +9,11 @@ import { createDesktopRequestHandler } from '../src/desktop-server.js';
 import {
   createFileOptInStore,
   createTriciaDesktopRuntime,
+  DEFAULT_GITHUB_RELEASES_URL,
   DEFAULT_RELAY_URL,
+  fetchLatestGitHubReleaseVersion,
   resolveRelayUrl,
+  resolveUpdateFeedUrl,
 } from '../src/product-kit.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -147,8 +150,8 @@ describe('Tricia desktop product-kit runtime', () => {
         headers: Object.fromEntries(new Headers(init?.headers).entries()),
         body: init?.body,
       });
-      if (target.includes('api.github.com')) {
-        return new Response(JSON.stringify({ tag_name: 'v0.2.0' }), { status: 200 });
+      if (target === DEFAULT_GITHUB_RELEASES_URL) {
+        return new Response(JSON.stringify({ version: '0.2.0' }), { status: 200 });
       }
       if (target.endsWith('/api/support/guest-session')) {
         return new Response(
@@ -211,6 +214,95 @@ describe('Tricia desktop product-kit runtime', () => {
     assert.equal(submitBody.diagnostics.app.appVersion, '0.1.0');
     assert.equal(submitBody.diagnostics.app.updateStatus, 'update_available');
     assert.equal(submitBody.diagnostics.app.latestVersion, '0.2.0');
+  });
+});
+
+describe('Tricia desktop update feed', () => {
+  it('defaults to the desktop-latest latest.json and parses a Tauri-style body', async () => {
+    assert.equal(
+      DEFAULT_GITHUB_RELEASES_URL,
+      'https://github.com/happyvertical/tricia/releases/download/desktop-latest/latest.json',
+    );
+    assert.equal(resolveUpdateFeedUrl({}), DEFAULT_GITHUB_RELEASES_URL);
+    assert.equal(
+      resolveUpdateFeedUrl({ TRICIA_UPDATE_FEED_URL: 'https://x.test/f.json' }),
+      'https://x.test/f.json',
+    );
+
+    let requested;
+    const version = await fetchLatestGitHubReleaseVersion({
+      fetch: async (url) => {
+        requested = String(url);
+        return new Response(
+          JSON.stringify({
+            version: 'v0.3.1',
+            notes: 'Notes',
+            pub_date: '2026-12-01T00:00:00Z',
+            platforms: { 'darwin-aarch64': { signature: 'sig', url: 'https://x.test/a.tar.gz' } },
+          }),
+          { status: 200 },
+        );
+      },
+    });
+    assert.equal(requested, DEFAULT_GITHUB_RELEASES_URL);
+    assert.equal(version, '0.3.1');
+  });
+});
+
+describe('Tricia desktop help fallback', () => {
+  async function withServer(relayEnabled, run) {
+    const runtime = createTriciaDesktopRuntime({
+      currentVersion: '0.1.0',
+      platform: 'darwin',
+      fetch: async (url) =>
+        String(url).endsWith('/api/support/status') && relayEnabled
+          ? new Response(JSON.stringify({ enabled: true }), { status: 200 })
+          : new Response('{}', { status: 404 }),
+    });
+    const handler = createDesktopRequestHandler({
+      shellHandler: (_req, res) => res.end('x'),
+      runtime,
+    });
+    const server = http.createServer((req, res) => void handler(req, res));
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    try {
+      await run(`http://127.0.0.1:${server.address().port}`);
+    } finally {
+      await new Promise((r) => server.close(r));
+    }
+  }
+
+  it('exposes GitHub help links and copyable non-personal details in status', async () => {
+    await withServer(false, async (base) => {
+      const status = await (await fetch(`${base}/api/desktop/status`)).json();
+      assert.equal(status.supportEnabled, false);
+      assert.equal(
+        status.help.discussionsUrl,
+        'https://github.com/happyvertical/tricia/discussions',
+      );
+      assert.equal(
+        status.help.issuesUrl,
+        'https://github.com/happyvertical/tricia/issues/new/choose',
+      );
+      assert.match(status.help.diagnosticsText, /Tricia version: 0\.1\.0/);
+      assert.match(status.help.diagnosticsText, /Platform: darwin/);
+      assert.equal(/\/Users|\\/.test(status.help.diagnosticsText), false);
+    });
+  });
+
+  it('serves the hidden fallback markup and wiring, and keeps relay state for the UI', async () => {
+    await withServer(true, async (base) => {
+      const status = await (await fetch(`${base}/api/desktop/status`)).json();
+      assert.equal(status.supportEnabled, true);
+      const html = await (await fetch(`${base}/_desktop/support`)).text();
+      assert.match(html, /<div id="help-fallback"[^>]*hidden>/);
+      assert.ok(html.includes('github.com/happyvertical/tricia/discussions'));
+      assert.ok(html.includes('github.com/happyvertical/tricia/issues/new/choose'));
+      assert.ok(html.includes('id="help-diagnostics"'));
+      const js = await (await fetch(`${base}/_desktop/support.js`)).text();
+      assert.ok(js.includes('showHelpFallback(status)'));
+      assert.ok(js.includes('helpFallback.hidden = true'));
+    });
   });
 });
 

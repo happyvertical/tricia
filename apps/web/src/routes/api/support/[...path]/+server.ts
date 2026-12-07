@@ -19,3 +19,5 @@ export const PUT = dispatch;
 export const PATCH = dispatch;
 export const DELETE = dispatch;
 export const fallback = dispatch;
+
+export const prerender = false;

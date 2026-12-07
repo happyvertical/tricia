@@ -10,7 +10,7 @@
   <title>Tricia: an app that builds itself from your spreadsheets (in development)</title>
   <meta
     name="description"
-    content="Tricia is an open source desktop app for one person. She is being built to turn the spreadsheets a business runs on into an app, one conversation at a time. In development: not released yet, nothing to download."
+    content="Tricia is an open source desktop app for one person. She turns the spreadsheets a business runs on into an app, one conversation at a time. Not released yet: no signed installer is published today."
   />
 </svelte:head>
 
@@ -19,12 +19,12 @@
     <div class="wrap">
       <h1>Tricia builds herself from the spreadsheets you already run on.</h1>
       <p class="lede">
-        That is what she is being built to do. You say what you want in plain words, she makes the
-        change, and you approve anything risky.
+        You bring a workbook or say what you want in plain words, she prepares the change in a
+        draft, and you approve anything risky.
       </p>
       <p class="status">
-        <strong>Not released yet.</strong> There is nothing to download today. Spreadsheet import is
-        still being built.
+        <strong>Not released yet.</strong> No signed installer is published today. You can run the
+        app shell from source from the download page.
       </p>
       <p class="cta">
         <a class="button" href="/download/">Download</a>
@@ -59,8 +59,8 @@
       <li>
         <h3>Start from your spreadsheets</h3>
         <p>
-          Give Tricia a workbook. She is being built to make the database from it and load the data.
-          <em>Not available yet.</em>
+          Give Tricia an <code>.xlsx</code> workbook. She proposes the tables, fields and formulas,
+          loads the rows into a draft, and proves the totals against your workbook.
         </p>
       </li>
       <li>
@@ -109,6 +109,7 @@
         <div>
           <h3>Works in the app shell today</h3>
           <ul>
+            <li>Importing an <code>.xlsx</code> workbook into a draft, proven against the sheet</li>
             <li>Building and changing lists and fields by conversation</li>
             <li>Approval for risky changes</li>
             <li>Versioned changes, and undo</li>
@@ -117,17 +118,17 @@
           </ul>
         </div>
         <div>
-          <h3>Being built for Tricia</h3>
+          <h3>Next for Tricia</h3>
           <ul>
-            <li>Spreadsheet import. It is required before Tricia ships.</li>
-            <li>Loading data in bulk</li>
+            <li>Cutting the first signed macOS and Linux installers</li>
+            <li>Re-importing into existing tables and exporting back to <code>.xlsx</code></li>
           </ul>
         </div>
         <div>
           <h3>Not there yet</h3>
           <ul>
-            <li>A release or an installer</li>
-            <li>macOS and Linux only so far</li>
+            <li>A published installer on the download page</li>
+            <li>Windows builds</li>
             <li>Optional cloud services are planned</li>
           </ul>
         </div>
