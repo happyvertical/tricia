@@ -62,8 +62,9 @@
     </p>
     <nav class="legal" aria-label="Footer">
       <a href="/docs/#privacy">Privacy</a>
+      <a href={`${repo}/blob/main/LICENSE`}>Licence (MIT)</a>
       <a href="/about/">About</a>
-      <a href="/support/">Support</a>
+      <a href="/support/">Help and support</a>
       <a href="/changelog/">Changelog</a>
       <a href={repo}>GitHub</a>
     </nav>

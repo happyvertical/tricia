@@ -1,0 +1,23 @@
+# Groups the notes that `gh release create --generate-notes` drafts. Pull requests are sorted by
+# label; anything unlabelled lands under "Other changes". See docs/releasing.md.
+changelog:
+  exclude:
+    labels:
+      - dependencies
+      - renovate
+    authors:
+      - dependabot
+      - renovate
+  categories:
+    - title: Added
+      labels:
+        - enhancement
+    - title: Fixed
+      labels:
+        - bug
+    - title: Documentation
+      labels:
+        - documentation
+    - title: Other changes
+      labels:
+        - "*"

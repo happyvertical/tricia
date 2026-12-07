@@ -2,7 +2,7 @@
   <title>About Tricia</title>
   <meta
     name="description"
-    content="Tricia is a free, open source desktop app for one person that turns the spreadsheets a business runs on into an app. Built by HappyVertical. In development."
+    content="Tricia is a free, open source desktop app for one person that turns the spreadsheets a business runs on into an app. Built by HappyVertical. Desktop beta."
   />
 </svelte:head>
 
@@ -32,8 +32,9 @@
 
   <h2 id="stage">Where it stands</h2>
   <p class="note">
-    <strong>In development, not released.</strong> There is no signed installer yet. See the
-    <a href="/download/">download page</a> and the <a href="/changelog/">changelog</a>.
+    <strong>Desktop beta.</strong> Signed installers are published on GitHub Releases as releases
+    are cut. See the <a href="/download/">download page</a> and the
+    <a href="/changelog/">changelog</a>.
   </p>
 
   <h2 id="help">Get help or get in touch</h2>

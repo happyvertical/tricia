@@ -1,5 +1,44 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import {
+    buildDate,
+    fetchReleases,
+    formatDate,
+    RELEASES_URL,
+    type Release,
+    versionOf,
+  } from '../lib/releases';
   import Sketch from '../lib/Sketch.svelte';
+  import { SITE_DESCRIPTION, SITE_TITLE } from '../lib/site';
+
+  const shots = [
+    {
+      file: '01-home',
+      alt: 'The home page of an app, with its menu and the assistant panel beside it',
+      caption: 'An app, with the assistant beside it.',
+    },
+    {
+      file: '04-report',
+      alt: 'A report showing sales by customer as a bar chart',
+      caption: 'A report, as a chart or a table, with a CSV download.',
+    },
+    {
+      file: '05-changes-waiting',
+      alt: 'The Changes waiting page, listing two fields to add, with an Apply button',
+      caption: 'Changes wait until you press Apply.',
+    },
+  ];
+
+  let latest = $state<Release | null>(null);
+
+  // Fills in the latest version once GitHub answers. The static text below is true either way.
+  onMount(async () => {
+    try {
+      latest = (await fetchReleases()).rolling;
+    } catch {
+      latest = null;
+    }
+  });
 
   const repo = 'https://github.com/happyvertical/tricia';
   const smrt = 'https://github.com/happyvertical/smrt';
@@ -7,11 +46,8 @@
 </script>
 
 <svelte:head>
-  <title>Tricia: an app that builds itself from your spreadsheets (in development)</title>
-  <meta
-    name="description"
-    content="Tricia is an open source desktop app for one person. She turns the spreadsheets a business runs on into an app, one conversation at a time. Not released yet: no signed installer is published today."
-  />
+  <title>{SITE_TITLE}</title>
+  <meta name="description" content={SITE_DESCRIPTION} />
 </svelte:head>
 
 <main id="main">
@@ -19,17 +55,55 @@
     <div class="wrap">
       <h1>Tricia builds herself from the spreadsheets you already run on.</h1>
       <p class="lede">
-        You bring a workbook or say what you want in plain words, she prepares the change in a
-        draft, and you approve anything risky.
+        You bring a workbook or say what you want in plain words, she prepares the change, you
+        press Apply, and you approve anything risky.
       </p>
-      <p class="status">
-        <strong>Not released yet.</strong> No signed installer is published today. You can run the
-        app shell from source from the download page.
+      <p class="stage">
+        <span class="badge">Desktop beta</span>
+        {#if latest}
+          Latest signed build{#if versionOf(latest.assets)}: {versionOf(latest.assets)}{/if}{#if formatDate(buildDate(latest))},
+            {formatDate(buildDate(latest))}{/if}. Installers are on
+          <a href={latest.url}>GitHub Releases</a>.
+        {:else}
+          Signed installers for macOS (Apple silicon) and Linux (x64) are published on GitHub
+          Releases. If it lists no installers yet, the first signed build has not been published.
+        {/if}
       </p>
       <p class="cta">
-        <a class="button" href="/download/">Download</a>
-        <a class="button" href="/docs/">Documentation</a>
+        <a class="button primary" href={RELEASES_URL}>Download from GitHub Releases</a>
       </p>
+      <p class="help">
+        <a href="/docs/">Documentation</a> · <a href="/support/">Get help</a> ·
+        <a href="/download/#run">Run from source</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap prose" aria-labelledby="see-h">
+    <h2 id="see-h">What it looks like</h2>
+    <p>
+      The app shell Tricia is built on, in a made-up bakery with invented data. The assistant is off
+      here because no AI account is connected. The pictures follow your light or dark setting.
+    </p>
+    <div class="shots">
+      {#each shots as shot (shot.file)}
+        <figure>
+          <picture>
+            <source
+              srcset={`/screenshots/${shot.file}-dark.png`}
+              media="(prefers-color-scheme: dark)"
+            />
+            <img
+              src={`/screenshots/${shot.file}.png`}
+              alt={shot.alt}
+              width="1280"
+              height="800"
+              loading="lazy"
+            />
+          </picture>
+          <figcaption>{shot.caption}</figcaption>
+        </figure>
+      {/each}
     </div>
   </section>
 
@@ -60,7 +134,7 @@
         <h3>Start from your spreadsheets</h3>
         <p>
           Give Tricia an <code>.xlsx</code> workbook. She proposes the tables, fields and formulas,
-          loads the rows into a draft, and proves the totals against your workbook.
+          loads the rows into a held copy, and proves the totals against your workbook.
         </p>
       </li>
       <li>
@@ -109,7 +183,7 @@
         <div>
           <h3>Works in the app shell today</h3>
           <ul>
-            <li>Importing an <code>.xlsx</code> workbook into a draft, proven against the sheet</li>
+            <li>Importing an <code>.xlsx</code> workbook, proven against the sheet</li>
             <li>Building and changing lists and fields by conversation</li>
             <li>Approval for risky changes</li>
             <li>Versioned changes, and undo</li>
@@ -120,15 +194,14 @@
         <div>
           <h3>Next for Tricia</h3>
           <ul>
-            <li>Cutting the first signed macOS and Linux installers</li>
+            <li>Updating inside the app</li>
             <li>Re-importing into existing tables and exporting back to <code>.xlsx</code></li>
           </ul>
         </div>
         <div>
           <h3>Not there yet</h3>
           <ul>
-            <li>A published installer on the download page</li>
-            <li>Windows builds</li>
+                        <li>Windows builds</li>
             <li>Optional cloud services are planned</li>
           </ul>
         </div>
@@ -144,8 +217,7 @@
       shared code lives in smrt, so what improves there improves Tricia.
     </p>
     <p>
-      <a href={repo}>Tricia on GitHub</a> is where releases and the update feed will appear when
-      there is something to release.
+      <a href={repo}>Tricia on GitHub</a> is where releases and the update feed are published.
     </p>
     <p>
       Tricia has a sibling: <a href={arthur}>Arthur</a> builds himself from the full smrt toolkit.
@@ -176,16 +248,54 @@
     max-width: 38rem;
     margin: 0 0 1.25rem;
   }
-  .status {
-    display: inline-block;
+  .stage {
     margin: 0;
-    padding: 0.6rem 0.9rem;
     max-width: 38rem;
+  }
+  .badge {
+    display: inline-block;
+    margin-right: 0.5rem;
+    padding: 0.1rem 0.65rem;
     background: var(--mark);
     color: var(--mark-ink);
-    border-left: 4px solid var(--mark-edge);
+    border: 1px solid var(--mark-edge);
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .help {
+    margin: 1rem 0 0;
   }
 
+  .primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .primary:hover {
+    border-color: var(--ink);
+  }
+  .shots {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .shots figure {
+    margin: 0;
+  }
+  .shots img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--rule);
+    border-radius: 0.5rem;
+  }
+  .shots figcaption {
+    margin-top: 0.4rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
   .cta {
     display: flex;
     flex-wrap: wrap;

@@ -52,3 +52,35 @@ describe('static assets', () => {
       expect(txt).toContain(field);
   });
 });
+
+describe('logo set', () => {
+  const variants = ['light', 'dark', 'mono', 'mono-reversed'];
+  const kinds = ['icon', 'full'];
+
+  it('ships SVG and PNG for every icon and full variant', () => {
+    for (const kind of kinds) {
+      for (const variant of variants) {
+        const base = `../../static/brand/tricia-${kind}-${variant}`;
+        const svg = readFileSync(new URL(`${base}.svg`, import.meta.url), 'utf8');
+        expect(svg).toContain('<svg');
+        expect(svg).toContain('aria-label="Tricia"');
+        const png = readFileSync(new URL(`${base}.png`, import.meta.url));
+        expect(png.subarray(1, 4).toString()).toBe('PNG');
+      }
+    }
+  });
+
+  it('keeps the landing page screenshots in step with docs/screenshots', () => {
+    for (const name of ['01-home', '04-report', '05-changes-waiting']) {
+      for (const suffix of ['', '-dark']) {
+        const site = readFileSync(
+          new URL(`../../static/screenshots/${name}${suffix}.png`, import.meta.url),
+        );
+        const docs = readFileSync(
+          new URL(`../../../../docs/screenshots/${name}${suffix}.png`, import.meta.url),
+        );
+        expect(site.equals(docs)).toBe(true);
+      }
+    }
+  });
+});
