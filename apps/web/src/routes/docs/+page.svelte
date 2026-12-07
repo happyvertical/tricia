@@ -2,7 +2,7 @@
   <title>Tricia documentation</title>
   <meta
     name="description"
-    content="How the Tricia app shell works today: getting started, importing a spreadsheet, drafts and publishing, the assistant, approvals and undo, calculated fields and reports."
+    content="How the Tricia app shell works today: getting started, importing a spreadsheet, changes waiting and Apply, the assistant, approvals and undo, calculated fields and reports."
   />
 </svelte:head>
 
@@ -10,7 +10,7 @@
   <h1>Documentation</h1>
   <p>
     This describes the app shell that Tricia is built on, as it works today on smrt 0.76.1. Tricia
-    has no signed installer release yet. The screenshots in the
+    is in desktop beta. The screenshots in the
     <a href="https://github.com/happyvertical/tricia#readme">README</a> show the main screens.
   </p>
 
@@ -18,7 +18,7 @@
     <ul class="toc">
       <li><a href="#start">Getting started</a></li>
       <li><a href="#import">Importing a spreadsheet</a></li>
-      <li><a href="#draft">Reviewing and publishing</a></li>
+      <li><a href="#draft">Changes waiting and Apply</a></li>
       <li><a href="#assistant">Changing your app with the assistant</a></li>
       <li><a href="#approvals">Approvals and undo</a></li>
       <li><a href="#calculated">Calculated fields</a></li>
@@ -62,7 +62,7 @@
   <p>
     Tricia profiles the workbook and sends only its structure, formulas and a handful of sample
     rows to your AI provider — never the whole file — to propose tables, typed fields, links between
-    tables, and calculated fields. She then loads the rows into a held draft and checks row counts,
+    tables, and calculated fields. She then loads the rows into a held copy and checks row counts,
     numeric totals and values against the workbook.
   </p>
   <ul>
@@ -76,46 +76,46 @@
     <li>
       <strong>Formulas and proof:</strong> formulas that cannot be translated keep their saved
       values as plain columns and are listed under <em>Formulas not translated</em>. If a load fails
-      its proof, the draft is discarded and your live app is untouched.
+      its proof, the held copy is discarded and your live app is untouched.
     </li>
     <li>
-      <strong>Publishing:</strong> review the proposed tables, row counts, findings and proof, then
-      apply and approve the waiting changes to make them live, or choose <strong>Discard</strong> to
+      <strong>Applying:</strong> review the proposed tables, row counts, findings and proof, then
+      press <strong>Apply</strong> on the waiting changes to make them live, or choose <strong>Discard</strong> to
       drop the import. Importing builds new tables; re-importing into existing tables is not built
       yet.
     </li>
   </ul>
 
-  <h2 id="draft">Reviewing and publishing</h2>
+  <h2 id="draft">Changes waiting and Apply</h2>
   <p>
-    <strong>Start draft</strong> makes a test copy of your app. Changes you make in the draft do not
-    touch the live app. Use the <strong>Live</strong> and <strong>Draft</strong> switch at the top to
-    move between them.
+    Changes you ask for, and imports, do not touch your app straight away. They collect on the
+    <strong>Changes waiting</strong> page (<code>/changes</code>), and a pill at the top of the app
+    shows how many there are. Each change is a card you can remove, rename or comment on.
   </p>
   <p>
-    <strong>Review and publish</strong> lists what the draft would add, remove, change and archive.
-    Publishing is a risky change, so it waits for your approval (see below). Manual test records
-    you add in a draft are thrown away when you publish, whereas records from a verified workbook
-    import are applied with its changes. <strong>Discard</strong> drops the draft.
+    <strong>Apply</strong> makes the waiting changes part of your app in one step.
+    <strong>Discard all</strong> drops them. Records from a verified workbook import are applied
+    with its changes.
   </p>
 
   <h2 id="assistant">Changing your app with the assistant</h2>
   <p>
     The assistant sits beside your app. You ask in plain words, for example for a new list or a new
     field, and it makes the change. It runs on your own AI account, so it needs the connection from
-    the welcome page. While a draft is open it shows <em>Building in draft</em>.
+    the welcome page. Its changes collect on the Changes waiting page until you press Apply.
   </p>
 
   <h2 id="approvals">Approvals and undo</h2>
   <p>
     Risky changes wait on the <strong>Approvals</strong> page until you press <strong>Approve</strong>
     or <strong>Deny</strong>. Each card says what would change. Removing a field, changing a
-    field's type, deleting a record and publishing a draft are all risky.
+    field's type and deleting a record are risky.
   </p>
   <p>
     The <strong>History</strong> page lists every change to your app, newest first. You can undo
-    the latest change from there. The button reads <strong>Undo this change</strong>, or
-    <strong>Undo this publish</strong> after you publish a draft. When a field is removed its
+    the latest change from there. Each entry is one applied batch, such as
+    <em>Applied 2 changes</em>, and the newest one has an <strong>Undo these changes</strong>
+    button. Undo is switched off while changes are waiting. When a field is removed its
     stored values are archived, and undo restores them until old archives are cleaned up.
   </p>
 
@@ -136,19 +136,20 @@
 
   <h2 id="install">Install, update and uninstall</h2>
   <p>
-    <strong>No installer is published yet.</strong> Today you run the app shell from source by
-    following the <a href="/download/#run">download page</a>. When a release exists, signed
-    installers will be listed on
-    <a href="https://github.com/happyvertical/tricia/releases">GitHub Releases</a>.
+    Signed installers are listed on
+    <a href="https://github.com/happyvertical/tricia/releases">GitHub Releases</a> and on the
+    <a href="/download/">download page</a>. If nothing is listed yet, the first release has not been
+    cut, and you can run the app shell from source by following the
+    <a href="/download/#run">download page</a>.
   </p>
   <ul>
     <li>
       <strong>System requirements:</strong> to run from source you need Node 26, pnpm 11 and git.
-      Installers are planned for macOS (Apple silicon) and Linux (x64).
+      Installers are for macOS (Apple silicon) and Linux (x64).
     </li>
     <li>
       <strong>Update:</strong> from source, check out a newer smrt release, rebuild, and start it
-      with the same data folder. Installers will check GitHub Releases for a signed update feed (<code>latest.json</code>) and verify it against the updater public key built into the app; nothing is published yet.
+      with the same data folder. Installed apps read a signed update feed (<code>latest.json</code>) on GitHub Releases, verify it against the updater public key built into the app, and tell you when a newer version exists. Download the newer installer to update; updating inside the app is not available yet.
     </li>
     <li>
       <strong>Uninstall:</strong> stop the app and delete it (the smrt checkout you built, or the
@@ -255,8 +256,9 @@
   <h2 id="faq">FAQ</h2>
   <h3>Can I download Tricia?</h3>
   <p>
-    Not as a packaged installer yet. No signed release has been published. See the
-    <a href="/download/">download page</a> to run from source today.
+    Yes, once a release is published: signed installers for macOS (Apple silicon) and Linux (x64)
+    are on <a href="/download/">GitHub Releases and the download page</a>. If none is listed yet,
+    the first release has not been cut and you can run from source.
   </p>
   <h3>Where is my data?</h3>
   <p>In a local database on your own computer, in the app's own data folder.</p>

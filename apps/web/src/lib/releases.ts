@@ -1,0 +1,162 @@
+/** Reads Tricia's releases from GitHub so the site needs no rebuild when one is published. */
+export const REPO = 'happyvertical/tricia';
+export const RELEASES_URL = `https://github.com/${REPO}/releases`;
+export const RELEASES_API = `https://api.github.com/repos/${REPO}/releases?per_page=30`;
+/**
+ * The desktop workflow publishes every signed build to one rolling prerelease with this tag and
+ * replaces its files in place. It carries the installers and the update feed (latest.json) and is
+ * not a versioned release. Versioned releases with notes are created by hand after a build (see
+ * docs/releasing.md).
+ */
+export const ROLLING_TAG = 'desktop-latest';
+
+export interface ReleaseAsset {
+  name: string;
+  url: string;
+  size: number;
+  /** "sha256:..." when GitHub reports it. */
+  digest: string | null;
+}
+
+export interface Release {
+  tag: string;
+  name: string;
+  url: string;
+  publishedAt: string;
+  prerelease: boolean;
+  body: string;
+  assets: ReleaseAsset[];
+}
+
+const str = (v: unknown) => (typeof v === 'string' ? v : '');
+const isGitHubUrl = (v: string) => /^https:\/\/github\.com\//.test(v);
+
+export interface ReleaseFeed {
+  /** Versioned releases with notes, newest first. */
+  versioned: Release[];
+  /** The rolling build that holds the installers, if a signed build has been published. */
+  rolling: Release | null;
+}
+
+/** Validates the GitHub API payload. Drafts and malformed entries are dropped. */
+export function parseReleases(json: unknown): ReleaseFeed {
+  if (!Array.isArray(json)) return { versioned: [], rolling: null };
+  const releases: Release[] = [];
+  let rolling: Release | null = null;
+  for (const raw of json) {
+    if (typeof raw !== 'object' || raw === null) continue;
+    const r = raw as Record<string, unknown>;
+    const tag = str(r.tag_name);
+    const url = str(r.html_url);
+    if (!tag || r.draft === true || !isGitHubUrl(url)) continue;
+    const assets: ReleaseAsset[] = [];
+    for (const a of Array.isArray(r.assets) ? r.assets : []) {
+      if (typeof a !== 'object' || a === null) continue;
+      const asset = a as Record<string, unknown>;
+      const downloadUrl = str(asset.browser_download_url);
+      if (!str(asset.name) || !isGitHubUrl(downloadUrl)) continue;
+      assets.push({
+        name: str(asset.name),
+        url: downloadUrl,
+        size: typeof asset.size === 'number' ? asset.size : 0,
+        digest: str(asset.digest) || null,
+      });
+    }
+    const entry: Release = {
+      tag,
+      name: str(r.name) || tag,
+      url,
+      publishedAt: str(r.published_at),
+      prerelease: r.prerelease === true,
+      body: str(r.body),
+      assets,
+    };
+    if (tag === ROLLING_TAG) rolling = entry;
+    else releases.push(entry);
+  }
+  releases.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  return { versioned: releases, rolling };
+}
+
+/** Reads the version out of an installer name such as Tricia_0.1.0_aarch64.dmg, if it has one. */
+export function versionOf(assets: ReleaseAsset[]): string | null {
+  for (const a of assets) {
+    if (!installerLabel(a.name)) continue;
+    const m = /[_-]v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?)[_.-]/.exec(a.name);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+export async function fetchReleases(fetchFn: typeof fetch = fetch): Promise<ReleaseFeed> {
+  const res = await fetchFn(RELEASES_API, { headers: { accept: 'application/vnd.github+json' } });
+  if (!res.ok) throw new Error(`GitHub responded ${res.status}`);
+  return parseReleases(await res.json());
+}
+
+/** Human label for an installer asset, or null for files that are not installers. */
+export function installerLabel(name: string): string | null {
+  const n = name.toLowerCase();
+  if (/\.(sig|minisig|json|txt|sha256|sha512)$/.test(n) || n.includes('checksum')) return null;
+  if (/\.dmg$/.test(n) || /\.app\.tar\.gz$/.test(n)) return 'macOS (Apple silicon)';
+  if (/\.appimage$/.test(n) || /\.deb$/.test(n) || /\.rpm$/.test(n) || /\.tar\.gz$/.test(n))
+    return 'Linux (x64)';
+  return null;
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
+  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${bytes} B`;
+}
+
+export function formatDate(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10);
+}
+
+export type NoteBlock =
+  | { kind: 'heading'; text: string }
+  | { kind: 'list'; items: string[] }
+  | { kind: 'paragraph'; text: string };
+
+/**
+ * Splits release notes (GitHub markdown) into plain blocks. Everything is rendered as text, never
+ * as HTML, so release bodies cannot inject markup into the page.
+ */
+export function parseNotes(body: string): NoteBlock[] {
+  const blocks: NoteBlock[] = [];
+  let list: string[] | null = null;
+  let para: string[] = [];
+  const flushPara = () => {
+    if (para.length) blocks.push({ kind: 'paragraph', text: para.join(' ') });
+    para = [];
+  };
+  const flushList = () => {
+    if (list) blocks.push({ kind: 'list', items: list });
+    list = null;
+  };
+  for (const line of body.replace(/\r\n?/g, '\n').split('\n')) {
+    const text = line.trim();
+    const heading = /^#{1,6}\s+(.*)$/.exec(text);
+    const item = /^[-*]\s+(.*)$/.exec(text);
+    if (heading) {
+      flushPara();
+      flushList();
+      blocks.push({ kind: 'heading', text: heading[1] });
+    } else if (item) {
+      flushPara();
+      list ??= [];
+      list.push(item[1]);
+    } else if (text === '') {
+      flushPara();
+      flushList();
+    } else {
+      flushList();
+      para.push(text);
+    }
+  }
+  flushPara();
+  flushList();
+  return blocks;
+}
