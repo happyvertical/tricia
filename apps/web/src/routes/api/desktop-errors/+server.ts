@@ -7,3 +7,5 @@ const handleRelay = createDesktopErrorRelayHandler({ env: privateEnv });
 
 export const POST: RequestHandler = (event) =>
   handleRelay(event.request, resolveEventClientIp(event));
+
+export const prerender = false;
