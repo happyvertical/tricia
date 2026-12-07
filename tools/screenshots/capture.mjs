@@ -21,6 +21,9 @@ if (
 }
 const outDir = process.env.OUT_DIR ?? join(here, '../../docs/screenshots');
 const only = process.env.ONLY?.split(',');
+// THEME=dark captures the dark theme and adds a -dark suffix to every file name.
+const theme = process.env.THEME === 'dark' ? 'dark' : 'light';
+const suffix = theme === 'dark' ? '-dark' : '';
 
 // The one-time owner setup link: pass it as SETUP_URL, or point STATE_DIR at the app's state
 // folder (the "state" path that `smrt app doctor` prints) and it is read from there.
@@ -44,7 +47,7 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const context = await browser.newContext({
   viewport: { width: 1280, height: 800 },
   deviceScaleFactor: 1,
-  colorScheme: 'light',
+  colorScheme: theme,
   reducedMotion: 'reduce',
 });
 const page = await context.newPage();
@@ -67,8 +70,8 @@ async function shot(name, fn) {
   if (only && !only.includes(name)) return;
   if (fn) await fn();
   await page.waitForTimeout(400);
-  await page.screenshot({ path: join(outDir, `${name}.png`) });
-  console.log('wrote', `${name}.png`);
+  await page.screenshot({ path: join(outDir, `${name}${suffix}.png`) });
+  console.log('wrote', `${name}${suffix}.png`);
 }
 
 // 1. Owner setup with an invented owner, then skip connecting an AI.
@@ -80,9 +83,19 @@ await page.waitForURL('**/welcome');
 await page.getByRole('button', { name: 'Skip for now' }).click({ timeout: 15000 });
 await page.waitForURL(`${appUrl}/`);
 
+// The import page of the empty app, where a workbook is chosen.
+await shot('07-import', () => page.goto(`${appUrl}/import`));
+
 // 2. Seed an invented bakery with orders, a calculated total and two reports.
 const imported = await api('POST', '/api/apps/importTemplate', { data: seed.data });
 console.log('import', imported.status);
+// Since smrt 0.76 the import waits on the Changes page until the owner presses Apply.
+await page.goto(`${appUrl}/changes`);
+await page
+  .getByRole('button', { name: /^Apply/ })
+  .first()
+  .click({ timeout: 15000 });
+await page.waitForTimeout(3000);
 await page.goto(`${appUrl}/`);
 
 // The assistant dock is open on first run. Hide it for the data screens, show it where it matters.
@@ -105,38 +118,29 @@ await shot('03-order-form', async () => {
 
 await shot('04-report', () => page.goto(`${appUrl}/reports/salesByCustomer`));
 
-// Draft: change the app in a test copy, review it, publish it.
-await page.goto(`${appUrl}/m/Customer`);
-await page.getByRole('button', { name: 'Start draft' }).click();
-await page.getByRole('link', { name: 'Review and publish' }).waitFor();
-await api('POST', '/api/apps/addField?target=draft', {
+// Change the app: edits wait on the Changes page until the owner presses Apply.
+await api('POST', '/api/apps/addField', {
   model: 'Customer',
   field: 'phone',
   definition: { type: 'text', label: 'Phone' },
 });
-await api('POST', '/api/apps/addField?target=draft', {
+await api('POST', '/api/apps/addField', {
   model: 'Order',
   field: 'dueDate',
   definition: { type: 'date', label: 'Due date' },
 });
-await shot('05-draft-review', async () => {
-  await page.goto(`${appUrl}/draft/review`);
-  await page.waitForTimeout(800);
+await shot('05-changes-waiting', async () => {
+  await page.goto(`${appUrl}/changes`);
+  await page.getByText('What will change').waitFor({ timeout: 15000 });
+  await page.getByText('Checking…').first().waitFor({ state: 'detached', timeout: 15000 });
 });
-// Publishing is a risky change, so it waits in Approvals until the owner approves it.
 await page
-  .getByRole('button', { name: /^Publish/ })
+  .getByRole('button', { name: /^Apply/ })
   .first()
   .click();
-await page.waitForTimeout(1500);
-await shot('06-approval', () => page.goto(`${appUrl}/approvals`));
-await page
-  .locator('button:visible', { hasText: /^Approve$/ })
-  .first()
-  .click();
-await page.waitForTimeout(2500);
+await page.waitForTimeout(3000);
 
-// The published changes are now in the history, each with an undo.
-await shot('07-history', () => page.goto(`${appUrl}/history`));
+// The applied changes are now in the history, each with an undo.
+await shot('06-history', () => page.goto(`${appUrl}/history`));
 
 await browser.close();
