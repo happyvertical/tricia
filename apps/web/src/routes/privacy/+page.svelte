@@ -39,11 +39,12 @@
 
   <h2 id="reports">Problem reports</h2>
   <p>
-    <strong>Report a problem</strong> in the desktop app opens GitHub Discussions or Issues and
-    offers a copyable block with the app version and platform. The app sends nothing itself. What
-    you post on GitHub is public and handled under GitHub's terms and privacy policy, so leave out
-    anything private. If HappyVertical later turns on a hosted problem-report service, this page
-    will say what it receives and how long it is kept before it starts.
+    If you choose <strong>Report a problem</strong> in the desktop app and submit the form, it sends
+    what you enter, a screenshot only if you attach one, and the app version, platform and update
+    status shown before you send. These go through the relay at tricia.happyvertical.com to
+    HappyVertical's support system (Work). When that service is not available, the app instead
+    opens GitHub Discussions or Issues and sends nothing itself; what you post there is public and
+    handled under GitHub's terms and privacy policy. Nothing is sent unless you submit a report.
   </p>
 
   <h2 id="errors">Desktop error reports (opt-in)</h2>
@@ -74,9 +75,10 @@
 
   <h2 id="retention">Retention</h2>
   <p>
-    HappyVertical keeps no copy of your Tricia data. The site's cookieless page counts and any
-    opt-in error reports are kept only as long as needed to run and fix the software. GitHub keeps
-    what you post there under its own terms.
+    HappyVertical keeps no copy of your Tricia data. Problem reports sent to the support service
+    are kept only as long as needed to answer and fix the problem, and deleted when you ask. The
+    site's cookieless page counts and any opt-in error reports are kept only as long as needed to
+    run and fix the software. GitHub keeps what you post there under its own terms.
   </p>
 
   <h2 id="export">Export and deletion</h2>
@@ -89,8 +91,8 @@
       <strong>Delete local data:</strong> delete the data folder. HappyVertical holds no copy of it.
     </li>
     <li>
-      <strong>Delete what you posted:</strong> edit or delete your own GitHub posts, or ask in a
-      Discussion or Issue for HappyVertical to remove its copy.
+      <strong>Delete support data:</strong> ask for it to be removed in a support case, or edit or
+      delete your own GitHub posts.
     </li>
   </ul>
 
