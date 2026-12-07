@@ -21,6 +21,8 @@ permissions:
 jobs:
   package-publish:
     name: Notify Work of Release
+    # Never announce a prerelease or the rolling desktop-latest feed.
+    if: github.event_name == 'workflow_dispatch' || (!github.event.release.prerelease && github.event.release.tag_name != 'desktop-latest')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     continue-on-error: true

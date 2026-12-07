@@ -36,14 +36,14 @@ export const SUPPORT_PAGE_HTML = `<!doctype html>
         <div id="help-fallback" class="notice" hidden>
           <p>
             <strong>Need help?</strong> The in-app support relay is not available, so reach us on
-            GitHub instead:
+            GitHub instead (if a link does not open, copy the address into your browser):
           </p>
           <ul>
             <li>
-              <a id="help-discussions" href="https://github.com/happyvertical/tricia/discussions" target="_blank" rel="noopener noreferrer">Ask a question on GitHub Discussions (Q&amp;A)</a>
+              <a id="help-discussions" href="https://github.com/happyvertical/tricia/discussions" target="_blank" rel="noopener noreferrer">Ask a question on GitHub Discussions (Q&amp;A)</a><br><code>https://github.com/happyvertical/tricia/discussions</code>
             </li>
             <li>
-              <a id="help-issues" href="https://github.com/happyvertical/tricia/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a bug on GitHub Issues</a>
+              <a id="help-issues" href="https://github.com/happyvertical/tricia/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a bug on GitHub Issues</a><br><code>https://github.com/happyvertical/tricia/issues/new/choose</code>
             </li>
           </ul>
           <p class="muted">

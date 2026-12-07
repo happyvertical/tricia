@@ -51,6 +51,11 @@ jobs:
       - name: Build site
         run: pnpm build
 
+      - name: Build static site
+        run: |
+          pnpm build:static
+          test -f apps/web/build/index.html
+
       - name: Build desktop
         run: pnpm --dir apps/desktop build
 
