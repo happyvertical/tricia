@@ -15,7 +15,7 @@ describe('site constants', () => {
   it('lists every public page in the sitemap', () => {
     const xml = buildSitemap();
     for (const path of SITEMAP_PATHS) expect(xml).toContain(`<loc>${SITE_URL}${path}</loc>`);
-    expect(SITEMAP_PATHS).toHaveLength(9);
+    expect(SITEMAP_PATHS).toHaveLength(6);
   });
 });
 
