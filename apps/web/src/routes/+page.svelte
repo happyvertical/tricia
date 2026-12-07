@@ -55,8 +55,8 @@
     <div class="wrap">
       <h1>Tricia builds herself from the spreadsheets you already run on.</h1>
       <p class="lede">
-        You bring a workbook or say what you want in plain words, she prepares the change in a
-        draft, and you approve anything risky.
+        You bring a workbook or say what you want in plain words, she prepares the change, you
+        press Apply, and you approve anything risky.
       </p>
       <p class="stage">
         <span class="badge">Desktop beta</span>
