@@ -294,7 +294,37 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 }
 `;
 
+/**
+ * Plain-language summary of an update-awareness snapshot. Serialised into the
+ * support page script, so it must stay self-contained (no closures).
+ */
+export function describeUpdate(snapshot) {
+  if (!snapshot || typeof snapshot !== 'object') {
+    return 'Update status unavailable.';
+  }
+  const current = snapshot.currentVersion ? 'Version ' + snapshot.currentVersion : 'This version';
+  switch (snapshot.status) {
+    case 'up_to_date':
+      return current + ' — you are up to date.';
+    case 'update_available':
+      return (
+        current +
+        ' — update available' +
+        (snapshot.latestVersion ? ': version ' + snapshot.latestVersion : '') +
+        '. Download it from the Tricia website.'
+      );
+    case 'unknown':
+      return (
+        current + ' — could not reach the update service. Check your connection and try again.'
+      );
+    case 'not_checked':
+    default:
+      return current + ' — not checked yet.';
+  }
+}
+
 export const SUPPORT_PAGE_JS = `(() => {
+  const describeUpdate = ${describeUpdate.toString()};
   const optInEl = document.getElementById('opt-in-toggle');
   const optInStatus = document.getElementById('opt-in-status');
   const relayEl = document.getElementById('relay-url');
@@ -321,6 +351,22 @@ export const SUPPORT_PAGE_JS = `(() => {
   const checkUpdatesBtn = document.getElementById('check-updates-btn');
 
   let activeSubmissionId = null;
+  let updateChecking = false;
+  let relayAvailable = null;
+
+  function setRelayAvailable(available) {
+    const changed = relayAvailable !== available;
+    const previous = relayAvailable;
+    relayAvailable = available;
+    if (reportForm) reportForm.hidden = !available;
+    const requestsSection = document.getElementById('requests-h')?.closest('section');
+    if (requestsSection) requestsSection.hidden = !available;
+    const reportHeading = document.getElementById('report-h');
+    if (reportHeading) {
+      reportHeading.textContent = available ? 'Report a problem' : 'Get help';
+    }
+    if (available && changed && previous === false) void loadRequests();
+  }
 
   async function api(path, options) {
     const res = await fetch(path, options);
@@ -353,16 +399,13 @@ export const SUPPORT_PAGE_JS = `(() => {
     }
   });
 
-  function renderDiagnostics(status) {
+  function renderDiagnostics(status, keepUpdateText) {
     if (relayEl) relayEl.textContent = status.relayUrl || '';
     if (diagEl) {
       diagEl.textContent = JSON.stringify(status.diagnostics || {}, null, 2);
     }
     if (updateStatus && status.update) {
-      const u = status.update;
-      updateStatus.textContent =
-        'Version ' + u.currentVersion + ' — status: ' + u.status +
-        (u.latestVersion ? ' (latest: ' + u.latestVersion + ')' : '');
+      if (!keepUpdateText) updateStatus.textContent = describeUpdate(status.update);
     }
     if (supportBanner) {
       if (status.supportEnabled === false) {
@@ -370,14 +413,16 @@ export const SUPPORT_PAGE_JS = `(() => {
         supportBanner.textContent =
           'Support relay (' + status.relayUrl + ') is not configured yet.';
         showHelpFallback(status);
+        setRelayAvailable(false);
       } else {
         supportBanner.hidden = true;
         if (helpFallback) helpFallback.hidden = true;
+        setRelayAvailable(true);
       }
     }
   }
 
-  async function loadStatus() {
+  async function loadStatus(keepUpdateText) {
     try {
       const status = await api('/api/desktop/status');
       if (optInEl) optInEl.checked = status.sendErrorReports === true;
@@ -386,14 +431,14 @@ export const SUPPORT_PAGE_JS = `(() => {
           ? 'Enabled: only redacted exceptions are sent.'
           : 'Off: no error reports are sent.';
       }
-      renderDiagnostics(status);
+      renderDiagnostics(status, keepUpdateText);
     } catch (err) {
       if (optInStatus) optInStatus.textContent = err.message;
     }
   }
 
   async function loadRequests() {
-    if (!requestsList) return;
+    if (!requestsList || relayAvailable === false) return;
     try {
       const res = await api('/api/desktop/support/requests');
       const items = res.submissions || [];
@@ -540,29 +585,35 @@ export const SUPPORT_PAGE_JS = `(() => {
   });
 
   refreshBtn?.addEventListener('click', () => void loadRequests());
-  checkUpdatesBtn?.addEventListener('click', async () => {
-    checkUpdatesBtn.disabled = true;
+  async function runUpdateCheck() {
+    if (updateChecking) return;
+    updateChecking = true;
+    if (checkUpdatesBtn) checkUpdatesBtn.disabled = true;
+    if (updateStatus) updateStatus.textContent = 'Checking for updates…';
     try {
       const snapshot = await api('/api/desktop/updates/check', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: '{}',
       });
-      if (updateStatus) {
-        updateStatus.textContent =
-          'Version ' + snapshot.currentVersion + ' — status: ' + snapshot.status +
-          (snapshot.latestVersion ? ' (latest: ' + snapshot.latestVersion + ')' : '');
-      }
-      await loadStatus();
+      if (updateStatus) updateStatus.textContent = describeUpdate(snapshot);
+      await loadStatus(true);
     } catch (err) {
-      if (updateStatus) updateStatus.textContent = err.message;
+      if (updateStatus) {
+        updateStatus.textContent = 'Update check failed: ' + (err && err.message ? err.message : 'unknown error');
+      }
     } finally {
-      checkUpdatesBtn.disabled = false;
+      updateChecking = false;
+      if (checkUpdatesBtn) checkUpdatesBtn.disabled = false;
     }
-  });
+  }
 
-  void loadStatus();
-  void loadRequests();
+  checkUpdatesBtn?.addEventListener('click', () => void runUpdateCheck());
+
+  void loadStatus().finally(() => {
+    void loadRequests();
+    void runUpdateCheck();
+  });
 })();
 `;
 
