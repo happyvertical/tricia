@@ -324,7 +324,7 @@ export function describeUpdate(snapshot) {
 }
 
 export const SUPPORT_PAGE_JS = `(() => {
-  ${describeUpdate.toString()}
+  const describeUpdate = ${describeUpdate.toString()};
   const optInEl = document.getElementById('opt-in-toggle');
   const optInStatus = document.getElementById('opt-in-status');
   const relayEl = document.getElementById('relay-url');
@@ -356,6 +356,7 @@ export const SUPPORT_PAGE_JS = `(() => {
 
   function setRelayAvailable(available) {
     const changed = relayAvailable !== available;
+    const previous = relayAvailable;
     relayAvailable = available;
     if (reportForm) reportForm.hidden = !available;
     const requestsSection = document.getElementById('requests-h')?.closest('section');
@@ -364,7 +365,7 @@ export const SUPPORT_PAGE_JS = `(() => {
     if (reportHeading) {
       reportHeading.textContent = available ? 'Report a problem' : 'Get help';
     }
-    if (available && changed) void loadRequests();
+    if (available && changed && previous === false) void loadRequests();
   }
 
   async function api(path, options) {
@@ -398,13 +399,13 @@ export const SUPPORT_PAGE_JS = `(() => {
     }
   });
 
-  function renderDiagnostics(status) {
+  function renderDiagnostics(status, keepUpdateText) {
     if (relayEl) relayEl.textContent = status.relayUrl || '';
     if (diagEl) {
       diagEl.textContent = JSON.stringify(status.diagnostics || {}, null, 2);
     }
     if (updateStatus && status.update) {
-      if (!updateChecking) updateStatus.textContent = describeUpdate(status.update);
+      if (!keepUpdateText) updateStatus.textContent = describeUpdate(status.update);
     }
     if (supportBanner) {
       if (status.supportEnabled === false) {
@@ -421,7 +422,7 @@ export const SUPPORT_PAGE_JS = `(() => {
     }
   }
 
-  async function loadStatus() {
+  async function loadStatus(keepUpdateText) {
     try {
       const status = await api('/api/desktop/status');
       if (optInEl) optInEl.checked = status.sendErrorReports === true;
@@ -430,7 +431,7 @@ export const SUPPORT_PAGE_JS = `(() => {
           ? 'Enabled: only redacted exceptions are sent.'
           : 'Off: no error reports are sent.';
       }
-      renderDiagnostics(status);
+      renderDiagnostics(status, keepUpdateText);
     } catch (err) {
       if (optInStatus) optInStatus.textContent = err.message;
     }
@@ -595,11 +596,9 @@ export const SUPPORT_PAGE_JS = `(() => {
         headers: { 'content-type': 'application/json' },
         body: '{}',
       });
-      updateChecking = false;
       if (updateStatus) updateStatus.textContent = describeUpdate(snapshot);
-      await loadStatus();
+      await loadStatus(true);
     } catch (err) {
-      updateChecking = false;
       if (updateStatus) {
         updateStatus.textContent = 'Update check failed: ' + (err && err.message ? err.message : 'unknown error');
       }
@@ -611,7 +610,7 @@ export const SUPPORT_PAGE_JS = `(() => {
 
   checkUpdatesBtn?.addEventListener('click', () => void runUpdateCheck());
 
-  void loadStatus().then(() => {
+  void loadStatus().finally(() => {
     void loadRequests();
     void runUpdateCheck();
   });
