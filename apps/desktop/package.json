@@ -14,14 +14,14 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "@happyvertical/smrt-app-shell": "0.77.3",
-    "@happyvertical/smrt-product-kit": "0.77.3",
-    "@happyvertical/smrt-support-contract": "0.77.3"
+    "@happyvertical/smrt-app-shell": "0.77.4",
+    "@happyvertical/smrt-product-kit": "0.77.4",
+    "@happyvertical/smrt-support-contract": "0.77.4"
   },
   "devDependencies": {
-    "@happyvertical/smrt-app-cli": "0.77.3",
-    "@happyvertical/smrt-cli": "0.77.3",
-    "@happyvertical/smrt-desktop": "0.77.3",
+    "@happyvertical/smrt-app-cli": "0.77.4",
+    "@happyvertical/smrt-cli": "0.77.4",
+    "@happyvertical/smrt-desktop": "0.77.4",
     "vite": "8.3.3"
   }
 }
