@@ -38,13 +38,13 @@ concurrency:
 
 jobs:
   desktop:
-    # Pinned to the commit tagged v0.78.0, matching apps/desktop's lockfile.
-    uses: happyvertical/smrt/.github/workflows/desktop-consumer-build.yml@890c651b7271cfe987f92d0b4a1abbd259b6d35d # v0.78.0
+    # Pinned to the commit tagged v0.78.1, matching apps/desktop's lockfile.
+    uses: happyvertical/smrt/.github/workflows/desktop-consumer-build.yml@39fa2ffef4b6c911be5bc7926bee12768a87980a # v0.78.1
     with:
       app_dir: apps/desktop
-      targets: aarch64-apple-darwin,x86_64-unknown-linux-gnu
+      targets: aarch64-apple-darwin,x86_64-unknown-linux-gnu,x86_64-pc-windows-msvc
       bridge_path: apps/desktop/node_modules/@happyvertical/smrt-app-cli/dist/bin/smrt-mcp-bridge.mjs
-      smrt_desktop_version: 0.78.0
+      smrt_desktop_version: 0.78.1
       release: ${{ github.event_name == 'workflow_dispatch' && inputs.release }}
     # The signing secrets live in this repository's `desktop-release` environment.
     secrets: inherit
@@ -65,8 +65,7 @@ jobs:
         run: |
           set -euo pipefail
           dir="$(mktemp -d)"
-          # "<pattern> <stable name>" per platform. Windows: add
-          # "Tricia_*_x64-setup.exe Tricia-windows-x64-setup.exe" with the target (smrt#6114).
+          # "<pattern> <stable name>" per platform.
           while read -r pattern stable; do
             gh release download desktop-latest --pattern "$pattern" --dir "$dir"
             mv "$dir"/$pattern "$dir/$stable"
@@ -74,4 +73,5 @@ jobs:
           done <<'LIST'
           Tricia_*_aarch64-apple-darwin.dmg Tricia-macos-arm64.dmg
           Tricia_*_x86_64-unknown-linux-gnu.deb Tricia-linux-x64.deb
+          Tricia_*_x64-setup.exe Tricia-windows-x64-setup.exe
           LIST
