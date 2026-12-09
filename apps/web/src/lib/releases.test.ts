@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  assetFor,
   buildDate,
+  detectPlatform,
   fetchReleases,
   formatBytes,
   installerLabel,
+  PLATFORMS,
   parseNotes,
   parseReleases,
   RELEASES_URL,
@@ -173,5 +176,38 @@ describe('helpers', () => {
     expect(formatBytes(5 * 1024 ** 2)).toBe('5.0 MB');
     expect(formatBytes(2048)).toBe('2 KB');
     expect(RELEASES_URL).toBe('https://github.com/happyvertical/tricia/releases');
+  });
+});
+
+describe('download platforms', () => {
+  const release = {
+    tag: 'desktop-latest',
+    name: 'x',
+    url: 'https://github.com/a',
+    publishedAt: '',
+    prerelease: true,
+    body: '',
+    assets: [
+      'latest.json',
+      'Tricia_9.9.9_aarch64-apple-darwin.dmg',
+      'Tricia_9.9.9_x86_64-unknown-linux-gnu.deb',
+    ].map((name) => ({
+      name,
+      url: `https://github.com/a/${name}`,
+      updatedAt: '',
+      size: 1,
+      digest: null,
+    })),
+  };
+  it('matches installers by suffix whatever the version', () => {
+    expect(assetFor(release, PLATFORMS[0])?.name).toContain('9.9.9_aarch64-apple-darwin.dmg');
+    expect(assetFor(release, PLATFORMS[1])?.name).toContain('linux-gnu.deb');
+    expect(assetFor(null, PLATFORMS[0])).toBeNull();
+  });
+  it('detects desktop platforms and ignores phones', () => {
+    expect(detectPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')?.id).toBe('macos');
+    expect(detectPlatform('Mozilla/5.0 (X11; Linux x86_64)')?.id).toBe('linux');
+    expect(detectPlatform('Mozilla/5.0 (Linux; Android 14)')).toBeNull();
+    expect(detectPlatform('Mozilla/5.0 (iPhone; CPU iPhone OS 17 like Mac OS X)')).toBeNull();
   });
 });

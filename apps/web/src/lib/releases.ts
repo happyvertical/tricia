@@ -128,6 +128,54 @@ export function installerLabel(name: string): string | null {
   return null;
 }
 
+export interface Platform {
+  id: string;
+  label: string;
+  /** What the visitor needs to know to pick this file. */
+  detail: string;
+  /** Matches the installer's file name, whatever version it carries. */
+  suffix: string;
+  /** navigator.userAgent test used to highlight the visitor's platform. */
+  ua: RegExp;
+}
+
+/** One entry per platform. Add `x86_64-pc-windows-msvc.msi` here when Windows builds ship. */
+export const PLATFORMS: Platform[] = [
+  {
+    id: 'macos',
+    label: 'macOS',
+    detail: 'Apple silicon Macs only (.dmg)',
+    suffix: 'aarch64-apple-darwin.dmg',
+    ua: /Macintosh|Mac OS X/i,
+  },
+  {
+    id: 'linux',
+    label: 'Linux',
+    detail: 'x64, Debian or Ubuntu (.deb)',
+    suffix: 'x86_64-unknown-linux-gnu.deb',
+    ua: /Linux|X11/i,
+  },
+];
+
+/** The installer in a release that belongs to a platform, matched by file-name suffix. */
+export function assetFor(release: Release | null, platform: Platform): ReleaseAsset | null {
+  return release?.assets.find((a) => a.name.endsWith(platform.suffix)) ?? null;
+}
+
+/** Which platform the visitor is on, if it is one we ship. Android reports Linux, so skip it. */
+export function detectPlatform(userAgent: string): Platform | null {
+  if (/Android|iPhone|iPad|iPod/i.test(userAgent)) return null;
+  return PLATFORMS.find((p) => p.ua.test(userAgent)) ?? null;
+}
+
+/** Reads just the rolling build, which is all the download page needs. */
+export async function fetchRolling(fetchFn: typeof fetch = fetch): Promise<Release | null> {
+  const res = await fetchFn(ROLLING_API, { headers: { accept: 'application/vnd.github+json' } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`GitHub responded ${res.status}`);
+  return parseReleases([await res.json()]).rolling;
+}
+
 export function formatBytes(bytes: number): string {
   if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
   if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
