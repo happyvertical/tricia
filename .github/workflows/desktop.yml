@@ -46,3 +46,30 @@ jobs:
       release: ${{ github.event_name == 'workflow_dispatch' && inputs.release }}
     # The signing secrets live in this repository's `desktop-release` environment.
     secrets: inherit
+
+  # The download page links to these fixed names, so it never needs the version
+  # or a call to the GitHub API. Copies only; versioned files and latest.json stay.
+  stable-names:
+    needs: desktop
+    if: github.event_name == 'workflow_dispatch' && inputs.release && needs.desktop.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Re-upload installers under stable names
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          # "<pattern> <stable name>" per platform.
+          # Windows: add "*x86_64-pc-windows-msvc*-setup.exe Tricia-windows-x64-setup.exe" when it ships.
+          while read -r pattern stable; do
+            gh release download desktop-latest --pattern "$pattern" --dir "$dir"
+            mv "$dir"/$pattern "$dir/$stable"
+            gh release upload desktop-latest "$dir/$stable" --clobber
+          done <<'LIST'
+          Tricia_*_aarch64-apple-darwin.dmg Tricia-macos-arm64.dmg
+          Tricia_*_x86_64-unknown-linux-gnu.deb Tricia-linux-x64.deb
+          LIST

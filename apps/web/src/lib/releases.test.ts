@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
-  assetFor,
   buildDate,
   detectPlatform,
+  downloadUrl,
   fetchReleases,
   formatBytes,
   installerLabel,
@@ -180,29 +180,11 @@ describe('helpers', () => {
 });
 
 describe('download platforms', () => {
-  const release = {
-    tag: 'desktop-latest',
-    name: 'x',
-    url: 'https://github.com/a',
-    publishedAt: '',
-    prerelease: true,
-    body: '',
-    assets: [
-      'latest.json',
-      'Tricia_9.9.9_aarch64-apple-darwin.dmg',
-      'Tricia_9.9.9_x86_64-unknown-linux-gnu.deb',
-    ].map((name) => ({
-      name,
-      url: `https://github.com/a/${name}`,
-      updatedAt: '',
-      size: 1,
-      digest: null,
-    })),
-  };
-  it('matches installers by suffix whatever the version', () => {
-    expect(assetFor(release, PLATFORMS[0])?.name).toContain('9.9.9_aarch64-apple-darwin.dmg');
-    expect(assetFor(release, PLATFORMS[1])?.name).toContain('linux-gnu.deb');
-    expect(assetFor(null, PLATFORMS[0])).toBeNull();
+  it('links to fixed file names on the rolling release', () => {
+    expect(PLATFORMS.map(downloadUrl)).toEqual([
+      'https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-macos-arm64.dmg',
+      'https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-linux-x64.deb',
+    ]);
   });
   it('detects desktop platforms and ignores phones', () => {
     expect(detectPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')?.id).toBe('macos');

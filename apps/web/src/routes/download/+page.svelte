@@ -1,33 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import {
-    assetFor,
-    detectPlatform,
-    fetchRolling,
-    formatBytes,
-    PLATFORMS,
-    RELEASES_URL,
-    type Release,
-    versionOf,
-  } from '../../lib/releases';
+  import { detectPlatform, downloadUrl, PLATFORMS, RELEASES_URL } from '../../lib/releases';
 
-  let build = $state<Release | null>(null);
   let mine = $state<string | null>(null);
-
-  onMount(async () => {
+  onMount(() => {
     mine = detectPlatform(navigator.userAgent)?.id ?? null;
-    try {
-      build = await fetchRolling();
-    } catch {
-      // Buttons fall back to the releases page.
-    }
   });
 
-  const version = $derived(build ? versionOf(build.assets) : null);
   const rows = $derived(
-    PLATFORMS.map((p) => ({ ...p, asset: assetFor(build, p) })).sort(
-      (a, b) => Number(b.id === mine) - Number(a.id === mine),
-    ),
+    [...PLATFORMS].sort((a, b) => Number(b.id === mine) - Number(a.id === mine)),
   );
 </script>
 
@@ -43,7 +24,7 @@
   <h1>Download</h1>
 
   <p class="note">
-    <strong>Desktop beta.</strong> Expect rough edges.{#if version} Current build: {version}.{/if}
+    <strong>Desktop beta.</strong> Expect rough edges.
   </p>
 
   <ul class="downloads">
@@ -52,13 +33,13 @@
         <a
           class="button"
           class:primary={p.id === mine}
-          href={p.asset?.url ?? RELEASES_URL}
+          href={downloadUrl(p)}
           rel="noopener"
         >
           Download for {p.label}
         </a>
         <span class="detail">
-          {p.detail}{#if p.asset?.size}, {formatBytes(p.asset.size)}{/if}
+          {p.detail}
         </span>
       </li>
     {/each}
