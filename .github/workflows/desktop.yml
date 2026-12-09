@@ -28,6 +28,8 @@ on:
 permissions:
   contents: write
   actions: read
+  # The Windows leg signs with Azure Artifact Signing over GitHub OIDC.
+  id-token: write
 
 concurrency:
   group: desktop-${{ github.ref }}
@@ -36,13 +38,13 @@ concurrency:
 
 jobs:
   desktop:
-    # Pinned to the commit tagged v0.77.4, matching apps/desktop's lockfile.
-    uses: happyvertical/smrt/.github/workflows/desktop-consumer-build.yml@15ecf8197a5a183720347169d128bc1d9efc15cb # v0.77.4
+    # Pinned to the commit tagged v0.78.0, matching apps/desktop's lockfile.
+    uses: happyvertical/smrt/.github/workflows/desktop-consumer-build.yml@890c651b7271cfe987f92d0b4a1abbd259b6d35d # v0.78.0
     with:
       app_dir: apps/desktop
-      targets: aarch64-apple-darwin,x86_64-unknown-linux-gnu
+      targets: aarch64-apple-darwin,x86_64-unknown-linux-gnu,x86_64-pc-windows-msvc
       bridge_path: apps/desktop/node_modules/@happyvertical/smrt-app-cli/dist/bin/smrt-mcp-bridge.mjs
-      smrt_desktop_version: 0.77.4
+      smrt_desktop_version: 0.78.0
       release: ${{ github.event_name == 'workflow_dispatch' && inputs.release }}
     # The signing secrets live in this repository's `desktop-release` environment.
     secrets: inherit
@@ -64,7 +66,6 @@ jobs:
           set -euo pipefail
           dir="$(mktemp -d)"
           # "<pattern> <stable name>" per platform.
-          # Windows: add "*x86_64-pc-windows-msvc*-setup.exe Tricia-windows-x64-setup.exe" when it ships.
           while read -r pattern stable; do
             gh release download desktop-latest --pattern "$pattern" --dir "$dir"
             mv "$dir"/$pattern "$dir/$stable"
@@ -72,4 +73,5 @@ jobs:
           done <<'LIST'
           Tricia_*_aarch64-apple-darwin.dmg Tricia-macos-arm64.dmg
           Tricia_*_x86_64-unknown-linux-gnu.deb Tricia-linux-x64.deb
+          Tricia_*_x64-setup.exe Tricia-windows-x64-setup.exe
           LIST

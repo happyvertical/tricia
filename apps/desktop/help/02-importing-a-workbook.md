@@ -1,0 +1,28 @@
+# Importing a workbook
+
+Import turns an existing `.xlsx` workbook into lists, fields and reports. Nothing changes in your app until you review the result and press Apply.
+
+## Before you start
+
+- Connect an AI account. Importing uses the assistant you chose in Settings.
+- Apply or discard any changes that are already waiting.
+- Use a workbook of up to 25 MB. By default it can hold up to 250,000 cells. You can change the cell limit between 1,000 and 2,000,000 in Settings, under Import. A larger or very complex workbook is better split into smaller ones.
+
+## Import a workbook
+
+1. Choose Import workbook in the account menu.
+2. Drop your `.xlsx` file on the page, or choose it with the file picker.
+3. Watch the progress: Reading, Planning, Checking, Loading and Proving. The assistant plans the tables and fields from the workbook's structure, formulas and a few sample rows. Tricia then loads the rows into a held copy and checks them against the workbook, including row counts and totals.
+
+You can stop an import and come back to it. Cancel ends it and removes the saved file.
+
+## Review the result
+
+The page shows each table with the rows read and loaded, its fields, links between tables, calculations and reports, and any findings with examples of the sheet and cell. Formulas that could not be translated are listed under Formulas not translated. Their values are kept as saved, and those fields do not recalculate.
+
+Choose Review and apply to open the changes waiting. The import is live only after you press Apply. Choose Discard import to remove the held copy and the saved workbook. If the proof fails, the held copy is removed and your live app is untouched.
+
+## If an import does not start or fails
+
+- If the assistant could not plan the import, the page names it and links to Assistant settings. Choose Try again to reuse the saved file.
+- If the workbook is refused as too large, raise the cell limit in Settings or split the workbook.
