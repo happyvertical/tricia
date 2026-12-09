@@ -10,6 +10,16 @@
     "ownerClaimRoute": "/api/_runtime/owner-link",
     "dataDirectory": "runtime"
   },
+  "accent": "#0b6a5a",
+  "accentDark": "#6fd9be",
+  "manual": "help",
+  "runtimeFiles": [
+    "help/01-getting-started.md",
+    "help/02-importing-a-workbook.md",
+    "help/03-asking-the-assistant.md",
+    "help/04-approving-and-undoing-changes.md",
+    "help/05-connecting-an-ai-account.md"
+  ],
   "features": { "default": ["ai-providers"] },
   "acknowledgedDynamicImports": [
     { "from": "@happyvertical/sql", "specifier": "@duckdb/node-api" },
