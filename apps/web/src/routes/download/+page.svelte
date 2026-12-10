@@ -46,7 +46,7 @@
   </ul>
   <p>
     Open the file to install. Updating means downloading the newer file. Other files are on
-    <a href={RELEASES_URL}>GitHub Releases</a>. Windows is coming.
+    <a href={RELEASES_URL}>GitHub Releases</a>.
   </p>
 
   <h2 id="run">Build from source</h2>

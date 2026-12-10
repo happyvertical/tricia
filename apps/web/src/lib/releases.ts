@@ -123,6 +123,7 @@ export function installerLabel(name: string): string | null {
   const n = name.toLowerCase();
   if (/\.(sig|minisig|json|txt|sha256|sha512)$/.test(n) || n.includes('checksum')) return null;
   if (/\.dmg$/.test(n) || /\.app\.tar\.gz$/.test(n)) return 'macOS (Apple silicon)';
+  if (/-setup\.exe$/.test(n) || /\.msi$/.test(n)) return 'Windows (x64)';
   if (/\.appimage$/.test(n) || /\.deb$/.test(n) || /\.rpm$/.test(n) || /\.tar\.gz$/.test(n))
     return 'Linux (x64)';
   return null;
@@ -142,7 +143,7 @@ export interface Platform {
   ua: RegExp;
 }
 
-/** One entry per platform. Windows: add `Tricia-windows-x64-setup.exe` here and in desktop.yml. */
+/** One entry per platform; each file is also re-uploaded under its stable name by desktop.yml. */
 export const PLATFORMS: Platform[] = [
   {
     id: 'macos',
@@ -157,6 +158,13 @@ export const PLATFORMS: Platform[] = [
     detail: 'x64, Debian or Ubuntu (.deb)',
     file: 'Tricia-linux-x64.deb',
     ua: /Linux|X11/i,
+  },
+  {
+    id: 'windows',
+    label: 'Windows',
+    detail: 'x64, Windows 10 or later (.exe)',
+    file: 'Tricia-windows-x64-setup.exe',
+    ua: /Windows/i,
   },
 ];
 
