@@ -73,5 +73,5 @@ jobs:
           done <<'LIST'
           Tricia_*_aarch64-apple-darwin.dmg Tricia-macos-arm64.dmg
           Tricia_*_x86_64-unknown-linux-gnu.deb Tricia-linux-x64.deb
-          Tricia_*_x64-setup.exe Tricia-windows-x64-setup.exe
+          Tricia_*_x86_64-pc-windows-msvc-setup.exe Tricia-windows-x64-setup.exe
           LIST
