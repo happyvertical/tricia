@@ -9,24 +9,24 @@ importers:
   .:
     dependencies:
       '@happyvertical/smrt-app-shell':
-        specifier: 0.78.2
-        version: 0.78.2(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+        specifier: 0.78.3
+        version: 0.78.3(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/smrt-product-kit':
-        specifier: 0.78.2
-        version: 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+        specifier: 0.78.3
+        version: 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/smrt-support-contract':
-        specifier: 0.78.2
-        version: 0.78.2
+        specifier: 0.78.3
+        version: 0.78.3
     devDependencies:
       '@happyvertical/smrt-app-cli':
-        specifier: 0.78.2
-        version: 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+        specifier: 0.78.3
+        version: 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/smrt-cli':
-        specifier: 0.78.2
-        version: 0.78.2(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(vite@8.3.3(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.0)(zod@4.6.7)
+        specifier: 0.78.3
+        version: 0.78.3(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(vite@8.3.3(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/smrt-desktop':
-        specifier: 0.78.2
-        version: 0.78.2(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+        specifier: 0.78.3
+        version: 0.78.3(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
       vite:
         specifier: 8.3.3
         version: 8.3.3(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
@@ -486,32 +486,32 @@ packages:
     resolution: {integrity: sha512-QFbqlIcmk9dEgbnjXV0hEWyOZqkJohx9oBjBNpYCertGDoUv8Mvs/FqT6k88ky6F/nJd5jXepV3lX+LKnFdtbg==}
     hasBin: true
 
-  '@happyvertical/smrt-agents@0.78.2':
-    resolution: {integrity: sha512-MnnFJh9uNmY50Bs1E+nlkJ0Y0sNBgk1wAGEXJOFTs7Z9Dr0uaTxLQgN2GDHUV9L8r94ava53U52gpgYTN1jrig==}
+  '@happyvertical/smrt-agents@0.78.3':
+    resolution: {integrity: sha512-cbz/4GayEm+6wJ/fpTzlLuH756GdA0fDqBgOEMbipNKyoZ05BNLZ4jQE9+HDJDyUhqo55UmJm2n0djy5GPTfUA==}
     peerDependencies:
       svelte: ^5.57.1
     peerDependenciesMeta:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-analytics@0.78.2':
-    resolution: {integrity: sha512-fi4lNEKWju7UhVzdu8KV9MFnraz+tw5AS573JNY7XJC6duaOjgDgbNaWzFTdpXCbUBsyD4lBRvWkpiyBsrwZIg==}
+  '@happyvertical/smrt-analytics@0.78.3':
+    resolution: {integrity: sha512-F50Eq7PFqEOOjEH17UtWvZjgSwLSyIW6tRCYe+0d4i00tVXBU4HoKYtHn/7WWm7G70akvW1qqJJyvx3tr9/3aQ==}
     peerDependencies:
       svelte: ^5.57.1
     peerDependenciesMeta:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-app-cli@0.78.2':
-    resolution: {integrity: sha512-e+5iuTEBmWC2K2QwVivIrqjSonKiOZkfoyezlraKOlDbdSatJ/07nZ0f+8rgIOozV+aF/LQMnr9ZdDs/Qq429A==}
+  '@happyvertical/smrt-app-cli@0.78.3':
+    resolution: {integrity: sha512-DlgTON8cAjX31fzEQ0YlybwvsCZySTA9HrPI7Yka830SxawE6yQhAC43TlFv/JeU6uriYYi85GozRgct7chcgA==}
     engines: {node: '>=26.0.0'}
     hasBin: true
 
-  '@happyvertical/smrt-app-mcp@0.78.2':
-    resolution: {integrity: sha512-RItHfeeQtfAcpf8WUQ6WrZ8tuwt4XHGAJpNhKij92KcWvrkGtg16XrZ6Hy9TLhzxmM80DSiI2+GEiOLUVsorXg==}
+  '@happyvertical/smrt-app-mcp@0.78.3':
+    resolution: {integrity: sha512-wgxYOaAUITHadpRgWVuwo4W4X03gjM0K3F332/p0GfSQ9UzbVxR8L7/v8R0NFw+wOXJy7BKJ4U7bTGbrm83HDQ==}
 
-  '@happyvertical/smrt-app-runtime@0.78.2':
-    resolution: {integrity: sha512-cdgZe7MLXp8geT+XXom2q6vUvq8Z1eliH2tkfgw/ihay2wrV4eBg96mZK7NOwayPFr97siQVdEXBKIbr7yrxZA==}
+  '@happyvertical/smrt-app-runtime@0.78.3':
+    resolution: {integrity: sha512-mz9cQSFMkI5tGRi2IJqq124EGzFLBNfmvKd0bM3X2qcVMknVPEvcP74/WG2GqK20obUkB68a5bO4pb/sUadLfA==}
     engines: {node: '>=26.0.0'}
     peerDependencies:
       '@happyvertical/files': ^0.123.0
@@ -522,8 +522,8 @@ packages:
       '@sveltejs/kit':
         optional: true
 
-  '@happyvertical/smrt-app-shell@0.78.2':
-    resolution: {integrity: sha512-iJb03PNHvhOG98DvgS+iL2F6KagwdqzUiwF3rD2Q1B7KZ4/KFIVBeIY9Ylf6Nq8RJWwwGA5XtWV7EtPIrTerWw==}
+  '@happyvertical/smrt-app-shell@0.78.3':
+    resolution: {integrity: sha512-qf7HnhSFeLaBt7lmv/CoK4AXUWJTFuL8KebXeZGZIAso5fNwuHSlpPX5DwC/OZTPqEEwp9P9xwt1I01ZMWeMgw==}
     engines: {node: '>=26.0.0'}
     hasBin: true
     peerDependencies:
@@ -535,19 +535,19 @@ packages:
       '@sentry/node':
         optional: true
 
-  '@happyvertical/smrt-approvals@0.78.2':
-    resolution: {integrity: sha512-wgZTIspWtrjHczOhcIgRtKirB6dSX7Ct+W+T53NBYcjrxv4PJ6fO6dPoXN511Z5QIQAvB8UdR6c76WG3rY7dag==}
+  '@happyvertical/smrt-approvals@0.78.3':
+    resolution: {integrity: sha512-nV/6ppi4QFIVla76HPAQs7Wxek5Ue+B/D/bDA8aSpxF4EwPP5OZuGThLjntb5LAIsBG3VJzgqlFb1WUNVUwZlg==}
 
-  '@happyvertical/smrt-assets@0.78.2':
-    resolution: {integrity: sha512-au+el0fPh9KmKid9l0LzYGu5QiopSuakuYpr//NaMGNNPu8aMdZszuc/yayccUuRHrmEmnK2BUWB5obCZVAUKw==}
+  '@happyvertical/smrt-assets@0.78.3':
+    resolution: {integrity: sha512-tDuxs7q5WW7CIPA4G4x1ReEc2uV7I3nIv950OPaWLhPXjvbtnBx2QdtEDVIG+qkRC0yuxJcV1fGphYaajy0yvg==}
     peerDependencies:
       svelte: ^5.57.1
     peerDependenciesMeta:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-attention@0.78.2':
-    resolution: {integrity: sha512-XNpPohgh/0FeWhuk9rfooKsagLB3wSjTnL3kbpFM8vWkqtxzrBatqvx32IF5jtn4SdudG9bmdCLqi2Jsp8NR/A==}
+  '@happyvertical/smrt-attention@0.78.3':
+    resolution: {integrity: sha512-Suo8ixU24695XJ/59tqwqDRkGCeRu+AwgFHz7ZAEGCTgOy81TiPzmt/EvK2ZMdrC5AFRilwxuIa9zMhBeOlsjw==}
     engines: {node: '>=26.0.0'}
     peerDependencies:
       svelte: ^5.57.1
@@ -555,23 +555,23 @@ packages:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-chat@0.78.2':
-    resolution: {integrity: sha512-I0bywGxIRQx8yuSMEmq2nUOcUXVY2hS/RhGFoF2VdObEWl0Ilr+IUpcIL+FqGvLwJCsSQSChMzcKT4NYkkHAUw==}
+  '@happyvertical/smrt-chat@0.78.3':
+    resolution: {integrity: sha512-PYBX5h8ucoVKBEKJSZLu4GHEMd83nEC/lMmheCXmYkcFoNfXQvFp9ARDAtjFG8eXk5OUlW1fJI1VjpWY0/+0HQ==}
     peerDependencies:
       svelte: ^5.57.1
     peerDependenciesMeta:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-cli@0.78.2':
-    resolution: {integrity: sha512-t9VhU+qy9Hn7jaWTvIOdtRxc5775P2XwdPGO/chgWXMLPLoLuheOy4MuAevqlYYXp7q+IBBeS2Mwsg1HZj5Ysg==}
+  '@happyvertical/smrt-cli@0.78.3':
+    resolution: {integrity: sha512-5KWzb0yZWK/4oPUv/WYxP6erYYMiwca0Ifdpq09o8Xk84swCQhTSt1kIc1/YEzuDgVntq9KlCQyyXAbFCooFeA==}
     hasBin: true
 
-  '@happyvertical/smrt-config@0.78.2':
-    resolution: {integrity: sha512-/PpzdnPEnQXvqLW/pnG+T3/ByFkEb+Wr0NWgV7tC3hHnbKsTWs1loTp9ri9LJDXO1mtW4naUr2ECyRtwdUsIhA==}
+  '@happyvertical/smrt-config@0.78.3':
+    resolution: {integrity: sha512-qkP+dfrtw91PuX3t3DwyNPH6oOXgSjtvotcZD3XGM0NFH261j8I7ObeZUsL/++PiQw1+SwNcJPpMXeDDOuKjcg==}
 
-  '@happyvertical/smrt-core@0.78.2':
-    resolution: {integrity: sha512-yMIO3SeTfzJNVZ1Dq6Y5YKae+CbPArm5Q+uCXD5qXNcDoqcDK137QV0p4bkYwl6EkOJMhOShLhAqAbUQhYyUVw==}
+  '@happyvertical/smrt-core@0.78.3':
+    resolution: {integrity: sha512-4TU8taEsl8Qfdap5HduwcUI1Q2AY1MlojzBh0mCbWHvSq3pvlRfptdiyolEoFOBskHI922WHdAN1awx5JSEu6Q==}
     engines: {node: '>=26.0.0'}
     hasBin: true
     peerDependencies:
@@ -583,75 +583,75 @@ packages:
       '@xenova/transformers':
         optional: true
 
-  '@happyvertical/smrt-desktop@0.78.2':
-    resolution: {integrity: sha512-FmJ+XSGfe++/sPJr83BWZJJl49A0fpm0/+ENF8CYUfaWijur9uzosGAPZBxoiQqh6Ch2CkkbnRhcUR3KiAevDA==}
+  '@happyvertical/smrt-desktop@0.78.3':
+    resolution: {integrity: sha512-yz2tNBg5o7pmf05xVNYQx6yU0luvHgNi0qDJMGFURkBnc88wxkn2qp1UnYuMEuOofYQFVDnAYsNh9IvNvrhL3g==}
 
-  '@happyvertical/smrt-dev-mcp@0.78.2':
-    resolution: {integrity: sha512-v8jWdqNqvG3pbpWe7yReIlEKyQMNwUlfKNd+62VFgPuK3cGE9ALKMKEfTsXsnccCTBrozgk/dtBLFdSBk+KTpw==}
+  '@happyvertical/smrt-dev-mcp@0.78.3':
+    resolution: {integrity: sha512-e25PXUJUbd8p4tEKWGfR2B7+M1Z+OJM7Sw4yahoeO+1eJ1MuDX2rT+hJmX0m9HzMkEP6guX6vtnyYJJ5gjPZjg==}
     engines: {node: '>=26.0.0'}
     hasBin: true
 
-  '@happyvertical/smrt-features@0.78.2':
-    resolution: {integrity: sha512-xdI0bfpAIf/Zw7Wmr8xmo7+z0CUd4ddbczxUJwHEkbTHqJ0IS9so7Iz6WcgGhRjLeu6Odh9NhqijPf8hbrRvAw==}
+  '@happyvertical/smrt-features@0.78.3':
+    resolution: {integrity: sha512-46/XuHAFR43Vg/aEM5zadXG0PZFPaify/4iZawCBJknEn1Z7EDyHkn9lmlDlXo7ilwtk/scMGhBUFBYS++LynQ==}
     peerDependencies:
       svelte: ^5.57.1
     peerDependenciesMeta:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-fields@0.78.2':
-    resolution: {integrity: sha512-nD3waba6+9s65SYpGYnS4GAsYuCrgm18Gg5KQF4KXe+AN9RW822B+MG79J2+qKK8GBKMtnt7fWoWr8kC/Qy0aA==}
+  '@happyvertical/smrt-fields@0.78.3':
+    resolution: {integrity: sha512-GCZ5npzXbwh4/+dvNwd/aArOA9t+GA8aS1ExE3M28uqPftNeJeAe1gr0bvFknfcn3E4AcBU/cd2dCbYHhBaeOA==}
     peerDependencies:
       svelte: ^5.57.1
     peerDependenciesMeta:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-images@0.78.2':
-    resolution: {integrity: sha512-vSz4eB8F7j7gtDn8A7o2QA2KpeUo64ipFqdkCGZ+pUM3MTfzuugA7qqYAPDujzyGY26v4P2Y91XZeHasoApU9Q==}
+  '@happyvertical/smrt-images@0.78.3':
+    resolution: {integrity: sha512-yEE0ohvl2HhnYQ2/cpd3PDaZC+PmhtgL7huNNeo7lS/Yod/77BDjmsR7VWy9Q4abZCZorE9rUsmYa2WH26XtkA==}
     peerDependencies:
       svelte: ^5.57.1
 
-  '@happyvertical/smrt-inference@0.78.2':
-    resolution: {integrity: sha512-tWxPJnDATlbZaQV3+9MU0cp/F6cQWabeafGSDxiIwXkAsT+PcMz3vh9jRyvqUnczj78ARobj5teWVqktn2bwmQ==}
-    peerDependencies:
-      svelte: ^5.57.1
-    peerDependenciesMeta:
-      svelte:
-        optional: true
-
-  '@happyvertical/smrt-jobs@0.78.2':
-    resolution: {integrity: sha512-xIvDDHxukS7BoELw8CEjwn6XlGWliB2fO0ZPWzus/jDMVM+NfiPGngFazmXqjT331h+FfoSBFkcTjdRDCSAILA==}
+  '@happyvertical/smrt-inference@0.78.3':
+    resolution: {integrity: sha512-AjaGFSownJuRe7btTWiV3x7aPO97pSR2NcZPZGcWfcdWc8pFDNMi0PqldWb14Rlwh1G1+9ZFrKDJhrm2AXHObw==}
     peerDependencies:
       svelte: ^5.57.1
     peerDependenciesMeta:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-languages@0.78.2':
-    resolution: {integrity: sha512-Sjv8YEXVBAIBYrvcri5SI2UAzp0wXrOrMjRaoiaxIiVgs4yu6VBC4t3aS/SkCDnMO+wCu670NpF6ArCN3qUAoQ==}
+  '@happyvertical/smrt-jobs@0.78.3':
+    resolution: {integrity: sha512-GfgP9K/5B+2uPa40TzfkSXmfnIgGFRi7M0vAL3y5i/dw8s64r42Rj0f9NwpRnBOu/XWDFEdK6H2zeda1DfRd9g==}
+    peerDependencies:
+      svelte: ^5.57.1
+    peerDependenciesMeta:
+      svelte:
+        optional: true
+
+  '@happyvertical/smrt-languages@0.78.3':
+    resolution: {integrity: sha512-o1rYknaU37f6CftHRTMAtXHTXN/oPaK423H2C4B0eCI22l+bnt42jPLQQsRqjXK4TgAeqoAOl8rvjckzwLM9QQ==}
     peerDependencies:
       svelte: ^5.57.0
     peerDependenciesMeta:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-ledgers@0.78.2':
-    resolution: {integrity: sha512-n+2J7KWV1kKYh8+k090DCov/i6KeeszgO+e12+A5m3+tQuFZMvr6PmhHfcqJ+BTOcTbsWeimowvu0/J0r6KDrA==}
+  '@happyvertical/smrt-ledgers@0.78.3':
+    resolution: {integrity: sha512-7G+ZwV1dJ8MM8lZijHhBs5Xp5HaKv40zoW9cOgVYL/Et6hUHC6VQGeoMrq6/TlKKP8GjKn5PqhRKjT5oiaaYmw==}
 
-  '@happyvertical/smrt-manual@0.78.2':
-    resolution: {integrity: sha512-8XaUpFBJx4MJHz7/5VpjMKZUQIyavQ2+nRTvR/YvkGaSOLlTvsv5hMIEJkqdxPC4pvdr1+KO4VawnMCeOqVQ/g==}
+  '@happyvertical/smrt-manual@0.78.3':
+    resolution: {integrity: sha512-3txGNdivijIBZmXhb1m9ylQ1JKjK2yiR/4ZjlacdzSaFzqioIfbYe6LrO5WIHPsVwY0SPCRHxkE2jRdbKIdgGA==}
     peerDependencies:
       svelte: ^5.57.1
     peerDependenciesMeta:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-mcp-apps@0.78.2':
-    resolution: {integrity: sha512-wsxB2MuuNgAqMA7TWZOttyLs8RQ0F0c6YNBOvjTf65RWiEWrojDe61hwAkBjuKR7VmoFukFzlZbSAA+TS6NmmQ==}
+  '@happyvertical/smrt-mcp-apps@0.78.3':
+    resolution: {integrity: sha512-IlZbaIRuBHSOZvfmk4fsfRjDM4qBxcR1znR8hccMqdzGoFR6+JPoR7bDqyjcQAPhx9Y6x4HxnYEQ2sEnumHoVw==}
 
-  '@happyvertical/smrt-messages@0.78.2':
-    resolution: {integrity: sha512-QOIDzMQjY1wcm2oo09IJCen35oy9FzizOo/v0mNtOdPvjq/rK7LXhyu4SVtS9cJSA+ZePhTSHl/LzM20Lu6L7w==}
+  '@happyvertical/smrt-messages@0.78.3':
+    resolution: {integrity: sha512-t9dLTz7K/QltYGeZoo39kPiczXvf0y9T+k27L6lhDNZ+/FpQCylY/hHHb6Pngtg8ZumDlJyW39Ly9/kxnpiqBw==}
     peerDependencies:
       '@happyvertical/encryption': '*'
       svelte: ^5.57.1
@@ -661,19 +661,19 @@ packages:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-mobile-contract@0.78.2':
-    resolution: {integrity: sha512-I8vKoZsG6NW9AnVPOjn8y6Kao/Cbf4zc/0Ex89FqAW3+rugHqLP1jIU0yokN0Dg+AexbTdmoqnADM6CSzpGJsQ==}
+  '@happyvertical/smrt-mobile-contract@0.78.3':
+    resolution: {integrity: sha512-fQCwaoPN+KHaEQ5HAhUfGBRKljkJEFgGQkRpHJ8zzY4YL6TlV5RaKPNVJgJPJiG8LBPkl3G3MxlfIfqKhf7hKw==}
 
-  '@happyvertical/smrt-personas@0.78.2':
-    resolution: {integrity: sha512-1CeObEoapy5KpCQ4qvyzOIYvCz+M8XfbBfekqmZT4Hhpsl5j12rqKjHNw++81nuZ2ZRfEoHGYIoR4U4NJzofPw==}
+  '@happyvertical/smrt-personas@0.78.3':
+    resolution: {integrity: sha512-qCFH4glnB0ZYbB4F/6eMUoJqvCoTUI5fvbCa/NMhybmrXI8rgMIwryuj758BEjfme2pnCtR2iMbYbFfmMt+PUA==}
     peerDependencies:
       svelte: ^5.57.1
 
-  '@happyvertical/smrt-playbooks@0.78.2':
-    resolution: {integrity: sha512-1sd4RppyBTING9V/R1nzUpi6gGKlOnH54qtPH91RECONh+ZLJU42X6HMTbTk6Zm6XrycGpnQfw4VADqlXA8PYQ==}
+  '@happyvertical/smrt-playbooks@0.78.3':
+    resolution: {integrity: sha512-eIEdTeV54tjwB5fdGFfMdwE0JXRWIPuIT4tTR0VJizTfJ9IjhIgKevayuUAPujagJN1KIxgyQtbsAGViI3mD4w==}
 
-  '@happyvertical/smrt-playground@0.78.2':
-    resolution: {integrity: sha512-gEqkFu01HTi7ED/2ZHxNtDEYo9G+mMj5oNkShRFug6onYrO/4RrXYjyRhtIupqfJc+WlNKdJgtd5CoFEOqdTYQ==}
+  '@happyvertical/smrt-playground@0.78.3':
+    resolution: {integrity: sha512-ze/qOAN1g/Jl1F2QqN+nWvM5eqvwQDB2T9ar7d/wqL/eBuOJKhHwFe7jlbg4Cwh5xnfn2Vhz/7oBIjoNbeu8vw==}
     peerDependencies:
       svelte: ^5.57.1
       vite: ^7.0.0 || ^8.0.0
@@ -683,11 +683,11 @@ packages:
       vite:
         optional: true
 
-  '@happyvertical/smrt-preferences@0.78.2':
-    resolution: {integrity: sha512-ng9zFe87c3dTweBy6OJISDrGCEObUWsROu/cDjX5OJ4JdWlvfCq7tvTOUO8lAy8qLqkU0NmvopsqJwAAHRbtdQ==}
+  '@happyvertical/smrt-preferences@0.78.3':
+    resolution: {integrity: sha512-gKzKLza7QCdlEyXngEzBVAEVwyvrxXeH56/NO/4xMWV9ffeLMFKAULb+dYOs8kjVTnyfwkaR0J4VMByl1CkZLw==}
 
-  '@happyvertical/smrt-product-kit@0.78.2':
-    resolution: {integrity: sha512-1+OTQ2ClI5/+auf6iES0F2gquAIHj+atyepzopk0ZNq4bbLY6i17KMRtkddAsrXWN7Czl5x7UejbkPqdQpjLtQ==}
+  '@happyvertical/smrt-product-kit@0.78.3':
+    resolution: {integrity: sha512-ZnD4OPrgDZh3+Y1WBW63oQ4UNStf/etOPKZ4CIu7cw/Fht865nXBH2MA0S7r2jyDgDVVb/j641i7iJIGZGYsag==}
     engines: {node: '>=20'}
     peerDependencies:
       svelte: ^5.57.1
@@ -695,49 +695,49 @@ packages:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-profiles@0.78.2':
-    resolution: {integrity: sha512-/+fVbqJ41IDC8LVAUJV+ysNANMbCt2J84QCrfdBJ3F+PeBDO/pRZgSIhPSc7LvgsTcQ0m7MN3A8iFPK3LvHgHg==}
+  '@happyvertical/smrt-profiles@0.78.3':
+    resolution: {integrity: sha512-k8w2jHk0Azgf47X774GkOMbGjHPjDjZKRehZ50OUz5Rxl5Jl3NUXmdnhhLClkBte5RBMa0h3CfJVPzS9AAyyyA==}
 
-  '@happyvertical/smrt-prompts@0.78.2':
-    resolution: {integrity: sha512-6Ml3qOWA/w2T66ANUtrze+5M0G5Oks1kKuCiB+0ApFJdbObUzeFQ/aFWjeucprwY6qSvRz02RtraTaaD2bSGnA==}
+  '@happyvertical/smrt-prompts@0.78.3':
+    resolution: {integrity: sha512-UkraAzj1WIbYsODogc9sH//3c8m5P1rCYsPlFT28uEH1WXcl50WzzqudZwLOnPhPYX+HAdi47Eop0B06aUDz0w==}
     peerDependencies:
       svelte: ^5.57.1
     peerDependenciesMeta:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-reports@0.78.2':
-    resolution: {integrity: sha512-0f2WvjRRJEEpWovNNk3LKiPsi9PMmwDgLlOdetnMNh7fH063p3EC9QlvHm67sw5dVatvrRlKYVFi1LRhTn3lxA==}
+  '@happyvertical/smrt-reports@0.78.3':
+    resolution: {integrity: sha512-8ziFmuF6wwPx/rqtQaFYzl97MUkS9bK6HR7hDmNqt1o0JLhEFEJsHxdndlqNK6WIE2nI+ZmBXtm3yc9SvaeNOg==}
     peerDependencies:
       svelte: ^5.57.1
     peerDependenciesMeta:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-scanner@0.78.2':
-    resolution: {integrity: sha512-W36jrCSGJgYKGnjc6NsRDX5pon69VVI9RkIQvfPntM6/D+axBK9HJePVC1u2hybUytluarjQ09kWIdglovWMAw==}
+  '@happyvertical/smrt-scanner@0.78.3':
+    resolution: {integrity: sha512-pC9C4EHtbXSFqUZCKBpSuDriL2f9hQgVPeuqeR9MGbpAzgeHz0DAB1yWMQtyqCNCo0Ca5qpKBqZg1KtcKjMH8w==}
     hasBin: true
 
-  '@happyvertical/smrt-secrets@0.78.2':
-    resolution: {integrity: sha512-WSK8xxTQD1f7ZCs0aucB2IhX5GAvqDtyTC809XSKy639dqJrlMVwx+MDcx1RvAkSNjCzQYncfD1V7wM8/HRlRA==}
+  '@happyvertical/smrt-secrets@0.78.3':
+    resolution: {integrity: sha512-ExesbYTtfPuHsrPVbA3CJ+GDYIeIl9j4W3uTyx7I5rCLB/ER8JnIoxaiPx9HqByYfN2y8AFUHFYDiwVOzU9Aug==}
 
-  '@happyvertical/smrt-spreadsheets@0.78.2':
-    resolution: {integrity: sha512-GgZKBM3l+K/QfUD04AowCVuK4pfwixu5e2f35D//RGqO7iRhNXxasRKrAGFZdexu7jOV61eLAHsnr7V2ctWJeQ==}
+  '@happyvertical/smrt-spreadsheets@0.78.3':
+    resolution: {integrity: sha512-k5svumsKeEA2rMP1kL/GTdNpsIjWUt3sDlwg1JaPptJJ958KlN2ueE9vN7goVRvjIG4zc5oFLYguYNBzDdsCjg==}
 
-  '@happyvertical/smrt-subscriptions@0.78.2':
-    resolution: {integrity: sha512-uyjxHwejXoa0Xo8n3Jet+S+rfKi2Jzn+08ZEK0P0d+zvyQLq86GQ88n/0AtJVHtPK+36/zSmwGPFgfVxcVPvpg==}
+  '@happyvertical/smrt-subscriptions@0.78.3':
+    resolution: {integrity: sha512-ncxJ7vxmIGz0rN0c+0Wk/nFlvCny6YsfhVZliEjj4ndpj4rVfbqNRqeJOdlfYxEFvS8ccf1rDXJSjyHxYDhkYg==}
     peerDependencies:
       svelte: ^5.57.1
     peerDependenciesMeta:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-support-contract@0.78.2':
-    resolution: {integrity: sha512-WnHAEsmoONgEw9CbAylPYA+hz5lV8itwHHQfBL5nDtzYcoTgpi/eKNozQk2MJJGNQeaIlQBdFnFOL8AV14LEyA==}
+  '@happyvertical/smrt-support-contract@0.78.3':
+    resolution: {integrity: sha512-Wc9g60gDqORBoIiyEhJW57t4NNR6vEYNO/dhkVirPu/YTtAM+XIBg/L+yqIXCqxy/Nc1Pkajb8wx6v/7Bb1piw==}
     engines: {node: '>=20'}
 
-  '@happyvertical/smrt-svelte@0.78.2':
-    resolution: {integrity: sha512-YatBM2KxddsfZYqvY1RUXuxbL91kL9A/UMCmlAFmqK6MgAa/fhJ7JUZIxYTPsIXEGv5VZWsjklfHy6aa7mzOog==}
+  '@happyvertical/smrt-svelte@0.78.3':
+    resolution: {integrity: sha512-N1D2EDa3tyyJyHNAjUPBo+fYlV9eda+0jhhPW8STxGc6wXI8vcqlwuZfjY4MbdHXqz4b5FGnEoRp3DIooLT9MQ==}
     peerDependencies:
       '@happyvertical/speech': '>=0.102.5'
       '@huggingface/transformers': '>=4.3.0'
@@ -760,22 +760,22 @@ packages:
       chrono-node:
         optional: true
 
-  '@happyvertical/smrt-tags@0.78.2':
-    resolution: {integrity: sha512-e7m5u9csCa4M4CwGWwUIVfTvwwrBZ9pBDVlt3lV19j8VLt4pPh8IbNDJefFubAeWDowlQAZYp3M5yx+Ebg9gAg==}
+  '@happyvertical/smrt-tags@0.78.3':
+    resolution: {integrity: sha512-pV3VRiiUDd9WMKYtTdNUfy6CUiwEJzBuuwrBOsEFKPY0N/3MyIZru7hSaO7x51L5iIpVCBT9ijPtYc76kdf2bA==}
 
-  '@happyvertical/smrt-tenancy@0.78.2':
-    resolution: {integrity: sha512-RJb3Fx/ylBsVLA1DJJtesITVtmkM6qC7AaPiamYRe5/h3lIN4h9jyI/OsfGTMlIslriBlTzUffR8uLLghfV5+g==}
+  '@happyvertical/smrt-tenancy@0.78.3':
+    resolution: {integrity: sha512-n6p3aePf2DQ6BNpNH7lJyewFT7ErIsBFsmfubT0UgCzuHYoH7aZjnuZRP9ZVE0RoRcFAEgE204NtVV4n/gBB8w==}
     peerDependencies:
       svelte: ^5.57.1
     peerDependenciesMeta:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-types@0.78.2':
-    resolution: {integrity: sha512-kJYso2a0SuGJROmYUCR5vbggI1fJ2cHWZDpq6cK2eKvlPSZ2ZK3T7KIK4pzsgw9+A1PaLlWJo1zMieSmGCeA+g==}
+  '@happyvertical/smrt-types@0.78.3':
+    resolution: {integrity: sha512-NKSIrH0hkXDNKFwdhHifMnkjnOs9h1Lh8pIvpEDTtTCM9XgzHWqEMcMEmZsjv0yid80i0xo5jwSj+qoa+RQ8vw==}
 
-  '@happyvertical/smrt-ui@0.78.2':
-    resolution: {integrity: sha512-YuoZrFe9/ZF/Cv1SeMUpxaT/BwMwxEKQC83/HOu57BHpEJIOk9/Vk0LdPVMoKKE1sln3XPUAWvuO/RRhxSqiWw==}
+  '@happyvertical/smrt-ui@0.78.3':
+    resolution: {integrity: sha512-1BPO9SDEL/XIsP4cYnU7lEB5YFqxuFi5DwOno5Ak7PaJpkTK7HA5w8soxUfSAiIqN5prqhYNcvNJPPnNxQxDxw==}
     peerDependencies:
       '@happyvertical/speech': '>=0.102.5'
       pdfjs-dist: '>=5.0.0'
@@ -788,19 +788,19 @@ packages:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-users@0.78.2':
-    resolution: {integrity: sha512-ItEmGSpC2W0erJMBods6bbtx4ejTH8syuScrcCA0RnqWbvxNGk619vc8i1oa7qbLwLfloGqGSCYlNoiThmfBKg==}
+  '@happyvertical/smrt-users@0.78.3':
+    resolution: {integrity: sha512-QqMtLe88UCNVYYqGR5+UAl9YIdBzKta8MEKKNwqIhUmSa5rkxfAfpgpDK7AEXBtYsgfzmMjQn5N/C6BjS9iGJg==}
     peerDependencies:
       svelte: ^5.57.1
     peerDependenciesMeta:
       svelte:
         optional: true
 
-  '@happyvertical/smrt-web@0.78.2':
-    resolution: {integrity: sha512-hKCCcSSbLUs3pvVWgqvcQsc1GSgwhDngHr9uoKKErgjMVrU4bJovSDQC5AE5uvGaPyNPv9V/hFyKWPWRzjV6RQ==}
+  '@happyvertical/smrt-web@0.78.3':
+    resolution: {integrity: sha512-+CuhcUPv5Dk55s3rONiaYM9HnK2Onf/QsoF8iTOmLvKMGfNVjk3E9MEP8fRnHuZla+IG29DEs0jSkLheXxbLGg==}
 
-  '@happyvertical/smrt-workflows@0.78.2':
-    resolution: {integrity: sha512-942GCx65ffOn6kR1HewJp5DmMU6nQfXtr1uihNLYzAhf7uVNaqQ+xM6+B6ay0I/dpDQ/U34cIbRKBlPVicaf5g==}
+  '@happyvertical/smrt-workflows@0.78.3':
+    resolution: {integrity: sha512-bOLKhAAn+aiTiMv2gvlPxW2ZauvPSFVfLCtyiXVXdfjKHfiTiZG1YP+R5x/o/KpXhvKEACWxJys8H6VgGDdEeA==}
 
   '@happyvertical/speech@0.123.0':
     resolution: {integrity: sha512-2s3xv2n84V2UGIg4iPj+DsV6TeraPoE+rbJdCT5Bvn+TblK+/LQzHjpGAYEg2glH/+23CcLcV/Nd/roPdK6vBw==}
@@ -4120,21 +4120,21 @@ snapshots:
       - pg-native
       - utf-8-validate
 
-  '@happyvertical/smrt-agents@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-agents@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/ai': 0.123.0(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/files': 0.123.0
       '@happyvertical/logger': 0.123.0
-      '@happyvertical/smrt-config': 0.78.2
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-jobs': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-playbooks': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-reports': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-secrets': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-types': 0.78.2
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
-      '@happyvertical/smrt-users': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-config': 0.78.3
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-jobs': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-playbooks': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-reports': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-secrets': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-types': 0.78.3
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-users': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/sql': 0.123.0
       '@happyvertical/utils': 0.123.0
     optionalDependencies:
@@ -4164,13 +4164,13 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-analytics@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-analytics@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-prompts': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-types': 0.78.2
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-prompts': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-types': 0.78.3
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
     optionalDependencies:
       svelte: 5.59.2
     transitivePeerDependencies:
@@ -4192,9 +4192,9 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-app-cli@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-app-cli@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-users': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-users': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
       '@modelcontextprotocol/client': 2.3.1
       '@modelcontextprotocol/server': 2.3.1
     transitivePeerDependencies:
@@ -4219,11 +4219,11 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-app-mcp@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-app-mcp@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-jobs': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-jobs': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/sql': 0.123.0
       '@modelcontextprotocol/server': 2.4.0
       jose: 6.2.18
@@ -4252,16 +4252,16 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-app-runtime@0.78.2(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-app-runtime@0.78.3(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/encryption': 0.123.0(@types/node@26.6.11)(typescript@7.0.2)
-      '@happyvertical/smrt-approvals': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-config': 0.78.2
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-jobs': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-profiles': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-users': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-approvals': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-config': 0.78.3
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-jobs': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-profiles': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-users': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/sql': 0.123.0
     optionalDependencies:
       '@happyvertical/files': 0.123.0
@@ -4292,33 +4292,33 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-app-shell@0.78.2(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-app-shell@0.78.3(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/ai': 0.123.0(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-app-mcp': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-app-runtime': 0.78.2(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-attention': 0.78.2(svelte@5.59.2)
-      '@happyvertical/smrt-chat': 0.78.2(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-config': 0.78.2
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-features': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-inference': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-jobs': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-manual': 0.78.2(svelte@5.59.2)
-      '@happyvertical/smrt-preferences': 0.78.2(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-product-kit': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-profiles': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-prompts': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-reports': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-secrets': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-spreadsheets': 0.78.2
-      '@happyvertical/smrt-subscriptions': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-svelte': 0.78.2(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
-      '@happyvertical/smrt-users': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-web': 0.78.2(typescript@7.0.2)
-      '@happyvertical/smrt-workflows': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-app-mcp': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-app-runtime': 0.78.3(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-attention': 0.78.3(svelte@5.59.2)
+      '@happyvertical/smrt-chat': 0.78.3(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-config': 0.78.3
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-features': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-inference': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-jobs': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-manual': 0.78.3(svelte@5.59.2)
+      '@happyvertical/smrt-preferences': 0.78.3(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-product-kit': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-profiles': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-prompts': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-reports': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-secrets': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-spreadsheets': 0.78.3
+      '@happyvertical/smrt-subscriptions': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-svelte': 0.78.3(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-users': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-web': 0.78.3(typescript@7.0.2)
+      '@happyvertical/smrt-workflows': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/spreadsheets': 0.123.0
       '@happyvertical/sql': 0.123.0
       '@modelcontextprotocol/server': 2.3.1
@@ -4359,11 +4359,11 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-approvals@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-approvals@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-users': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-users': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/sql': 0.123.0
     transitivePeerDependencies:
       - '@electric-sql/pglite'
@@ -4387,16 +4387,16 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-assets@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-assets@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/ai': 0.123.0(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/files': 0.123.0
       '@happyvertical/logger': 0.123.0
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tags': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-types': 0.78.2
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tags': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-types': 0.78.3
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
       '@happyvertical/sql': 0.123.0
       '@happyvertical/utils': 0.123.0
     optionalDependencies:
@@ -4420,30 +4420,30 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-attention@0.78.2(svelte@5.59.2)':
+  '@happyvertical/smrt-attention@0.78.3(svelte@5.59.2)':
     optionalDependencies:
       svelte: 5.59.2
 
-  '@happyvertical/smrt-chat@0.78.2(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-chat@0.78.3(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/ai': 0.123.0(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/animation': 0.5.0(gsap@3.15.1)
       '@happyvertical/images': 0.123.0(sharp@0.35.5(@types/node@26.6.11))
-      '@happyvertical/smrt-agents': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-app-runtime': 0.78.2(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-assets': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-config': 0.78.2
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-images': 0.78.2(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(gsap@3.15.1)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-inference': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-personas': 0.78.2(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/speech@0.123.0)(debug@4.4.3)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-profiles': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-prompts': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-reports': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-types': 0.78.2
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
-      '@happyvertical/smrt-users': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-agents': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-app-runtime': 0.78.3(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-assets': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-config': 0.78.3
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-images': 0.78.3(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(gsap@3.15.1)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-inference': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-personas': 0.78.3(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/speech@0.123.0)(debug@4.4.3)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-profiles': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-prompts': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-reports': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-types': 0.78.3
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-users': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/speech': 0.123.0
       '@happyvertical/sql': 0.123.0
       gsap: 3.15.1
@@ -4480,24 +4480,24 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-cli@0.78.2(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(vite@8.3.3(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-cli@0.78.3(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(vite@8.3.3(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/ai': 0.123.0(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/encryption': 0.123.0(@types/node@26.6.11)(typescript@7.0.2)
       '@happyvertical/files': 0.123.0
       '@happyvertical/logger': 0.123.0
-      '@happyvertical/smrt-agents': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-app-runtime': 0.78.2(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-assets': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-config': 0.78.2
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-desktop': 0.78.2(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-dev-mcp': 0.78.2
-      '@happyvertical/smrt-inference': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-ledgers': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-playground': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(vite@8.3.3(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      '@happyvertical/smrt-types': 0.78.2
-      '@happyvertical/smrt-users': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-agents': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-app-runtime': 0.78.3(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-assets': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-config': 0.78.3
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-desktop': 0.78.3(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-dev-mcp': 0.78.3
+      '@happyvertical/smrt-inference': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-ledgers': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-playground': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(vite@8.3.3(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@happyvertical/smrt-types': 0.78.3
+      '@happyvertical/smrt-users': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/sql': 0.123.0
       '@happyvertical/utils': 0.123.0
       '@modelcontextprotocol/server': 2.3.1
@@ -4535,22 +4535,22 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-config@0.78.2':
+  '@happyvertical/smrt-config@0.78.3':
     dependencies:
-      '@happyvertical/smrt-types': 0.78.2
+      '@happyvertical/smrt-types': 0.78.3
       cosmiconfig: 10.0.1
       jiti: 2.7.0
       yaml: 2.9.1
 
-  '@happyvertical/smrt-core@0.78.2(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-core@0.78.3(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/ai': 0.123.0(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/files': 0.123.0
       '@happyvertical/json': 0.123.0
       '@happyvertical/logger': 0.123.0
-      '@happyvertical/smrt-config': 0.78.2
-      '@happyvertical/smrt-scanner': 0.78.2
-      '@happyvertical/smrt-types': 0.78.2
+      '@happyvertical/smrt-config': 0.78.3
+      '@happyvertical/smrt-scanner': 0.78.3
+      '@happyvertical/smrt-types': 0.78.3
       '@happyvertical/sql': 0.123.0
       '@happyvertical/utils': 0.123.0
       '@noble/hashes': 2.4.0
@@ -4576,9 +4576,9 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-desktop@0.78.2(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-desktop@0.78.3(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-app-runtime': 0.78.2(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-app-runtime': 0.78.3(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
     transitivePeerDependencies:
       - '@aws-sdk/client-sqs'
       - '@electric-sql/pglite'
@@ -4608,17 +4608,17 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-dev-mcp@0.78.2':
+  '@happyvertical/smrt-dev-mcp@0.78.3':
     dependencies:
-      '@happyvertical/smrt-scanner': 0.78.2
-      '@happyvertical/smrt-types': 0.78.2
+      '@happyvertical/smrt-scanner': 0.78.3
+      '@happyvertical/smrt-types': 0.78.3
       '@modelcontextprotocol/node': 2.1.2(@modelcontextprotocol/server@2.4.0)
       '@modelcontextprotocol/server': 2.4.0
 
-  '@happyvertical/smrt-features@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-features@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
     optionalDependencies:
       svelte: 5.59.2
     transitivePeerDependencies:
@@ -4640,12 +4640,12 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-fields@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-fields@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
-      '@happyvertical/smrt-users': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-users': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/sql': 0.123.0
     optionalDependencies:
       svelte: 5.59.2
@@ -4670,17 +4670,17 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-images@0.78.2(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(gsap@3.15.1)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-images@0.78.3(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(gsap@3.15.1)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/ai': 0.123.0(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/animation': 0.5.0(gsap@3.15.1)
       '@happyvertical/images': 0.123.0(sharp@0.35.5(@types/node@26.6.11))
-      '@happyvertical/smrt-assets': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-prompts': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-types': 0.78.2
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-assets': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-prompts': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-types': 0.78.3
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
       '@happyvertical/utils': 0.123.0
       sharp: 0.35.5(@types/node@26.6.11)
       svelte: 5.59.2
@@ -4706,17 +4706,17 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-inference@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-inference@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/ai': 0.123.0(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/auth': 0.123.0(typescript@7.0.2)
-      '@happyvertical/smrt-config': 0.78.2
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-prompts': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-secrets': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
-      '@happyvertical/smrt-users': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-config': 0.78.3
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-prompts': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-secrets': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-users': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/sql': 0.123.0
     optionalDependencies:
       svelte: 5.59.2
@@ -4741,15 +4741,15 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-jobs@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-jobs@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/jobs': 0.123.0
       '@happyvertical/logger': 0.123.0
-      '@happyvertical/smrt-config': 0.78.2
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-types': 0.78.2
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-config': 0.78.3
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-types': 0.78.3
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
       '@happyvertical/sql': 0.123.0
       '@happyvertical/utils': 0.123.0
     optionalDependencies:
@@ -4777,17 +4777,17 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-languages@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-languages@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/ai': 0.123.0(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/logger': 0.123.0
-      '@happyvertical/smrt-config': 0.78.2
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-features': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-jobs': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-prompts': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-config': 0.78.3
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-features': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-jobs': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-prompts': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
       '@happyvertical/sql': 0.123.0
     optionalDependencies:
       svelte: 5.59.2
@@ -4814,11 +4814,11 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-ledgers@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-ledgers@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-prompts': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-prompts': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
     transitivePeerDependencies:
       - '@electric-sql/pglite'
       - '@happyvertical/speech'
@@ -4839,28 +4839,28 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-manual@0.78.2(svelte@5.59.2)':
+  '@happyvertical/smrt-manual@0.78.3(svelte@5.59.2)':
     dependencies:
       markdown-it: 14.3.3
     optionalDependencies:
       svelte: 5.59.2
 
-  '@happyvertical/smrt-mcp-apps@0.78.2': {}
+  '@happyvertical/smrt-mcp-apps@0.78.3': {}
 
-  '@happyvertical/smrt-messages@0.78.2(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/speech@0.123.0)(debug@4.4.3)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-messages@0.78.3(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/speech@0.123.0)(debug@4.4.3)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/email': 0.123.0
       '@happyvertical/files': 0.123.0
       '@happyvertical/logger': 0.123.0
       '@happyvertical/messages': 0.123.0(debug@4.4.3)
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-jobs': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-profiles': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-secrets': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-types': 0.78.2
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
-      '@happyvertical/smrt-users': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-jobs': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-profiles': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-secrets': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-types': 0.78.3
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-users': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/sql': 0.123.0
       '@happyvertical/utils': 0.123.0
     optionalDependencies:
@@ -4892,17 +4892,17 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-mobile-contract@0.78.2': {}
+  '@happyvertical/smrt-mobile-contract@0.78.3': {}
 
-  '@happyvertical/smrt-personas@0.78.2(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/speech@0.123.0)(debug@4.4.3)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-personas@0.78.3(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/speech@0.123.0)(debug@4.4.3)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-agents': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-messages': 0.78.2(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/speech@0.123.0)(debug@4.4.3)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-prompts': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
-      '@happyvertical/smrt-users': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-agents': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-messages': 0.78.3(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/speech@0.123.0)(debug@4.4.3)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-prompts': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-users': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/sql': 0.123.0
       svelte: 5.59.2
     transitivePeerDependencies:
@@ -4932,12 +4932,12 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-playbooks@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-playbooks@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-config': 0.78.2
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-types': 0.78.2
+      '@happyvertical/smrt-config': 0.78.3
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-types': 0.78.3
       '@happyvertical/sql': 0.123.0
     transitivePeerDependencies:
       - '@electric-sql/pglite'
@@ -4959,9 +4959,9 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-playground@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(vite@8.3.3(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))':
+  '@happyvertical/smrt-playground@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(vite@8.3.3(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
       tinyglobby: 0.2.17
       tsx: 4.23.15
     optionalDependencies:
@@ -4971,13 +4971,13 @@ snapshots:
       - '@happyvertical/speech'
       - pdfjs-dist
 
-  '@happyvertical/smrt-preferences@0.78.2(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-preferences@0.78.3(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-inference': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-svelte': 0.78.2(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-users': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-inference': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-svelte': 0.78.3(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-users': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/sql': 0.123.0
     transitivePeerDependencies:
       - '@aws-sdk/client-sqs'
@@ -5015,11 +5015,11 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-product-kit@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-product-kit@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-analytics': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-support-contract': 0.78.2
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-analytics': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-support-contract': 0.78.3
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
     optionalDependencies:
       svelte: 5.59.2
     transitivePeerDependencies:
@@ -5041,15 +5041,15 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-profiles@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-profiles@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/ai': 0.123.0(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/files': 0.123.0
       '@happyvertical/logger': 0.123.0
-      '@happyvertical/smrt-assets': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-prompts': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-assets': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-prompts': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/sql': 0.123.0
       '@happyvertical/utils': 0.123.0
       '@noble/curves': 2.4.0
@@ -5074,12 +5074,12 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-prompts@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-prompts@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-config': 0.78.2
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-config': 0.78.3
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
       '@happyvertical/sql': 0.123.0
     optionalDependencies:
       svelte: 5.59.2
@@ -5102,14 +5102,14 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-reports@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-reports@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-config': 0.78.2
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-jobs': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-types': 0.78.2
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-config': 0.78.3
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-jobs': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-types': 0.78.3
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
       '@happyvertical/sql': 0.123.0
     optionalDependencies:
       svelte: 5.59.2
@@ -5136,20 +5136,20 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-scanner@0.78.2':
+  '@happyvertical/smrt-scanner@0.78.3':
     dependencies:
-      '@happyvertical/smrt-types': 0.78.2
+      '@happyvertical/smrt-types': 0.78.3
       minimatch: 10.2.6
       oxc-parser: 0.150.0
       oxc-resolver: 11.24.2
       tinyglobby: 0.2.17
 
-  '@happyvertical/smrt-secrets@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-secrets@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/logger': 0.123.0
       '@happyvertical/secrets': 0.123.0
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/sql': 0.123.0
       '@happyvertical/utils': 0.123.0
     transitivePeerDependencies:
@@ -5172,7 +5172,7 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-spreadsheets@0.78.2':
+  '@happyvertical/smrt-spreadsheets@0.78.3':
     dependencies:
       '@happyvertical/spreadsheets': 0.123.0
       '@happyvertical/sql': 0.123.0
@@ -5186,12 +5186,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@happyvertical/smrt-subscriptions@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-subscriptions@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
-      '@happyvertical/smrt-users': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-users': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/sql': 0.123.0
     optionalDependencies:
       svelte: 5.59.2
@@ -5216,20 +5216,20 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-support-contract@0.78.2': {}
+  '@happyvertical/smrt-support-contract@0.78.3': {}
 
-  '@happyvertical/smrt-svelte@0.78.2(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-svelte@0.78.3(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@happyvertical/speech@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/logger': 0.123.0
-      '@happyvertical/smrt-chat': 0.78.2(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-fields': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-inference': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-languages': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-mcp-apps': 0.78.2
-      '@happyvertical/smrt-types': 0.78.2
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
-      '@happyvertical/smrt-web': 0.78.2(typescript@7.0.2)
+      '@happyvertical/smrt-chat': 0.78.3(@happyvertical/encryption@0.123.0(@types/node@26.6.11)(typescript@7.0.2))(@happyvertical/files@0.123.0)(@types/node@26.6.11)(debug@4.4.3)(sharp@0.35.5(@types/node@26.6.11))(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-fields': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-inference': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-languages': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-mcp-apps': 0.78.3
+      '@happyvertical/smrt-types': 0.78.3
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-web': 0.78.3(typescript@7.0.2)
       '@tanstack/db': 1.0.0-rc.1.5(typescript@7.0.2)
       '@tanstack/svelte-db': 1.0.0-rc.1.5(svelte@5.59.2)(typescript@7.0.2)
       esm-env: 1.2.2
@@ -5265,13 +5265,13 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-tags@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-tags@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/ai': 0.123.0(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/files': 0.123.0
       '@happyvertical/logger': 0.123.0
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/sql': 0.123.0
       '@happyvertical/utils': 0.123.0
     transitivePeerDependencies:
@@ -5294,12 +5294,12 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-tenancy@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-tenancy@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/logger': 0.123.0
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-types': 0.78.2
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-types': 0.78.3
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
       '@happyvertical/sql': 0.123.0
       '@happyvertical/utils': 0.123.0
     optionalDependencies:
@@ -5323,27 +5323,27 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-types@0.78.2': {}
+  '@happyvertical/smrt-types@0.78.3': {}
 
-  '@happyvertical/smrt-ui@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)':
+  '@happyvertical/smrt-ui@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)':
     dependencies:
-      '@happyvertical/smrt-types': 0.78.2
+      '@happyvertical/smrt-types': 0.78.3
       esm-env: 1.2.2
     optionalDependencies:
       '@happyvertical/speech': 0.123.0
       svelte: 5.59.2
 
-  '@happyvertical/smrt-users@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-users@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(typescript@7.0.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
       '@happyvertical/auth': 0.123.0(typescript@7.0.2)
       '@happyvertical/logger': 0.123.0
-      '@happyvertical/smrt-config': 0.78.2
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-mobile-contract': 0.78.2
-      '@happyvertical/smrt-profiles': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-tenancy': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-types': 0.78.2
-      '@happyvertical/smrt-ui': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)
+      '@happyvertical/smrt-config': 0.78.3
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-mobile-contract': 0.78.3
+      '@happyvertical/smrt-profiles': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-tenancy': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-types': 0.78.3
+      '@happyvertical/smrt-ui': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)
       '@happyvertical/sql': 0.123.0
       '@simplewebauthn/browser': 14.0.0
       '@simplewebauthn/server': 14.1.0
@@ -5371,7 +5371,7 @@ snapshots:
       - ws
       - zod
 
-  '@happyvertical/smrt-web@0.78.2(typescript@7.0.2)':
+  '@happyvertical/smrt-web@0.78.3(typescript@7.0.2)':
     dependencies:
       '@tanstack/db': 1.0.0-rc.1.5(typescript@7.0.2)
       '@tanstack/query-core': 5.108.4
@@ -5379,11 +5379,11 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@happyvertical/smrt-workflows@0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
+  '@happyvertical/smrt-workflows@0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)':
     dependencies:
-      '@happyvertical/smrt-core': 0.78.2(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-jobs': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
-      '@happyvertical/smrt-prompts': 0.78.2(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-core': 0.78.3(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-jobs': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-prompts': 0.78.3(@happyvertical/speech@0.123.0)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
       '@happyvertical/sql': 0.123.0
     transitivePeerDependencies:
       - '@aws-sdk/client-sqs'
