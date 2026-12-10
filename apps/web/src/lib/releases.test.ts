@@ -184,11 +184,13 @@ describe('download platforms', () => {
     expect(PLATFORMS.map(downloadUrl)).toEqual([
       'https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-macos-arm64.dmg',
       'https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-linux-x64.deb',
+      'https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-windows-x64-setup.exe',
     ]);
   });
   it('detects desktop platforms and ignores phones', () => {
     expect(detectPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')?.id).toBe('macos');
     expect(detectPlatform('Mozilla/5.0 (X11; Linux x86_64)')?.id).toBe('linux');
+    expect(detectPlatform('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')?.id).toBe('windows');
     expect(detectPlatform('Mozilla/5.0 (Linux; Android 14)')).toBeNull();
     expect(detectPlatform('Mozilla/5.0 (iPhone; CPU iPhone OS 17 like Mac OS X)')).toBeNull();
   });
