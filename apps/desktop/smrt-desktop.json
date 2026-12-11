@@ -13,6 +13,7 @@
   "accent": "#0b6a5a",
   "accentDark": "#6fd9be",
   "manual": "help",
+  "appleFoundationModels": true,
   "runtimeFiles": [
     "help/01-getting-started.md",
     "help/02-importing-a-workbook.md",

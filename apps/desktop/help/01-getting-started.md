@@ -16,6 +16,21 @@ Tricia is an app for one person, the owner. It keeps your lists, forms and repor
 - When changes are waiting for you, a button at the top shows how many. Select it to review them.
 - Help appears in the account menu when it is available.
 
+## Ask Help offline
+
+Open Help to read the manual. On an Apple silicon Mac with macOS 26 or later, you can also
+use Ask Help to ask a question about the manual. It uses the Apple Intelligence model on
+your Mac. Your question stays on your device, and you can follow the cited links to the
+manual sections.
+
+Before going offline, open System Settings → Apple Intelligence & Siri. Turn on Apple
+Intelligence and leave the Mac connected while it downloads its model. Availability depends
+on your device, language, and region. See [Apple's setup guide](https://support.apple.com/121115).
+
+If the model is unavailable, you can still read every Help chapter. Ask Help needs no AI
+account. Workbook import and the assistant that changes your app still need a connected AI
+account.
+
 ## Where your data lives
 
 Your records are stored in a local database in Tricia's data folder on this computer. Your AI account is only used when you ask the assistant to do something or run an import.

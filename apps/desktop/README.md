@@ -33,6 +33,11 @@ Set every `@happyvertical/smrt-*` version in `package.json` to the same release,
 Renovate's custom manager in [`renovate.json`](../../renovate.json) keeps `smrt_desktop_version` in
 step with `@happyvertical/smrt-desktop`.
 
+The offline Ask Help rollout requires a published cohort with the app shell's `local-help` entry,
+the inference package's `local-apple` entry, and desktop packaging for `appleFoundationModels`.
+Add `@happyvertical/smrt-inference` as a direct dependency at that same version when updating the
+pins and workflow. The preceding `0.78.3` release cannot build this rollout.
+
 ## Release
 
 A signed release is a manual run of the [Desktop workflow](../../.github/workflows/desktop.yml)

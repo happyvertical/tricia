@@ -22,6 +22,42 @@ and the update feed `latest.json`, and each new build replaces its files. It is 
 release, creates no notes and fires no `release` event. The download page lists its installers and
 the in-app update notice reads its feed.
 
+### Qualify Ask Help
+
+Use a disposable macOS user profile on an Apple silicon Mac with macOS 26 or later. Record
+the Tricia and macOS versions, SMRT package cohort, artifact SHA-256, and workflow run.
+Use the unsigned installer for development checks and repeat the install and upgrade checks
+with the signed, notarized release artifact. Keep a copy of the previous signed installer
+and the test profile's data before upgrading.
+
+1. Verify the app passes `codesign --verify --deep --strict` and
+   `spctl --assess --type execute --verbose=2`. Confirm the bundle identifier is
+   `com.happyvertical.tricia` and the workflow verified the updater signature with key
+   `9100CCAB173F4804`.
+2. Install and launch Tricia in the new profile. Skip the AI account connection. Confirm
+   Help chapters open with Apple Intelligence off. When Ask Help reports the model is
+   unavailable, follow the setup instructions in Help.
+3. Enable Apple Intelligence and wait until its model is ready. Disconnect the Mac from
+   external networks and leave loopback available. In Help, ask “Where do I review changes before
+   applying them?” Confirm the answer describes Changes waiting and that its links open the
+   corresponding sections in the bundled manual. Record the network isolation and whether
+   a non-loopback connection attempt was observed during the question.
+4. Ask a question outside the manual, such as “What is tomorrow's weather?” Expect an
+   indication that the manual lacks an answer. Start a new question and cancel it. Confirm
+   you can ask again and open chapters throughout. Use upstream provider failure coverage
+   to verify a failed response leaves Help readable and returns no partial answer.
+5. Launch the installer on Linux and Windows. Verify it can open the same Help chapters and
+   that Ask Help reports the model is unavailable. Compare startup and the AI account
+   connection screens with the previous release.
+6. Upgrade an existing signed installation with a test record and a connected AI account.
+   Verify the records, account connection and Help links are still present. Check that the
+   previous version sees the new version in the update feed, then install over the old app.
+   Confirm that general assistant actions and workbook import still use the connected account.
+
+If a signed qualification fails, record the artifact and failing step before continuing with
+release notes. Recover the test profile with the saved copy and the previous signed
+installer. Any change to the rolling release follows the protected release workflow.
+
 ## 2. Write the notes (versioned release)
 
 After the build is published, create the versioned release. Start from the generated notes, then

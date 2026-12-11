@@ -1,7 +1,11 @@
 import http from 'node:http';
-import { drain, handler as shellHandler } from '@happyvertical/smrt-app-shell/embed';
+import { installLocalHelpProvider } from '@happyvertical/smrt-app-shell/local-help';
+import { createAppleFoundationModelsProvider } from '@happyvertical/smrt-inference/local-apple';
 import { createDesktopRequestHandler } from './src/desktop-server.js';
 import { createTriciaDesktopRuntime } from './src/product-kit.js';
+
+installLocalHelpProvider(createAppleFoundationModelsProvider());
+const { drain, handler: shellHandler } = await import('@happyvertical/smrt-app-shell/embed');
 
 const currentVersion =
   typeof __TRICIA_DESKTOP_VERSION__ === 'string'
