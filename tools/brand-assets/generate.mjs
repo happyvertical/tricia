@@ -69,7 +69,8 @@ function render(file, width, height, body, { bg = 'transparent' } = {}) {
 
 const svgDoc = (w, h, inner, label = 'Tricia') =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label}"><title>${label}</title>${inner}</svg>\n`;
-const sized = (svg, w, h) => svg.replace(/ width="[^"]+" height="[^"]+"/, ` width="${w}" height="${h}"`);
+const sized = (svg, w, h) =>
+  svg.replace(/ width="[^"]+" height="[^"]+"/, ` width="${w}" height="${h}"`);
 
 // The app icon (icon-AA): her face in light lines on the dark ground, in a rounded tile. The
 // owner picked the dark ground for both themes. `rx` 0 gives a full-bleed square for platforms
@@ -79,7 +80,11 @@ const tile = (id, { rx = 19.5 } = {}) =>
   `<rect width="100" height="100" rx="${rx}" fill="${MONO_DARK.bg}"/>` +
   `<g clip-path="url(#${id}-c)">${faceIn100({ color: MONO_DARK.line, id })}</g>`;
 const appIcon = svgDoc(100, 100, tile('t'));
-const leafIcon = svgDoc(100, 100, `<rect width="100" height="100" rx="18.75" fill="${MONO_DARK.bg}"/>${leafT({ color: MONO_DARK.line })}`);
+const leafIcon = svgDoc(
+  100,
+  100,
+  `<rect width="100" height="100" rx="18.75" fill="${MONO_DARK.bg}"/>${leafT({ color: MONO_DARK.line })}`,
+);
 const faviconSvg = FAVICON === 'leaf' ? leafIcon : appIcon;
 
 // The logo set (logo-AB): the face alone (`icon`) and the face beside the name (`full`), no
@@ -106,7 +111,9 @@ const avatar = svgDoc(
 );
 
 // Share card (og-I, redrawn without the ring): the lockup centred, the copy below.
-const og = (t) => `<div style="box-sizing:border-box;width:1200px;height:630px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse 95% 75% at 68% 42%, ${t.glow}, transparent 70%), ${t.bg};font-family:${SANS}">
+const og = (
+  t,
+) => `<div style="box-sizing:border-box;width:1200px;height:630px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse 95% 75% at 68% 42%, ${t.glow}, transparent 70%), ${t.bg};font-family:${SANS}">
   <div style="display:flex;align-items:center;gap:45px;margin-bottom:40px">
     <svg viewBox="0 0 100 100" width="170" height="170">${faceIn100({ color: t.line, id: 'o' })}</svg>
     <span style="font:700 122px/1 ${SERIF};letter-spacing:1.3px;color:${t.ink};transform:translateY(4px)">Tricia</span>
@@ -151,13 +158,22 @@ ico(
 );
 for (const s of [192, 512]) render(join(web, `icon-${s}.png`), s, s, sized(appIcon, s, s));
 // Apple touch and maskable icons are full bleed: the platform rounds or masks them.
-render(join(web, 'apple-touch-icon.png'), 180, 180, svgDoc(180, 180, `<g transform="scale(1.8)">${tile('p', { rx: 0 })}</g>`));
+render(
+  join(web, 'apple-touch-icon.png'),
+  180,
+  180,
+  svgDoc(180, 180, `<g transform="scale(1.8)">${tile('p', { rx: 0 })}</g>`),
+);
 // Maskable: the face inside the central 80% safe zone.
 render(
   join(web, 'icon-maskable-512.png'),
   512,
   512,
-  svgDoc(512, 512, `<rect width="512" height="512" fill="${MONO_DARK.bg}"/>${faceIn100({ x: 51.2, y: 51.2, scale: 4.096, color: MONO_DARK.line, id: 'k' })}`),
+  svgDoc(
+    512,
+    512,
+    `<rect width="512" height="512" fill="${MONO_DARK.bg}"/>${faceIn100({ x: 51.2, y: 51.2, scale: 4.096, color: MONO_DARK.line, id: 'k' })}`,
+  ),
 );
 
 // --- Web: share cards. og.png is the light card the site's meta tags name.
@@ -197,7 +213,11 @@ ico(
   winSizes.map((size) => ({ size, path: tmp(`win-${size}.png`) })),
 );
 const macIcon = (s) =>
-  svgDoc(s, s, `<g transform="translate(${s * 0.0977} ${s * 0.0977}) scale(${(s * 0.8047) / 100})">${tile('i', { rx: 22.5 })}</g>`);
+  svgDoc(
+    s,
+    s,
+    `<g transform="translate(${s * 0.0977} ${s * 0.0977}) scale(${(s * 0.8047) / 100})">${tile('i', { rx: 22.5 })}</g>`,
+  );
 const iconset = join(work, 'icon.iconset');
 mkdirSync(iconset);
 for (const s of [16, 32, 128, 256, 512]) {
