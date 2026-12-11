@@ -3,9 +3,17 @@
 Two things happen on a release: the desktop workflow publishes signed installers, and a versioned
 GitHub release carries the notes. The site reads both from GitHub, so neither needs a site deploy.
 
+## Before merging desktop changes
+
+Check the PR head has green CI and unsigned Desktop builds for macOS, Linux and Windows,
+including the launch smoke tests. The push to `main` runs the unsigned Desktop workflow again.
+Signing and notarization run on a separate manual release from `main`, with approval through the
+`desktop-release` environment.
+
 ## 1. Publish the signed build
 
-1. Check the version in `apps/desktop/package.json`. It becomes the installer version.
+1. Set the version in `apps/desktop/package.json` above the current version in the rolling feed.
+   It becomes the installer version and lets existing installations detect the update.
 2. Start the workflow from `main` with `release` ticked:
 
    ```sh
@@ -46,8 +54,10 @@ and the test profile's data before upgrading.
    indication that the manual lacks an answer. Start a new question and cancel it. Confirm
    you can ask again and open chapters throughout. Use upstream provider failure coverage
    to verify a failed response leaves Help readable and returns no partial answer.
-   Confirm the model chooser disables Qwen4 until qualification and leaves Apple Intelligence
-   selected. Opening the chooser must leave the model files and download state untouched.
+   Confirm the chooser disables Qwen4 and leaves Apple Intelligence selected. Opening the
+   chooser must leave the model files and download state untouched. Qualify a Qwen4 host
+   profile only after verifying offline answers and measuring sustained memory headroom
+   during startup, repeated requests and idle time with the worker loaded.
 5. Launch the installer on Linux and Windows. Verify it can open the same Help chapters and
    that Ask Help reports the model is unavailable. Compare startup and the AI account
    connection screens with the previous release.

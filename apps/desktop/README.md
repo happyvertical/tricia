@@ -22,8 +22,8 @@ pnpm build
 
 To bundle the runtime and build an installer, follow "Building an installer" in the smrt-desktop
 README. The [Desktop workflow](../../.github/workflows/desktop.yml) does this on pull requests and
-`main` pushes that touch `apps/desktop` or the workflow, for macOS (Apple silicon) and Linux (x64),
-unsigned, with a launch smoke test.
+`main` pushes that touch `apps/desktop` or the workflow. It builds unsigned macOS (Apple
+silicon), Linux (x64) and Windows (x64) installers and runs launch smoke tests.
 
 ## Upgrade smrt
 
@@ -33,16 +33,18 @@ Set every `@happyvertical/smrt-*` version in `package.json` to the same release,
 Renovate's custom manager in [`renovate.json`](../../renovate.json) keeps `smrt_desktop_version` in
 step with `@happyvertical/smrt-desktop`.
 
-The offline Ask Help rollout requires a published cohort with the app shell's provider chooser,
-the inference package's `local-apple` entry, and desktop packaging for `appleFoundationModels`,
-`local-llama`, and `model-bank`. Add `@happyvertical/smrt-inference` as a direct dependency and
-move `@happyvertical/smrt-desktop` to runtime dependencies when updating the pins and workflow.
-The preceding `0.78.3` release cannot build this rollout.
+Use a published cohort that includes the app shell's `local-help` provider chooser,
+the inference package's `local-apple` entry, and desktop support for `appleFoundationModels`,
+`local-llama` and `model-bank`. The desktop server imports
+`@happyvertical/smrt-inference` and `@happyvertical/smrt-desktop` as direct runtime dependencies.
+After repinning, verify a frozen install and the unsigned Desktop workflow from the new commit.
 
 ## Release
 
-A signed release is a manual run of the [Desktop workflow](../../.github/workflows/desktop.yml)
-from `main` with `release` ticked. It fails closed unless every release input is present:
+Before merging, verify CI and the unsigned Desktop jobs on the PR head. Merging triggers another
+unsigned build. To publish signed installers, manually run the
+[Desktop workflow](../../.github/workflows/desktop.yml) from `main` with `release` ticked. It fails
+closed unless every release input is present:
 
 - Product identity in `smrt-desktop.json`: `productId` (`tricia`), `bundleId`
   (`com.happyvertical.tricia`), `displayName` (`Tricia`), and `updaterPublicKey` (minisign key ID
