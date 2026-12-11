@@ -92,7 +92,7 @@ gh release edit vX.Y.Z -R happyvertical/tricia --draft=false
 ## 3. After the release
 
 - Check the download page lists the installers and the changelog shows the notes.
-- The installers carry Tricia's LICENSE and `THIRD_PARTY_NOTICES.md` in `app/build/licenses/` (emitted by `apps/desktop/vite.config.js`), next to each dependency's own LICENSE file and Node's `licenses/node-LICENSE`. Regenerate the notices with `node tools/licenses/generate.mjs` when dependencies change.
+- The installers carry Tricia's LICENSE and `THIRD_PARTY_NOTICES.md` in `app/build/licenses/` (emitted by `apps/desktop/vite.config.js`), next to each dependency's own LICENSE file and Node's `licenses/node-LICENSE`. When dependencies change, regenerate the notices with `node tools/licenses/generate.mjs` and format the result with `pnpm exec biome format --write apps/desktop/THIRD_PARTY_NOTICES.md`.
 - Installed apps tell their owners a newer version exists; updating is a manual download until the
   in-app updater client ships (smrt#5955).
 - Run `node tools/brand-assets/generate.mjs` and `tools/screenshots` only when the product's look

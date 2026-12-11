@@ -77,7 +77,7 @@ jobs:
             const renovate = JSON.parse(readFileSync("renovate.json", "utf8"));
             const wf = readFileSync(".github/workflows/desktop.yml", "utf8");
             const matches = [...wf.matchAll(new RegExp(renovate.customManagers[0].matchStrings[0], "g"))];
-            const expected = pkg.devDependencies["@happyvertical/smrt-desktop"];
+            const expected = pkg.dependencies["@happyvertical/smrt-desktop"];
             if (matches.length !== 1 || matches[0].groups?.currentValue !== expected) {
               console.error("Renovate customManager failed to extract expected smrt_desktop_version:", expected, matches.map((m) => m.groups));
               process.exit(1);
