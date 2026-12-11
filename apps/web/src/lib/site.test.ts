@@ -70,6 +70,17 @@ describe('logo set', () => {
     }
   });
 
+  it('ships the face master, app icon, avatar and both share cards', () => {
+    for (const name of ['tricia-face', 'tricia-app-icon', 'tricia-avatar']) {
+      const svg = readFileSync(new URL(`../../static/brand/${name}.svg`, import.meta.url), 'utf8');
+      expect(svg).toContain('aria-label="Tricia"');
+    }
+    for (const name of ['tricia-app-icon', 'tricia-avatar', 'tricia-og-light', 'tricia-og-dark']) {
+      const png = readFileSync(new URL(`../../static/brand/${name}.png`, import.meta.url));
+      expect(png.subarray(1, 4).toString()).toBe('PNG');
+    }
+  });
+
   it('keeps the landing page screenshots in step with docs/screenshots', () => {
     for (const name of ['01-home', '04-report', '05-changes-waiting']) {
       for (const suffix of ['', '-dark']) {

@@ -125,25 +125,26 @@ export const SUPPORT_PAGE_HTML = `<!doctype html>
 </html>
 `;
 
+// Tricia's monochrome palette (Design Pack, tricia#36), as on tricia.happyvertical.com.
 export const SUPPORT_PAGE_CSS = `:root {
   color-scheme: light dark;
-  --bg: #faf9f7;
-  --card: #ffffff;
-  --ink: #1a1917;
-  --muted: #5c5852;
-  --border: #ddd8d0;
-  --accent: #1d4ed8;
-  --accent-ink: #ffffff;
+  --bg: #fafafa;
+  --card: #fdfdfd;
+  --ink: #111111;
+  --muted: #575757;
+  --border: #bdbdbd;
+  --accent: #1a1a1a;
+  --accent-ink: #fafafa;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #141413;
-    --card: #1e1e1c;
-    --ink: #f3f1ed;
-    --muted: #b0aba3;
-    --border: #33322f;
-    --accent: #60a5fa;
-    --accent-ink: #0b1220;
+    --bg: #111111;
+    --card: #1f1f1f;
+    --ink: #ededed;
+    --muted: #ababab;
+    --border: #4a4a4a;
+    --accent: #e6e6e6;
+    --accent-ink: #111111;
   }
 }
 * { box-sizing: border-box; }
@@ -168,7 +169,8 @@ body {
 }
 .back-link {
   color: var(--accent);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
   font-weight: 600;
 }
 .title {
@@ -230,7 +232,7 @@ button {
 button.secondary {
   background: transparent;
   color: var(--ink);
-  border: 1px solid var(--border);
+  border: 1.5px solid var(--accent);
 }
 button:disabled { opacity: 0.6; cursor: not-allowed; }
 .section-head {

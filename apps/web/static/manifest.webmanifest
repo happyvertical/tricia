@@ -1,12 +1,12 @@
 {
   "name": "Tricia",
   "short_name": "Tricia",
-  "description": "An open source desktop app that builds itself from the spreadsheets you already run on.",
+  "description": "An assistant and back office, built from your spreadsheets. Open source.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",
-  "background_color": "#f1f5f2",
-  "theme_color": "#0b6a5a",
+  "background_color": "#fafafa",
+  "theme_color": "#111111",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
