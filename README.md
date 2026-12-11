@@ -1,5 +1,12 @@
 # Tricia
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/web/static/brand/tricia-full-dark.png" />
+  <img src="apps/web/static/brand/tricia-full-light.png" alt="Tricia" width="320" />
+</picture>
+
+An assistant and back office, built from your spreadsheets. Open source.
+
 **[Download](https://tricia.happyvertical.com/download)** ·
 **[Documentation](https://tricia.happyvertical.com/docs)** ·
 [Home page](https://tricia.happyvertical.com)

@@ -9,7 +9,7 @@
     versionOf,
   } from '../lib/releases';
   import Sketch from '../lib/Sketch.svelte';
-  import { SITE_DESCRIPTION, SITE_TITLE } from '../lib/site';
+  import { SECONDARY_LINE, SITE_DESCRIPTION, SITE_TITLE, TAGLINE } from '../lib/site';
 
   const shots = [
     {
@@ -53,7 +53,8 @@
 <main id="main">
   <section class="hero">
     <div class="wrap">
-      <h1>Tricia builds herself from the spreadsheets you already run on.</h1>
+      <h1>{TAGLINE}</h1>
+      <p class="claim">{SECONDARY_LINE}</p>
       <p class="lede">
         You bring a workbook or say what you want in plain words, she prepares the change, you
         press Apply, and you approve anything risky.
@@ -243,6 +244,11 @@
     max-width: 18ch;
     text-wrap: balance;
   }
+  .claim {
+    font-size: clamp(1.1rem, 2.6vw, 1.3rem);
+    font-weight: 600;
+    margin: -0.5rem 0 1rem;
+  }
   .lede {
     font-size: clamp(1.1rem, 2.6vw, 1.35rem);
     max-width: 38rem;
@@ -268,14 +274,6 @@
     margin: 1rem 0 0;
   }
 
-  .primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--bg);
-  }
-  .primary:hover {
-    border-color: var(--ink);
-  }
   .shots {
     display: grid;
     gap: 1.5rem;

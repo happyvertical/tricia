@@ -37,9 +37,11 @@ const text: Array<[string, string, string]> = [
   ['accent', 'paper', 'links on cards'],
   ['accent', 'head', 'links on table heads'],
   ['mark-ink', 'mark', 'stage badge and notes'],
-  ['bg', 'accent', 'primary button text'],
+  ['on-accent', 'accent', 'primary button text'],
+  ['ink', 'mark', 'text on notes'],
 ];
 const nonText: Array<[string, string, string]> = [
+  ['accent', 'bg', 'primary button fill'],
   ['control', 'bg', 'button border'],
   ['control', 'paper', 'button border on cards'],
   ['mark-edge', 'mark', 'badge and note edge'],
@@ -59,10 +61,11 @@ describe.each([
 });
 
 describe('logo colours', () => {
-  it('has readable wordmark and glyph contrast on its intended background', () => {
-    expect(contrast('#f3f6f4', '#0b6a5a')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#12201b', light.bg)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#0d1511', '#6fd9be')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#e5efe9', dark.bg)).toBeGreaterThanOrEqual(4.5);
+  // tools/brand-assets/face.mjs: MONO_LIGHT and MONO_DARK.
+  it('has readable face lines and wordmark on their intended background', () => {
+    expect(contrast('#1a1a1a', light.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#111111', light.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#e6e6e6', dark.bg)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast('#ededed', dark.bg)).toBeGreaterThanOrEqual(4.5);
   });
 });

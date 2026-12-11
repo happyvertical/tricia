@@ -10,8 +10,8 @@
     "ownerClaimRoute": "/api/_runtime/owner-link",
     "dataDirectory": "runtime"
   },
-  "accent": "#0b6a5a",
-  "accentDark": "#6fd9be",
+  "accent": "#1a1a1a",
+  "accentDark": "#e6e6e6",
   "manual": "help",
   "runtimeFiles": [
     "help/01-getting-started.md",

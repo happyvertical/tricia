@@ -41,7 +41,7 @@
 
 <header class="top">
   <div class="wrap bar">
-    <a class="mark" href="/">Tricia</a>
+    <a class="mark" href="/"><span class="face" aria-hidden="true"></span>Tricia</a>
     <nav aria-label="Site">
       <a href="/download/">Download</a>
       <a href="/docs/">Documentation</a>
@@ -92,16 +92,33 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     gap: 0.5rem 1rem;
   }
+  /* logo-AB: her face beside the serif name. The face is a mask, so it takes the text colour in
+     both themes. */
   .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     font-family: var(--serif);
     font-size: 1.35rem;
     font-weight: 700;
     letter-spacing: 0.01em;
     color: var(--ink);
     text-decoration: none;
+  }
+  .face {
+    width: 1.75em;
+    height: 1.75em;
+    margin-block: -0.4em;
+    background: currentColor;
+    mask: url('/brand/tricia-face.svg') center / contain no-repeat;
+  }
+  @media (forced-colors: active) {
+    .face {
+      background: CanvasText;
+    }
   }
   nav {
     display: flex;
