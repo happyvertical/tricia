@@ -133,6 +133,7 @@ export const SUPPORT_PAGE_CSS = `:root {
   --ink: #111111;
   --muted: #575757;
   --border: #bdbdbd;
+  --control: #757575;
   --accent: #1a1a1a;
   --accent-ink: #fafafa;
 }
@@ -143,6 +144,7 @@ export const SUPPORT_PAGE_CSS = `:root {
     --ink: #ededed;
     --muted: #ababab;
     --border: #4a4a4a;
+    --control: #8a8a8a;
     --accent: #e6e6e6;
     --accent-ink: #111111;
   }
@@ -167,11 +169,16 @@ body {
   justify-content: space-between;
   gap: 1rem;
 }
-.back-link {
+/* Monochrome has no accent colour: links are told from text by weight and underline. */
+a {
   color: var(--accent);
   text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
   font-weight: 600;
+}
+a:hover {
+  text-decoration-thickness: 2px;
 }
 .title {
   font-weight: 600;
@@ -213,7 +220,7 @@ label { font-weight: 500; }
 input[type="text"], select, textarea {
   width: 100%;
   padding: 0.55rem 0.7rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control);
   border-radius: 6px;
   background: transparent;
   color: inherit;
@@ -274,7 +281,7 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
   text-align: left;
   background: transparent;
   color: inherit;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control);
   padding: 0.6rem 0.75rem;
   display: flex;
   justify-content: space-between;

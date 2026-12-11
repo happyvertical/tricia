@@ -164,7 +164,8 @@ render(
   180,
   svgDoc(180, 180, `<g transform="scale(1.8)">${tile('p', { rx: 0 })}</g>`),
 );
-// Maskable: the face inside the central 80% safe zone.
+// Maskable: the face inside the safe zone, a circle of radius 40% at the centre. A 56% square
+// keeps even its corners (39.6% out) inside it.
 render(
   join(web, 'icon-maskable-512.png'),
   512,
@@ -172,7 +173,7 @@ render(
   svgDoc(
     512,
     512,
-    `<rect width="512" height="512" fill="${MONO_DARK.bg}"/>${faceIn100({ x: 51.2, y: 51.2, scale: 4.096, color: MONO_DARK.line, id: 'k' })}`,
+    `<rect width="512" height="512" fill="${MONO_DARK.bg}"/>${faceIn100({ x: 112.64, y: 112.64, scale: 2.8672, color: MONO_DARK.line, id: 'k' })}`,
   ),
 );
 
