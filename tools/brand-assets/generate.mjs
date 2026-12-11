@@ -29,8 +29,9 @@ const web = join(root, 'apps', 'web', 'static');
 const brand = join(web, 'brand');
 const desktop = join(root, 'apps', 'desktop', 'icons');
 
-// Browser-tab favicon (16 to 48 px): 'face' (her face, as the app icon) or 'leaf' (the leaf t).
-const FAVICON = process.env.TRICIA_FAVICON ?? 'face';
+// Browser-tab favicon (16 to 48 px): the leaf t, the owner's pick (#36), because her face is a
+// smudge at 16 px. Set TRICIA_FAVICON=face for her face instead.
+const FAVICON = process.env.TRICIA_FAVICON ?? 'leaf';
 
 const chrome = [
   process.env.CHROME_BIN,

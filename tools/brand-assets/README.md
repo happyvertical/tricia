@@ -19,7 +19,7 @@ Tricia's identity is the Design Pack decided in
 | `source/tricia-face-original.jpg` | The owner's line drawing, as supplied                          |
 | `source/tricia-face.svg`          | The drawing traced to vector, with the leaf sprig in her hair  |
 | `source/tricia-face-noleaf.svg`   | The same with the leaf removed and the strand under it redrawn |
-| `source/tricia-leaf-t.svg`        | The leaf t, a letter mark considered for the favicon           |
+| `source/tricia-leaf-t.svg`        | The leaf t, the favicon's letter mark                          |
 | `face.mjs`                        | The face as shipped, plus the palette and lockup geometry      |
 
 `face.mjs` takes the leafless trace and makes two finishing repairs:
@@ -33,12 +33,12 @@ Everything else is the trace as drawn.
 
 `apps/web/static`:
 
-| File                                            | Use                                                                                              |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `favicon.svg`, `favicon.ico`                    | The browser tab (16, 32 and 48 px). Set `TRICIA_FAVICON=leaf` for the leaf t instead of her face |
-| `icon-192.png`, `icon-512.png`                  | The web app icon: her face in light lines on the dark ground, in a rounded tile                  |
-| `apple-touch-icon.png`, `icon-maskable-512.png` | The same full bleed, for platforms that round or mask it                                         |
-| `og.png`                                        | The 1200 by 630 share card the site's meta tags name (light)                                     |
+| File                                            | Use                                                                                            |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `favicon.svg`, `favicon.ico`                    | The browser tab (16, 32 and 48 px): the leaf t. Set `TRICIA_FAVICON=face` for her face instead |
+| `icon-192.png`, `icon-512.png`                  | The web app icon: her face in light lines on the dark ground, in a rounded tile                |
+| `apple-touch-icon.png`, `icon-maskable-512.png` | The same full bleed, for platforms that round or mask it                                       |
+| `og.png`                                        | The 1200 by 630 share card the site's meta tags name (light)                                   |
 
 `apps/web/static/brand`:
 
