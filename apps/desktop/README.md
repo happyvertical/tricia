@@ -80,4 +80,5 @@ owner's approval queue. The workflow never fails a release and skips with a noti
 by another workflow with the default `GITHUB_TOKEN` do not trigger it, so run it manually with the
 tag. Test the sender with `node --test scripts/` from the repository root.
 
-The icons are generated from the homepage's favicon with `tauri icon` and can be replaced.
+The icons are her face as the app icon, written by `node tools/brand-assets/generate.mjs` (see
+[tools/brand-assets](../../tools/brand-assets/README.md)).

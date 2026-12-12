@@ -1,17 +1,22 @@
+/* Monochrome (Design Pack #36): black, white and greys, no accent colour. Links and buttons stand
+   out by weight, underline and fill instead of hue. */
 :root {
   color-scheme: light dark;
-  --bg: #f1f5f2;
-  --paper: #fbfdfb;
-  --ink: #12201b;
-  --muted: #475750;
-  --rule: #b9c8c0;
-  --control: #5f7a6e;
-  --head: #e1ebe5;
-  --accent: #0a6354;
-  --mark: #ffe28a;
-  --mark-ink: #2b2100;
-  --mark-edge: #8a6600;
-  --grid: rgba(18, 32, 27, 0.07);
+  --bg: #fafafa;
+  --paper: #fdfdfd;
+  --ink: #111111;
+  --muted: #575757;
+  --rule: #bdbdbd;
+  --control: #1a1a1a;
+  --head: #eeeeee;
+  --accent: #1a1a1a;
+  --accent-hover: #333333;
+  --on-accent: #fafafa;
+  --hover-wash: rgba(17, 17, 17, 0.06);
+  --mark: #ececec;
+  --mark-ink: #111111;
+  --mark-edge: #575757;
+  --grid: rgba(17, 17, 17, 0.06);
   --serif: Charter, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -19,18 +24,21 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0d1511;
-    --paper: #131e19;
-    --ink: #e5efe9;
-    --muted: #a6b9b0;
-    --rule: #34493f;
-    --control: #6e887b;
-    --head: #1b2b24;
-    --accent: #6fd9be;
-    --mark: #4a3b05;
-    --mark-ink: #ffe9a6;
-    --mark-edge: #d9a920;
-    --grid: rgba(229, 239, 233, 0.07);
+    --bg: #111111;
+    --paper: #1f1f1f;
+    --ink: #ededed;
+    --muted: #ababab;
+    --rule: #4a4a4a;
+    --control: #e6e6e6;
+    --head: #262626;
+    --accent: #e6e6e6;
+    --accent-hover: #ffffff;
+    --on-accent: #111111;
+    --hover-wash: rgba(237, 237, 237, 0.08);
+    --mark: #262626;
+    --mark-ink: #ededed;
+    --mark-edge: #ababab;
+    --grid: rgba(237, 237, 237, 0.06);
   }
 }
 
@@ -53,9 +61,13 @@ body {
   line-height: 1.6;
 }
 
+/* With no accent colour, a link is told from text by its weight and underline. */
 a {
   color: var(--accent);
-  text-underline-offset: 0.18em;
+  font-weight: 600;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
 }
 
 a:hover {
@@ -63,7 +75,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -73,19 +85,31 @@ a:hover {
   margin-inline: auto;
 }
 
+/* A secondary button is an ink outline; `.primary` is filled with ink. */
 .button {
   display: inline-block;
   padding: 0.55rem 1.1rem;
   min-height: 2.75rem;
-  border: 1px solid var(--control);
-  border-radius: 999px;
+  border: 1.5px solid var(--control);
+  border-radius: 0.5rem;
   color: var(--ink);
   text-decoration: none;
   font-weight: 600;
 }
 
 .button:hover {
-  border-color: var(--ink);
+  background: var(--hover-wash);
+}
+
+.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.button.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 /* Plain reading pages: download and documentation. */

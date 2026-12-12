@@ -89,11 +89,6 @@ node build</code></pre>
     color: var(--muted, inherit);
     font-size: 0.95rem;
   }
-  .primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--bg);
-  }
   summary {
     cursor: pointer;
     font-weight: 600;
