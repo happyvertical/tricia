@@ -20,10 +20,11 @@ binaries appear only when they were installed on the machine that generated this
 - ISC: 19
 - LGPL-3.0+: 1
 - LGPL-3.0-or-later: 1
-- MIT: 324
+- MIT: 331
 - MIT-0: 2
 - MPL-2.0: 3
 - PSF-2.0: 1
+- Python-2.0: 1
 - Standard 'no charge' license: https://gsap.com/standard-license.: 1
 - UNKNOWN: 6
 - Unlicense: 3
@@ -104,45 +105,48 @@ binaries appear only when they were installed on the machine that generated this
 | @happyvertical/logger                     | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
 | @happyvertical/messages                   | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
 | @happyvertical/secrets                    | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
-| @happyvertical/smrt-agents                | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-analytics             | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-app-mcp               | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-app-runtime           | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-app-shell             | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-approvals             | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-assets                | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-chat                  | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-config                | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-core                  | 0.77.4       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-features              | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-fields                | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-images                | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-inference             | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-jobs                  | 0.77.4       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-languages             | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-mcp-apps              | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-messages              | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-mobile-contract       | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-personas              | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-playbooks             | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-preferences           | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-product-kit           | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-profiles              | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-prompts               | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-reports               | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-scanner               | 0.77.4       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-secrets               | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-spreadsheets          | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-subscriptions         | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-support-contract      | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-svelte                | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-tags                  | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-tenancy               | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-types                 | 0.77.4       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-ui                    | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-users                 | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-web                   | 0.77.4       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-workflows             | 0.77.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-agents                | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-analytics             | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-app-mcp               | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-app-runtime           | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-app-shell             | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-approvals             | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-assets                | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-attention             | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-chat                  | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-config                | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-core                  | 0.78.4       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-desktop               | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-features              | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-fields                | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-images                | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-inference             | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-jobs                  | 0.78.4       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-languages             | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-manual                | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-mcp-apps              | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-messages              | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-mobile-contract       | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-personas              | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-playbooks             | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-preferences           | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-product-kit           | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-profiles              | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-prompts               | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-reports               | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-scanner               | 0.78.4       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-secrets               | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-spreadsheets          | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-subscriptions         | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-support-contract      | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-svelte                | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-tags                  | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-tenancy               | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-types                 | 0.78.4       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-ui                    | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-users                 | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-web                   | 0.78.4       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-workflows             | 0.78.4       | MIT                                                              | https://github.com/happyvertical/smrt                         |
 | @happyvertical/speech                     | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
 | @happyvertical/spreadsheets               | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
 | @happyvertical/sql                        | 0.123.0      | ISC                                                              | https://github.com/happyvertical/sdk                          |
@@ -275,6 +279,7 @@ binaries appear only when they were installed on the machine that generated this
 | ansi-regex                                | 6.6.0        | MIT                                                              | chalk/ansi-regex                                              |
 | ansi-styles                               | 4.3.0        | MIT                                                              | chalk/ansi-styles                                             |
 | ansi-styles                               | 6.2.3        | MIT                                                              | chalk/ansi-styles                                             |
+| argparse                                  | 2.0.1        | Python-2.0                                                       | nodeca/argparse                                               |
 | argparse                                  | 3.0.4        | PSF-2.0                                                          | nodeca/argparse                                               |
 | asn1js                                    | 3.1.0        | BSD-3-Clause                                                     | https://github.com/PeculiarVentures/ASN1.js                   |
 | asynckit                                  | 0.4.0        | MIT                                                              | https://github.com/alexindigo/asynckit                        |
@@ -418,11 +423,14 @@ binaries appear only when they were installed on the machine that generated this
 | libqp                                     | 3.0.2        | MIT                                                              | https://github.com/nodemailer/libqp                           |
 | libsql                                    | 0.5.29       | MIT                                                              | https://github.com/tursodatabase/libsql-js                    |
 | linebreak                                 | 1.1.0        | MIT                                                              | https://github.com/devongovett/linebreaker                    |
+| linkify-it                                | 5.0.2        | MIT                                                              | markdown-it/linkify-it                                        |
 | linkify-it                                | 6.1.0        | MIT                                                              | https://github.com/markdown-it/linkify-it                     |
 | long                                      | 5.3.2        | Apache-2.0                                                       | https://github.com/dcodeIO/long.js                            |
 | lru-cache                                 | 10.4.3       | ISC                                                              | https://github.com/isaacs/node-lru-cache                      |
 | mailparser                                | 3.15.0       | MIT                                                              | https://github.com/nodemailer/mailparser                      |
+| markdown-it                               | 14.3.3       | MIT                                                              | markdown-it/markdown-it                                       |
 | math-intrinsics                           | 1.1.0        | MIT                                                              | https://github.com/es-shims/math-intrinsics                   |
+| mdurl                                     | 2.1.0        | MIT                                                              | https://github.com/markdown-it/mdurl                          |
 | mime-db                                   | 1.52.0       | MIT                                                              | jshttp/mime-db                                                |
 | mime-types                                | 2.1.35       | MIT                                                              | jshttp/mime-types                                             |
 | minimatch                                 | 10.2.6       | BlueOak-1.0.0                                                    | git@github.com:isaacs/minimatch                               |
@@ -531,6 +539,7 @@ binaries appear only when they were installed on the machine that generated this
 | tsyringe                                  | 4.10.0       | MIT                                                              | https://github.com/Microsoft/tsyringe                         |
 | tweetnacl                                 | 1.0.3        | Unlicense                                                        | https://github.com/dchest/tweetnacl-js                        |
 | tweetnacl-util                            | 0.15.1       | Unlicense                                                        | https://github.com/dchest/tweetnacl-util-js                   |
+| uc.micro                                  | 2.1.0        | MIT                                                              | markdown-it/uc.micro                                          |
 | uc.micro                                  | 3.0.0        | MIT                                                              | markdown-it/uc.micro                                          |
 | undici                                    | 7.30.2       | MIT                                                              | https://github.com/nodejs/undici                              |
 | undici-types                              | 8.9.0        | MIT                                                              | https://github.com/nodejs/undici                              |
