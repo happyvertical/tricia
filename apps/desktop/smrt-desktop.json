@@ -10,6 +10,7 @@
     "ownerClaimRoute": "/api/_runtime/owner-link",
     "dataDirectory": "runtime"
   },
+  "theme": { "preset": "native" },
   "accent": "#1a1a1a",
   "accentDark": "#e6e6e6",
   "manual": "help",

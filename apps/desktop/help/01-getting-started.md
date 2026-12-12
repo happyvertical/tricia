@@ -5,8 +5,9 @@ Tricia is an app for one person, the owner. It keeps your lists, forms and repor
 ## First run
 
 1. Open the one-time setup link and enter your name and email to create the owner. You are the only user.
-2. The welcome page asks you to connect an AI account. You can skip it. Without one, the assistant and workbook import stay off and the rest of the app works.
-3. Choose how to start: begin with an empty app and ask the assistant for what you need, or import a spreadsheet you already use.
+2. Choose a look. Tricia starts with the Native theme. You can change the theme, colour and light or dark appearance here or under Settings → Appearance. Tricia keeps the choices you save.
+3. Connect your AI. You can skip this step and go straight to Home.
+4. Once connected, import a spreadsheet, choose a template, or start blank and build with the assistant.
 
 ## Finding your way around
 

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { parseProductConfig } from '@happyvertical/smrt-desktop/bundler';
 import { createDesktopRequestHandler } from '../src/desktop-server.js';
 import {
   createFileOptInStore,
@@ -33,6 +34,13 @@ after(() => {
 });
 
 describe('Tricia desktop bundle & secret hygiene', () => {
+  it('sets Native as the product preset and keeps both Design Pack accents', () => {
+    const config = parseProductConfig(readFileSync(join(desktopDir, 'smrt-desktop.json'), 'utf8'));
+    assert.deepEqual(config.theme, { preset: 'native', windowMaterial: 'none' });
+    assert.equal(config.accent, '#1a1a1a');
+    assert.equal(config.accentDark, '#e6e6e6');
+  });
+
   it('embeds zero Work secrets, product keys, or GlitchTip DSNs in source or built output', () => {
     const filesToCheck = [
       join(desktopDir, 'server.js'),
