@@ -16,6 +16,7 @@
   "manual": "help",
   "appleFoundationModels": true,
   "runtimeFiles": [
+    "smrt.cookbook.json",
     "help/01-getting-started.md",
     "help/02-importing-a-workbook.md",
     "help/03-asking-the-assistant.md",
@@ -26,7 +27,9 @@
   "acknowledgedDynamicImports": [
     { "from": "@happyvertical/sql", "specifier": "@duckdb/node-api" },
     { "from": "@happyvertical/smrt-core", "specifier": "tsx" },
-    { "from": "@happyvertical/smrt-core", "specifier": "oxc-transform" }
+    { "from": "@happyvertical/smrt-core", "specifier": "oxc-transform" },
+    { "from": "@happyvertical/smrt-images", "specifier": "sharp" },
+    { "from": "@happyvertical/smrt-images", "specifier": "@happyvertical/images" }
   ],
   "icons": [
     "icons/32x32.png",

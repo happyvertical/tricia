@@ -7,17 +7,17 @@ directory. Migration of legacy data is tracked separately in [#56](https://githu
 
 This directory exercises the layout of the combined output with fixture files. The test uses fresh
 temporary directories and does not start a runtime. The fixture emits build files and a cookbook
-document only. Regular desktop builds still use App Shell on the pinned 0.78.6 cohort.
+document only. Regular desktop builds still use App Shell on the pinned 0.79.1 cohort.
 
 ```sh
 node --test apps/desktop/test/production-composition.test.mjs
 ```
 
-| Requirement | Fixture evidence |
-| --- | --- |
-| Desktop entry and licenses coexist with the adapter-node handler, client and server | Builds are placed under `build/` and `build/cookbook/`. The test verifies the original input is preserved. |
-| The app root contains the operator's cookbook document | `smrt.cookbook.json` is copied to the app root and no dependencies or desktop configuration are copied from the generated app. |
-| Invalid inputs cannot replace a valid stage | Missing layout, symlinks, a collision with the legacy namespace, an output within an input and an existing output all fail. |
+| Requirement                                                                         | Fixture evidence                                                                                                               |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Desktop entry and licenses coexist with the adapter-node handler, client and server | Builds are placed under `build/` and `build/cookbook/`. The test verifies the original input is preserved.                     |
+| The app root contains the operator's cookbook document                              | `smrt.cookbook.json` is copied to the app root and no dependencies or desktop configuration are copied from the generated app. |
+| Invalid inputs cannot replace a valid stage                                         | Missing layout, symlinks, a collision with the legacy namespace, an output within an input and an existing output all fail.    |
 
 ## Published cohort required
 
