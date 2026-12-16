@@ -15,7 +15,7 @@ node --test apps/desktop/test/production-composition.test.mjs
 
 | Requirement | Fixture evidence |
 | --- | --- |
-| Desktop entry and licenses coexist with the adapter-node handler, client and server | Builds are placed under `build/` and `build/cookbook/`; original input is preserved. |
+| Desktop entry and licenses coexist with the adapter-node handler, client and server | Builds are placed under `build/` and `build/cookbook/`. The test verifies the original input is preserved. |
 | The app root contains the operator's cookbook document | `smrt.cookbook.json` is copied to the app root and no dependencies or desktop configuration are copied from the generated app. |
 | Invalid inputs cannot replace a valid stage | Missing layout, symlinks, a collision with the legacy namespace, an output within an input and an existing output all fail. |
 
@@ -40,7 +40,7 @@ desktop project's own production lockfile. Keep compiler-only dependencies out o
 
 The reusable Desktop workflow calls `pnpm --dir "$APP_DIR" exec smrt app build` before it bundles. A
 change limited to the app's `package.json` build script cannot compose the workflow's installer.
-Wire composition into the consumer build path that both the workflow and local checks run. The
+Set the published workflow input `use_package_build_script: true` when enabling the cookbook. The
 desktop bundler copies the built tree recursively and installs production dependencies from the
 consumer's lockfile. Reconcile the QA wrapper's separately acknowledged dynamic imports against the
 actual packaged dependency closure when qualifying the combined build.
@@ -49,10 +49,10 @@ The single desktop entry must call `selectDesktopProfile` from
 `@happyvertical/smrt-desktop/profile` before it imports either host. Use
 `resolveApplicationId({ sourceRoot, explicitId: process.env.SMRT_APP_ID })` from SMRT App Runtime to
 derive the same identity as both hosts. The bundled sidecar manifest already supplies the product
-ID as `SMRT_APP_ID`. Use the bundled app root as `sourceRoot`, the supervisor's `SMRT_DATA_DIR` as
+ID as `SMRT_APP_ID`. Use the launcher working directory as `sourceRoot`, the supervisor's `SMRT_DATA_DIR` as
 `legacyDataDirectory`, and `newDirectoryName: 'cookbook-runtime'`. Assign the returned `dataDirectory` to
-`SMRT_DATA_DIR` before the selected import. Preserve the bundled app root as the working directory
-for both hosts. Selection or startup errors must stop the launch before it can open the other
+`SMRT_DATA_DIR` before the selected import. Keep the existing launcher working directory for App Shell. The
+cookbook changes to the bundled app root before loading the generated handler. Selection or startup errors must stop the launch before it can open the other
 profile.
 
 The selected cookbook handler owns the existing desktop health, owner-link, and MCP routes.

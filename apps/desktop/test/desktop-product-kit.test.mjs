@@ -41,6 +41,22 @@ describe('Tricia desktop bundle & secret hygiene', () => {
     assert.equal(config.accentDark, '#e6e6e6');
   });
 
+  it('ships the selected build entry and required adapter files', () => {
+    const config = JSON.parse(readFileSync(join(desktopDir, 'smrt-desktop.json'), 'utf8'));
+    const output = join(desktopDir, 'build');
+    const entry = readFileSync(join(output, 'index.js'), 'utf8');
+    if (config.runtimeFiles.includes('smrt.cookbook.json')) {
+      assert.match(entry, /@happyvertical\/smrt-desktop\/profile/);
+      for (const path of ['handler.js', 'client', 'server']) {
+        assert.equal(existsSync(join(output, 'cookbook', path)), true);
+      }
+    } else {
+      assert.match(entry, /@happyvertical\/smrt-app-shell\/embed/);
+      assert.doesNotMatch(entry, /@happyvertical\/smrt-desktop\/profile|cookbook\/handler\.js/);
+      assert.equal(existsSync(join(output, 'cookbook')), false);
+    }
+  });
+
   it('embeds zero Work secrets, product keys, or GlitchTip DSNs in source or built output', () => {
     const filesToCheck = [
       join(desktopDir, 'server.js'),
@@ -401,6 +417,26 @@ describe('Tricia desktop HTTP server & UI affordances', () => {
       const healthRes = await fetch(`${base}/api/_runtime/health`);
       assert.equal(healthRes.status, 200);
       assert.deepEqual(await healthRes.json(), { ok: true });
+    } finally {
+      await new Promise((resolveClose) => server.close(resolveClose));
+    }
+  });
+
+  it('keeps the support page available without a duplicate floating widget in account menu mode', async () => {
+    const shellHandler = (_req, res) => {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end('<html><body><main>Host</main></body></html>');
+    };
+    const handler = createDesktopRequestHandler({ shellHandler, injectSupportWidget: false });
+    const server = http.createServer((req, res) => void handler(req, res));
+    await new Promise((resolveListen) => server.listen(0, '127.0.0.1', resolveListen));
+    const base = `http://127.0.0.1:${server.address().port}`;
+    try {
+      const home = await fetch(base, { headers: { accept: 'text/html' } });
+      assert.equal(await home.text(), '<html><body><main>Host</main></body></html>');
+      const support = await fetch(`${base}/_desktop/support`);
+      assert.equal(support.status, 200);
+      assert.match(await support.text(), /Report a problem/);
     } finally {
       await new Promise((resolveClose) => server.close(resolveClose));
     }

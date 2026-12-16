@@ -5,8 +5,8 @@ with [smrt-desktop](https://github.com/happyvertical/smrt/tree/main/packages/smr
 wired with `@happyvertical/smrt-product-kit/desktop` for in-app problem reporting, GitHub Releases
 update awareness, and strictly opt-in redacted crash reporting (off by default, zero secrets or
 DSNs in the desktop bundle). All application code comes from the published packages. This folder
-holds Tricia's product identity (`smrt-desktop.json`), its icons, and the `server.js` wrapper entry
-built by `vite.config.js`.
+holds Tricia's product identity (`smrt-desktop.json`), its icons, and the product build and launch
+entries. The pinned cohort currently builds the App Shell entry.
 
 It is a standalone pnpm project with its own lockfile, outside the repository's workspace.
 
@@ -38,6 +38,29 @@ the inference package's `local-apple` entry, and desktop support for `appleFound
 `local-llama` and `model-bank`. The desktop server imports
 `@happyvertical/smrt-inference` and `@happyvertical/smrt-desktop` as direct runtime dependencies.
 After repinning, verify a frozen install and the unsigned Desktop workflow from the new commit.
+
+## Enable the Stock and orders cookbook
+
+The cookbook build is gated by `smrt.cookbook.json` in the product configuration's `runtimeFiles`.
+When upgrading to a published SMRT cohort with the native cookbook and desktop profile selector,
+make these changes together:
+
+1. Set the installer version in `apps/desktop/package.json` above the current rolling release.
+   Update all SMRT pins, the desktop lockfile, third-party notices and the reusable workflow tag.
+2. Set `use_package_build_script: true` on the Tricia desktop workflow call. Declare the generated
+   template's build and runtime dependencies in the Tricia lockfile and add
+   `smrt.cookbook.json` to the product configuration's `runtimeFiles`. Qualify any dynamic imports
+   introduced by the cookbook against the bundled dependency closure.
+3. Run the frozen install and `pnpm build`. The build applies the cookbook using the published
+   CLI and installed package manifests, builds it against the same lockfile as App Shell, and
+   stages the adapter under `build/cookbook/`. Qualify the unsigned installers before release.
+
+The wrapper continues to launch one entry from the same working directory. That entry selects the
+profile before loading either host. Existing App Shell installations keep their `runtime` data
+directory. Fresh installs use the Stock and orders cookbook and a separate `cookbook-runtime`
+directory, so an older installer continues to open only `runtime`. The cookbook entry uses the
+bundled app directory for its generated assets and cookbook document. An ambiguous profile stops
+startup. App Shell migration is tracked in [#56](https://github.com/happyvertical/tricia/issues/56).
 
 ## Release
 

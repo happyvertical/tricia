@@ -10,7 +10,7 @@
     "node": ">=26.0.0"
   },
   "scripts": {
-    "build": "smrt app build",
+    "build": "node build.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
