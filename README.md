@@ -5,10 +5,9 @@
   <img src="apps/web/static/brand/tricia-full-light.png" alt="Tricia" width="320" />
 </picture>
 
-Tricia is an open source desktop back office for a business owner who runs their business
-from spreadsheets. Import an Excel workbook to build an app with lists, forms and reports.
-Then ask the built-in assistant to change the app in plain language. Review proposed
-changes to the app’s structure before applying them.
+Tricia is an open source desktop back office for small businesses that work in spreadsheets.
+It keeps your records on your computer and gives you a chance to review what an Excel
+import will change before you approve it.
 
 **[Download](https://tricia.happyvertical.com/download)** ·
 **[Documentation](https://tricia.happyvertical.com/docs)** ·
@@ -16,44 +15,49 @@ changes to the app’s structure before applying them.
 
 ## Download and install
 
-Tricia is in **desktop beta**. The current rolling release is **0.1.0**.
+Tricia is in **desktop beta**. The [rolling desktop release](https://github.com/happyvertical/tricia/releases/tag/desktop-latest)
+currently offers **0.1.0** with App Shell. The Stock and orders setup below is planned
+for fresh installs of **0.2.0**.
 
-| Platform | Installer | How to install |
-| --- | --- | --- |
-| macOS (Apple silicon) | [Signed and notarized DMG](https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-macos-arm64.dmg) | Open the DMG and drag Tricia to Applications. |
-| Windows (x64) | [Signed and timestamped setup EXE](https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-windows-x64-setup.exe) | Run the installer and follow the prompts. |
-| Linux (x64, DEB) | [Unsigned DEB](https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-linux-x64.deb) | Open it with your package installer or run `sudo apt install ./Tricia-linux-x64.deb` from the download folder. |
+| Platform              | Installer                                                                                                                                 | How to install                                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| macOS (Apple silicon) | [Signed and notarized DMG](https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-macos-arm64.dmg)               | Open the DMG and drag Tricia to Applications.                                                                  |
+| Windows (x64)         | [Signed and timestamped setup EXE](https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-windows-x64-setup.exe) | Run the installer and follow the prompts.                                                                      |
+| Linux (x64, DEB)      | [Unsigned DEB](https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-linux-x64.deb)                             | Open it with your package installer or run `sudo apt install ./Tricia-linux-x64.deb` from the download folder. |
 
 To update manually, download and run the newer installer for your platform. The macOS and
-Windows releases also include signed update payloads. See all assets on the [rolling desktop release](https://github.com/happyvertical/tricia/releases/tag/desktop-latest).
+Windows releases also include signed update payloads.
 
-## Get started
+## Stock and orders in 0.2.0
 
-1. Open Tricia and follow the first-run setup to create your local owner profile.
-2. Connect your own AI provider on the welcome screen or skip that step and connect later in
-   **Settings → Assistant**. You can use existing lists, forms and reports without an AI
-   connection. The assistant and workbook import require one.
-3. Open **Import workbook** and choose an `.xlsx` file. Tricia proposes tables and fields,
-   checks the staged data against the workbook, and lets you review the result before you
-   select **Apply**. Each workbook import creates new tables.
+A fresh 0.2.0 profile will open **Stock and orders**, an app built from SMRT's stock and commerce
+recipes. The workbook setup runs on your computer and needs no AI account.
 
-You can use calculated fields in lists and forms and download reports as CSV. Tricia stages
-app-structure changes for your review. Ordinary record additions and edits take effect
-immediately, and risky changes require explicit approval. When there are no pending changes,
-use **History** to undo the latest applied batch.
+1. Create your local owner profile and choose an Excel (`.xlsx`) workbook for stock or past sales.
+2. Choose the data to bring in and map the workbook columns. Review decisions such as product
+   codes and units, and check the proposed opening stock or sales history.
+3. Approve the reviewed import to save it, then use Stock and orders to manage day-to-day stock
+   and sales.
 
-### Where your data goes
+Open the account menu to reach **Support & Privacy**. Crash and error reporting is off by default.
 
-Tricia stores your records in a local database in its data folder on your computer. When
-you use the assistant, your request and the app data needed to answer it go to the AI
-provider you chose. For a workbook import, the provider receives the workbook's structure,
-formulas and a few sample rows. Tricia keeps the full workbook out of the provider request.
-Desktop crash and error reporting is off by default. [Read the privacy policy](https://tricia.happyvertical.com/privacy).
+## App Shell and existing profiles
+
+Tricia 0.1.0 opens App Shell. An upgrade to 0.2.0 will reopen your existing App Shell profile
+with its records still in place. App Shell and Stock and orders keep separate local data.
+
+In App Shell, you can use existing lists, forms and reports with the AI connection skipped.
+Connect your own provider on the welcome screen or under **Settings → Assistant** to use the
+assistant or **Import workbook**. The assistant sends your request and the app data it needs
+to your chosen provider. App Shell workbook import sends the workbook's structure, formulas
+and a few sample rows to propose new tables. You review the staged results before applying
+them. For help, choose **Report a problem** in the account menu when available, or use the
+link at the bottom of the App Shell page. [Read the privacy policy](https://tricia.happyvertical.com/privacy).
 
 ## Screenshots
 
-These captures show the app shell running with sample data from a fictional bakery. They were
-taken on SMRT 0.76.1 with the assistant disconnected. Dark-theme captures are in
+These captures show the earlier App Shell on SMRT 0.76.1, with sample data from a fictional
+bakery and the assistant disconnected. Dark-theme captures are in
 [`docs/screenshots`](docs/screenshots), and [the capture guide](tools/screenshots) explains how to
 regenerate them.
 
@@ -83,8 +87,8 @@ _Review the history and undo the latest batch._
 
 ## Development
 
-[SMRT](https://github.com/happyvertical/smrt) provides the app shell, assistant and desktop
-wrapper. This repository packages them as [Tricia Desktop](apps/desktop) and hosts the
+[SMRT](https://github.com/happyvertical/smrt) provides the app shell, assistant, cookbook
+recipes and desktop wrapper. This repository packages them as [Tricia Desktop](apps/desktop) and hosts the
 [SvelteKit website](apps/web). For a local app session in your browser, follow the
 [published app-shell setup](tools/screenshots#steps).
 
