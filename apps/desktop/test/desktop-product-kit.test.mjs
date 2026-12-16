@@ -315,7 +315,7 @@ describe('Tricia desktop help fallback', () => {
 });
 
 describe('Tricia desktop HTTP server & UI affordances', () => {
-  it('serves Support & Privacy UI, toggles opt-in, injects widget into shell HTML, and blocks cross-origin requests', async () => {
+  async function verifySupportRoutes(injectSupportWidget) {
     const dataDir = makeTempDir();
     const runtime = createTriciaDesktopRuntime({
       currentVersion: '0.1.0',
@@ -332,6 +332,7 @@ describe('Tricia desktop HTTP server & UI affordances', () => {
       },
     });
 
+    const shellHtml = '<html><body><main>Shell</main></body></html>';
     const shellHandler = (req, res) => {
       if (req.url === '/api/_runtime/health') {
         res.writeHead(200, { 'content-type': 'application/json' });
@@ -343,11 +344,14 @@ describe('Tricia desktop HTTP server & UI affordances', () => {
         res.end('<html><body><main>Setup</main></body></html>');
         return;
       }
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-length': '45' });
-      res.end('<html><body><main>Shell</main></body></html>');
+      res.writeHead(200, {
+        'content-type': 'text/html; charset=utf-8',
+        'content-length': String(Buffer.byteLength(shellHtml)),
+      });
+      res.end(shellHtml);
     };
 
-    const handler = createDesktopRequestHandler({ shellHandler, runtime });
+    const handler = createDesktopRequestHandler({ shellHandler, runtime, injectSupportWidget });
     const server = http.createServer((req, res) => void handler(req, res));
     await new Promise((resolveListen) => server.listen(0, '127.0.0.1', resolveListen));
     const { port } = server.address();
@@ -388,11 +392,21 @@ describe('Tricia desktop HTTP server & UI affordances', () => {
       assert.equal(csrfRes.status, 403);
       assert.equal(runtime.optInStore.isEnabled(), true);
 
-      // Shell HTML receives widget link; /setup and /api/_runtime/health do not.
+      const privacyRes = await fetch(`${base}/api/desktop/privacy`);
+      assert.equal(privacyRes.status, 200);
+      assert.deepEqual(await privacyRes.json(), { sendErrorReports: true });
+
       const homeRes = await fetch(`${base}/`, { headers: { accept: 'text/html' } });
       assert.equal(homeRes.status, 200);
       const homeHtml = await homeRes.text();
-      assert.ok(homeHtml.includes('href="/_desktop/support"'));
+      assert.equal(Number(homeRes.headers.get('content-length')), Buffer.byteLength(homeHtml));
+      if (injectSupportWidget === false) {
+        assert.equal(homeHtml, shellHtml);
+      } else {
+        assert.ok(homeHtml.includes('href="/_desktop/support"'));
+        assert.ok(homeHtml.includes('href="/_desktop/widget.css"'));
+        assert.ok(homeHtml.includes('src="/_desktop/widget.js"'));
+      }
 
       const setupRes = await fetch(`${base}/setup`, { headers: { accept: 'text/html' } });
       const setupHtml = await setupRes.text();
@@ -404,6 +418,14 @@ describe('Tricia desktop HTTP server & UI affordances', () => {
     } finally {
       await new Promise((resolveClose) => server.close(resolveClose));
     }
+  }
+
+  it('preserves Support & Privacy and injects the legacy widget by default', async () => {
+    await verifySupportRoutes();
+  });
+
+  it('preserves Support & Privacy and passes through shell HTML in account-menu mode', async () => {
+    await verifySupportRoutes(false);
   });
 
   it('preserves HTML integrity when shellHandler streams Uint8Array chunks (adapter-node behavior)', async () => {

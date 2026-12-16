@@ -34,7 +34,11 @@ const qwen = createOnDemandLlamaProvider({
 installLocalHelpProviders([createAppleFoundationModelsProvider(), qwen], {
   blockedTargets: { [qwen.target.id]: 'qualification-required' },
 });
-const { drain, handler: shellHandler } = await import('@happyvertical/smrt-app-shell/embed');
+const shell = await import('@happyvertical/smrt-app-shell/embed');
+const hasDesktopSupportMenu = typeof shell.enableDesktopSupportMenu === 'function';
+if (hasDesktopSupportMenu) {
+  shell.enableDesktopSupportMenu();
+}
 
 const currentVersion =
   typeof __TRICIA_DESKTOP_VERSION__ === 'string'
@@ -47,7 +51,11 @@ const runtime = createTriciaDesktopRuntime({
   dataDir,
 });
 
-const requestHandler = createDesktopRequestHandler({ shellHandler, runtime });
+const requestHandler = createDesktopRequestHandler({
+  shellHandler: shell.handler,
+  runtime,
+  injectSupportWidget: !hasDesktopSupportMenu,
+});
 const server = http.createServer((req, res) => {
   Promise.resolve(requestHandler(req, res)).catch((error) => {
     void runtime.errors.captureException(error);
@@ -85,7 +93,7 @@ server.listen(port, host);
 let shuttingDown;
 function shutdown(reason) {
   shuttingDown ??= (async () => {
-    const result = await drain({
+    const result = await shell.drain({
       reason,
       stopAccepting: () =>
         new Promise((resolve) => {

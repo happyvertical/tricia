@@ -61,6 +61,10 @@ GitHub Releases.
 
 ### Updates and help before the hosted relay exists
 
+Choose **Report a problem** in the owner's account menu to open Support & Privacy. Builds with
+older app shells open the same page from the floating **Report a problem** button at the bottom of
+the window. The page also contains the crash-reporting preference.
+
 The hosted relay (`/api/support`, `/api/desktop-errors`) may not exist at first launch. Update
 awareness does not need it: it reads the Tauri `latest.json` published to the rolling
 `desktop-latest` prerelease
