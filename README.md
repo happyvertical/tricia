@@ -7,8 +7,8 @@
 
 Tricia is an open source desktop back office for a business owner who runs their business
 from spreadsheets. Import an Excel workbook to build an app with lists, forms and reports.
-Then ask the built-in assistant to make changes in plain language and review them before
-they go live.
+Then ask the built-in assistant to change the app in plain language. Review proposed
+changes to the app’s structure before applying them.
 
 **[Download](https://tricia.happyvertical.com/download)** ·
 **[Documentation](https://tricia.happyvertical.com/docs)** ·
@@ -22,10 +22,10 @@ Tricia is in **desktop beta**. The current rolling release is **0.1.0**.
 | --- | --- | --- |
 | macOS (Apple silicon) | [Signed and notarized DMG](https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-macos-arm64.dmg) | Open the DMG and drag Tricia to Applications. |
 | Windows (x64) | [Signed and timestamped setup EXE](https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-windows-x64-setup.exe) | Run the installer and follow the prompts. |
-| Debian and Ubuntu (x64) | [Unsigned DEB](https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-linux-x64.deb) | Open it with your package installer or run `sudo apt install ./Tricia-linux-x64.deb` from the download folder. |
+| Linux (x64, DEB) | [Unsigned DEB](https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-linux-x64.deb) | Open it with your package installer or run `sudo apt install ./Tricia-linux-x64.deb` from the download folder. |
 
-To update, download and run the newer installer for your platform. The macOS and Windows
-releases also publish signed updater packages. See all assets on the [rolling desktop release](https://github.com/happyvertical/tricia/releases/tag/desktop-latest).
+To update manually, download and run the newer installer for your platform. The macOS and
+Windows releases also include signed update payloads. See all assets on the [rolling desktop release](https://github.com/happyvertical/tricia/releases/tag/desktop-latest).
 
 ## Get started
 
@@ -37,9 +37,10 @@ releases also publish signed updater packages. See all assets on the [rolling de
    checks the staged data against the workbook, and lets you review the result before you
    select **Apply**. Each workbook import creates new tables.
 
-You can use calculated fields in lists and forms and download reports as CSV. Assistant
-changes wait for you to apply them, and risky changes require explicit approval. Use
-**History** to undo the latest applied batch.
+You can use calculated fields in lists and forms and download reports as CSV. Tricia stages
+app-structure changes for your review. Ordinary record additions and edits take effect
+immediately, and risky changes require explicit approval. When there are no pending changes,
+use **History** to undo the latest applied batch.
 
 ### Where your data goes
 
@@ -68,9 +69,9 @@ _Review proposed changes before applying them._
 
 _Browse the orders in a list._
 
-<img src="docs/screenshots/03-order-form.png" alt="Order form showing a calculated total and its formula" width="800" />
+<img src="docs/screenshots/03-order-form.png" alt="Order details showing quantity, unit price and calculated total" width="800" />
 
-_The order form shows how the total is calculated._
+_See the calculated total on an order._
 
 <img src="docs/screenshots/04-report.png" alt="Sales by customer report shown as a bar chart" width="800" />
 
