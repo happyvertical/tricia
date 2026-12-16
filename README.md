@@ -5,107 +5,112 @@
   <img src="apps/web/static/brand/tricia-full-light.png" alt="Tricia" width="320" />
 </picture>
 
-An assistant and back office, built from your spreadsheets. Open source.
+Tricia is an open source desktop back office for a business owner who runs their business
+from spreadsheets. Import an Excel workbook to build an app with lists, forms and reports.
+Then ask the built-in assistant to make changes in plain language and review them before
+they go live.
 
 **[Download](https://tricia.happyvertical.com/download)** ·
 **[Documentation](https://tricia.happyvertical.com/docs)** ·
-[Home page](https://tricia.happyvertical.com)
+[Website](https://tricia.happyvertical.com)
 
-Tricia is an open source desktop app for one person: the owner. She is being built to turn the
-spreadsheets a business already runs on into a real app, with lists, forms and reports, and to be
-changed afterwards by talking to a built-in assistant. The owner directs every change, risky
-changes wait for their approval, and changes are kept in a history. Data lives in a local database
-on the owner's machine, and the assistant runs on the owner's own AI account.
+## Download and install
 
-Tricia is the [smrt](https://github.com/happyvertical/smrt) app shell with its built-in assistant,
-packaged as a desktop app.
+Tricia is in **desktop beta**. The current rolling release is **0.1.0**.
 
-## Status
+| Platform | Installer | How to install |
+| --- | --- | --- |
+| macOS (Apple silicon) | [Signed and notarized DMG](https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-macos-arm64.dmg) | Open the DMG and drag Tricia to Applications. |
+| Windows (x64) | [Signed and timestamped setup EXE](https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-windows-x64-setup.exe) | Run the installer and follow the prompts. |
+| Debian and Ubuntu (x64) | [Unsigned DEB](https://github.com/happyvertical/tricia/releases/download/desktop-latest/Tricia-linux-x64.deb) | Open it with your package installer or run `sudo apt install ./Tricia-linux-x64.deb` from the download folder. |
 
-Tricia is in **desktop beta**. Signed installers for macOS (Apple silicon) and Linux (x64) are
-published on [GitHub Releases](https://github.com/happyvertical/tricia/releases); if that page
-lists nothing yet, the first release has not been cut. Release notes are on the same page and on the
-[changelog](https://tricia.happyvertical.com/changelog).
+To update, download and run the newer installer for your platform. The macOS and Windows
+releases also publish signed updater packages. See all assets on the [rolling desktop release](https://github.com/happyvertical/tricia/releases/tag/desktop-latest).
 
-- **Works in the app shell today:** importing an `.xlsx` workbook (checked against the workbook before
-  anything goes live), building and changing lists and fields,
-  calculated fields, reports with a CSV download, changes that wait for you to press Apply, approval for
-  risky changes, and a history with undo.
-- **Next for Tricia:** updating inside the app, re-importing into existing tables, and Windows
-  builds.
-- **Planned:** optional cloud services.
+## Get started
 
-The [download page](https://tricia.happyvertical.com/download) lists the latest installers and
-explains how to run the app shell from source.
+1. Open Tricia and follow the first-run setup to create your local owner profile.
+2. Connect your own AI provider on the welcome screen or skip that step and connect later in
+   **Settings → Assistant**. You can use existing lists, forms and reports without an AI
+   connection. The assistant and workbook import require one.
+3. Open **Import workbook** and choose an `.xlsx` file. Tricia proposes tables and fields,
+   checks the staged data against the workbook, and lets you review the result before you
+   select **Apply**. Each workbook import creates new tables.
+
+You can use calculated fields in lists and forms and download reports as CSV. Assistant
+changes wait for you to apply them, and risky changes require explicit approval. Use
+**History** to undo the latest applied batch.
+
+### Where your data goes
+
+Tricia stores your records in a local database in its data folder on your computer. When
+you use the assistant, your request and the app data needed to answer it go to the AI
+provider you chose. For a workbook import, the provider receives the workbook's structure,
+formulas and a few sample rows. Tricia keeps the full workbook out of the provider request.
+Desktop crash and error reporting is off by default. [Read the privacy policy](https://tricia.happyvertical.com/privacy).
 
 ## Screenshots
 
-These show the app shell on smrt 0.76.1, in a made-up bakery with invented data. They are not
-Tricia's final look. The assistant is off in them because no AI account is connected. Each screen
-has a dark-theme twin named `*-dark.png` in [`docs/screenshots`](docs/screenshots).
+These captures show the app shell running with sample data from a fictional bakery. They were
+taken on SMRT 0.76.1 with the assistant disconnected. Dark-theme captures are in
+[`docs/screenshots`](docs/screenshots), and [the capture guide](tools/screenshots) explains how to
+regenerate them.
 
-<img src="docs/screenshots/01-home.png" alt="The home page of an app, with its menu and the assistant panel, which is off" width="800">
+<img src="docs/screenshots/07-import.png" alt="Workbook import screen with an Excel file chooser" width="800" />
 
-_An app's home page, with the assistant beside it._
+_Choose an Excel workbook to import._
 
-<img src="docs/screenshots/07-import.png" alt="The Import a workbook page, with a file chooser for an .xlsx workbook" width="800">
+<img src="docs/screenshots/05-changes-waiting.png" alt="Waiting changes showing two proposed fields and an Apply button" width="800" />
 
-_Import a workbook: choose an `.xlsx`, check the proof, then review and apply it._
+_Review proposed changes before applying them._
 
-<img src="docs/screenshots/02-orders-list.png" alt="A list of orders with a calculated total" width="800">
+<img src="docs/screenshots/02-orders-list.png" alt="Order list with a calculated total column" width="800" />
 
-_A list. The total is a calculated field._
+_Browse the orders in a list._
 
-<img src="docs/screenshots/03-order-form.png" alt="An order's form, where the total is marked calculated and cannot be edited" width="800">
+<img src="docs/screenshots/03-order-form.png" alt="Order form showing a calculated total and its formula" width="800" />
 
-_A form. The calculated total shows its formula and cannot be edited by hand._
+_The order form shows how the total is calculated._
 
-<img src="docs/screenshots/04-report.png" alt="A report showing sales by customer as a bar chart" width="800">
+<img src="docs/screenshots/04-report.png" alt="Sales by customer report shown as a bar chart" width="800" />
 
-_A report, as a chart or a table, with a CSV download._
+_View a report as a chart or table and download it as CSV._
 
-<img src="docs/screenshots/05-changes-waiting.png" alt="The Changes waiting page, listing two fields it would add, with an Apply button" width="800">
+<img src="docs/screenshots/06-history.png" alt="Change history with an undo button on the latest batch" width="800" />
 
-_Changes wait on their own page and are not in your app until you press Apply._
+_Review the history and undo the latest batch._
 
-<img src="docs/screenshots/06-history.png" alt="The history of changes with an undo button on the latest one" width="800">
+## Development
 
-_The history, with undo._
+[SMRT](https://github.com/happyvertical/smrt) provides the app shell, assistant and desktop
+wrapper. This repository packages them as [Tricia Desktop](apps/desktop) and hosts the
+[SvelteKit website](apps/web). For a local app session in your browser, follow the
+[published app-shell setup](tools/screenshots#steps).
 
-The screenshots are regenerated by a script. See [`tools/screenshots`](tools/screenshots).
-
-## How it is built
-
-- [smrt](https://github.com/happyvertical/smrt) provides the app shell, the assistant and the
-  toolkit. The shared code lives there.
-- This repository holds the [homepage](apps/web), a static SvelteKit site served at
-  [tricia.happyvertical.com](https://tricia.happyvertical.com), and the [desktop app](apps/desktop).
-  Releases and the update feed are published here.
-
-## Run it
-
-Follow the [download page](https://tricia.happyvertical.com/download) to run the app shell from
-source. To work on the homepage, you need Node 26 and pnpm 11:
+With Node 26 and pnpm 11, run these commands from the repository root to start the website.
 
 ```sh
-pnpm install
-pnpm dev         # local dev server
-pnpm build       # static site in apps/web/build
-pnpm typecheck
-pnpm lint        # Biome
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-See [`apps/web/README.md`](apps/web/README.md) for details.
+Build the desktop app from its standalone project.
 
-## Contributing and issues
+```sh
+pnpm --dir apps/desktop install --frozen-lockfile --ignore-scripts
+pnpm --dir apps/desktop build
+```
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. For help, see
-[SUPPORT.md](SUPPORT.md) (best effort, no SLA) or ask in
-[Discussions](https://github.com/happyvertical/tricia/discussions). Report bugs and request
-features in [Issues](https://github.com/happyvertical/tricia/issues/new/choose). Report
-vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Changes to the app shell
-itself belong in the [smrt repository](https://github.com/happyvertical/smrt).
+CI builds and smoke-tests unsigned installers for all three platforms. The release workflow
+signs the macOS and Windows installers and publishes the Linux DEB. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for validation commands and the [release guide](docs/releasing.md)
+for publishing steps.
 
-## Licence
+## Help and contributing
 
-MIT. See [LICENSE](LICENSE).
+Ask a question in [Discussions](https://github.com/happyvertical/tricia/discussions), file a bug
+or feature request in [Issues](https://github.com/happyvertical/tricia/issues/new/choose), or see
+[SUPPORT.md](SUPPORT.md) for support options. Report vulnerabilities privately using the steps in
+[SECURITY.md](SECURITY.md).
+
+Tricia is released under the [MIT licence](LICENSE).
