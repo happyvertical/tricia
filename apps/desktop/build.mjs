@@ -13,7 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cookbookEnabled } from './src/build-config.js';
+import { cookbookEnabled, resolveCookbookManifests } from './src/build-config.js';
 
 const desktop = fileURLToPath(new URL('./', import.meta.url));
 const modules = join(desktop, 'node_modules');
@@ -56,11 +56,7 @@ function requireLockedDependencies(project) {
 function buildCookbook(project, env) {
   // All manifests come from this project's frozen install. The CLI must not
   // look up a newer provider, npm download, or workspace source checkout.
-  const installed = readJson(join(desktop, 'package.json')).dependencies;
-  const manifests = Object.keys(installed)
-    .filter((name) => name.startsWith('@happyvertical/smrt-'))
-    .map((name) => join(modules, name, 'dist/manifest.json'))
-    .filter(existsSync);
+  const manifests = resolveCookbookManifests(desktop, import.meta.resolve);
   runNode(
     cli,
     [

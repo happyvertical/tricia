@@ -44,7 +44,10 @@ a frozen, scripts-disabled install. Keep the generated adapter handler
 and its relative client and server directories together at `build/cookbook/`. Add
 `smrt.cookbook.json` to the desktop product config's `runtimeFiles` for copying to the bundled app
 root. Ensure every external runtime dependency in the generated app resolves from the combined
-desktop project's own production lockfile. Keep compiler-only dependencies out of that closure.
+desktop project's own production lockfile. The build passes each direct SMRT dependency's public
+`./manifest.json` export to the CLI, including exports under nested paths such as `dist/lib/`.
+A declared export must resolve inside its installed package. Keep compiler-only dependencies
+out of the production closure.
 
 The reusable Desktop workflow calls `pnpm --dir "$APP_DIR" exec smrt app build` before it bundles. A
 change limited to the app's `package.json` build script cannot compose the workflow's installer.

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -79,4 +81,80 @@ test('missing adapter layout, linked entries, and legacy namespace collisions fa
   mkdirSync(join(paths.desktop, 'build/cookbook'));
   assert.throws(() => assembleBuildProof(paths), /already occupies build\/cookbook/);
   assert.equal(existsSync(paths.output), false);
+});
+
+function manifestFixture(t, packages) {
+  const root = mkdtempSync(join(realpathSync(tmpdir()), 'tricia-manifests-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const dependencies = {};
+  for (const [name, { exports, files }] of Object.entries(packages)) {
+    const fullName = `@happyvertical/smrt-${name}`;
+    const directory = join(root, 'node_modules', fullName);
+    dependencies[fullName] = '1.0.0';
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(join(directory, 'package.json'), JSON.stringify({ name: fullName, exports }));
+    for (const [relativePath, contents] of Object.entries(files)) {
+      const file = join(directory, relativePath);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, contents);
+    }
+  }
+  writeFileSync(join(root, 'package.json'), JSON.stringify({ dependencies }));
+  const resolver = new URL('../src/build-config.js', import.meta.url).href;
+  const probe = join(root, 'probe.mjs');
+  writeFileSync(
+    probe,
+    `import { resolveCookbookManifests } from ${JSON.stringify(resolver)};
+console.log(JSON.stringify(resolveCookbookManifests(${JSON.stringify(root)}, import.meta.resolve)));
+`,
+  );
+  const result = spawnSync(process.execPath, [probe], { encoding: 'utf8' });
+  return { root, result };
+}
+
+test('native build uses public package-root and nested manifest exports', (t) => {
+  const { root, result } = manifestFixture(t, {
+    root: {
+      exports: { './manifest.json': './manifest.json' },
+      files: { 'manifest.json': '{}' },
+    },
+    nested: {
+      exports: {
+        './manifest.json': { import: './dist/lib/manifest.json', default: './dist/manifest.json' },
+      },
+      files: { 'dist/lib/manifest.json': '{}', 'dist/manifest.json': '{}' },
+    },
+    internal: { files: { 'dist/manifest.json': '{}' } },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), [
+    join(root, 'node_modules/@happyvertical/smrt-root/manifest.json'),
+    join(root, 'node_modules/@happyvertical/smrt-nested/dist/lib/manifest.json'),
+  ]);
+});
+
+test('native build rejects an unavailable declared export even with an internal manifest', (t) => {
+  const { result } = manifestFixture(t, {
+    broken: {
+      exports: { './manifest.json': './dist/lib/manifest.json' },
+      files: { 'dist/manifest.json': '{}' },
+    },
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(
+    result.stderr,
+    /The locked SMRT package @happyvertical\/smrt-broken has an unavailable \.\/manifest\.json export/,
+  );
+});
+
+test('native build does not execute a manifest export targeting JavaScript', (t) => {
+  const { result } = manifestFixture(t, {
+    executable: {
+      exports: { './manifest.json': './dist/manifest.js' },
+      files: { 'dist/manifest.js': 'throw new Error("manifest code evaluated");' },
+    },
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /smrt-executable has an unavailable .\/manifest.json export/);
+  assert.doesNotMatch(result.stderr, /manifest code evaluated/);
 });
