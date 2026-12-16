@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cookbookEnabled, resolveCookbookManifests } from './src/build-config.js';
 
@@ -95,7 +95,11 @@ function buildCookbook(project, env) {
 if (cookbookEnabled()) {
   // A lockstep repin must expose the selector before we build either host.
   await import('@happyvertical/smrt-desktop/profile');
-  const temp = mkdtempSync(join(realpathSync(tmpdir()), 'tricia-desktop-build-'));
+  // SvelteKit names its entries relative to the project; a stage on another
+  // drive than the locked node_modules (Windows runners) has no such path.
+  const scratch = realpathSync(tmpdir());
+  const stageRoot = parse(scratch).root === parse(realpathSync(desktop)).root ? scratch : desktop;
+  const temp = mkdtempSync(join(stageRoot, 'tricia-desktop-build-'));
   const { SMRT_ROOT: _sourceCheckout, ...buildEnv } = process.env;
   try {
     const adapter = buildCookbook(join(temp, 'cookbook'), buildEnv);
