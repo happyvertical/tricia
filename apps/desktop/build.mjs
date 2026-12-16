@@ -68,6 +68,7 @@ function buildCookbook(project, env) {
       'apply',
       join(desktop, 'smrt.cookbook.json'),
       project,
+      '--runtime-composition',
       '--no-install',
       '--no-registry',
       ...manifests.flatMap((file) => ['--manifests', file]),

@@ -29,10 +29,18 @@ cohort containing both the native Stock and orders template and its package mani
 Use the same published version across the Tricia desktop manifest, locks and the tagged reusable
 workflow. Refresh third-party notices from the combined production dependencies.
 
-Generate the cookbook app with that cohort's `smrt cookbook apply <document> <project-dir> --no-install`.
-This uses the published CLI's bundled cookbook template. Use the Stock and orders document from the
-qualified upstream release, set `"smrtNativeProfile": "stock-market"` in the generated manifest, and
-build with adapter-node from a frozen, scripts-disabled install. Keep the generated adapter handler
+Generate the cookbook app with the qualified cohort's bundled template:
+
+```sh
+smrt cookbook apply <document> <project-dir> --runtime-composition --no-install
+```
+
+Starting with [SMRT #6298](https://github.com/happyvertical/smrt/pull/6298), the bundled template
+defaults to app-owned `smrt.application.json`. Tricia passes `--runtime-composition` to retain
+`smrt.cookbook.json` as the composition source for the native Stock and orders wizard. Use the
+Stock and orders document from the qualified upstream release, set
+`"smrtNativeProfile": "stock-market"` in the generated manifest, and build with adapter-node from
+a frozen, scripts-disabled install. Keep the generated adapter handler
 and its relative client and server directories together at `build/cookbook/`. Add
 `smrt.cookbook.json` to the desktop product config's `runtimeFiles` for copying to the bundled app
 root. Ensure every external runtime dependency in the generated app resolves from the combined
