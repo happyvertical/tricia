@@ -627,11 +627,8 @@ export const SUPPORT_PAGE_JS = `(() => {
 `;
 
 export const WIDGET_CSS = `.tricia-desktop-support-fab {
-  position: fixed;
-  inset-block-end: 0.75rem;
-  inset-inline-start: 0.75rem;
-  z-index: 9999;
   display: inline-flex;
+  margin: 0.75rem;
   align-items: center;
   gap: 0.35rem;
   padding: 0.4rem 0.75rem;
@@ -649,16 +646,37 @@ export const WIDGET_CSS = `.tricia-desktop-support-fab {
 `;
 
 export const WIDGET_JS = `(() => {
-  // Highlight Settings link when navigating inside the SPA.
-  if (typeof window === 'undefined') return;
   const link = document.querySelector('.tricia-desktop-support-fab');
-  if (link) {
-    link.setAttribute('title', 'Report a problem or manage crash reporting opt-in');
-  }
+  if (!link) return;
+
+  let frame = null;
+  const schedule = () => {
+    if (frame !== null) return;
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      const main = document.getElementById('smrt-admin-shell-main') ?? document.querySelector('main');
+      const shell = main?.closest('[data-smrt-component="AdminShell"]');
+      // AdminShell sets data-motion after its client layout has hydrated.
+      const host = main && (!shell || shell.hasAttribute('data-motion')) ? main : document.body;
+      if (link.parentElement === host) return;
+      if (host === main) main.prepend(link);
+      else host.append(link);
+    });
+  };
+
+  const start = () => {
+    new MutationObserver(schedule).observe(document.body, {
+      childList: true, subtree: true, attributeFilter: ['data-motion'],
+    });
+    schedule();
+  };
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
 })();
 `;
 
 export const WIDGET_INJECT_HTML =
   '<link rel="stylesheet" href="/_desktop/widget.css" />' +
-  '<a class="tricia-desktop-support-fab" href="/_desktop/support">Report a problem</a>' +
+  '<a class="tricia-desktop-support-fab" href="/_desktop/support" ' +
+  'title="Report a problem or manage crash reporting opt-in">Report a problem</a>' +
   '<script src="/_desktop/widget.js" defer></script>';
