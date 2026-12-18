@@ -44,6 +44,9 @@ importers:
       '@happyvertical/smrt-config':
         specifier: 0.79.2
         version: 0.79.2
+      '@happyvertical/smrt-connection-ticket':
+        specifier: 0.79.2
+        version: 0.79.2
       '@happyvertical/smrt-core':
         specifier: 0.79.2
         version: 0.79.2(ws@8.23.0)(zod@4.6.7)

@@ -26,6 +26,7 @@
     "@happyvertical/smrt-chat": "0.79.2",
     "@happyvertical/smrt-commerce": "0.79.2",
     "@happyvertical/smrt-config": "0.79.2",
+    "@happyvertical/smrt-connection-ticket": "0.79.2",
     "@happyvertical/smrt-core": "0.79.2",
     "@happyvertical/smrt-desktop": "0.79.2",
     "@happyvertical/smrt-features": "0.79.2",
