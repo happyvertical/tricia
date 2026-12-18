@@ -27,9 +27,7 @@
   "acknowledgedDynamicImports": [
     { "from": "@happyvertical/sql", "specifier": "@duckdb/node-api" },
     { "from": "@happyvertical/smrt-core", "specifier": "tsx" },
-    { "from": "@happyvertical/smrt-core", "specifier": "oxc-transform" },
-    { "from": "@happyvertical/smrt-images", "specifier": "sharp" },
-    { "from": "@happyvertical/smrt-images", "specifier": "@happyvertical/images" }
+    { "from": "@happyvertical/smrt-core", "specifier": "oxc-transform" }
   ],
   "icons": [
     "icons/32x32.png",
