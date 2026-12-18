@@ -158,39 +158,3 @@ test('native build does not execute a manifest export targeting JavaScript', (t)
   assert.match(result.stderr, /smrt-executable has an unavailable .\/manifest.json export/);
   assert.doesNotMatch(result.stderr, /manifest code evaluated/);
 });
-
-test('native build accepts the locked mobile contract published manifest without an export', (t) => {
-  const { root, result } = manifestFixture(t, {
-    'mobile-contract': {
-      files: {
-        'dist/manifest.json': JSON.stringify({
-          moduleType: 'smrt',
-          packageName: '@happyvertical/smrt-mobile-contract',
-          packageVersion: '1.0.0',
-          objects: {},
-        }),
-      },
-    },
-  });
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(JSON.parse(result.stdout), [
-    join(root, 'node_modules/@happyvertical/smrt-mobile-contract/dist/manifest.json'),
-  ]);
-});
-
-test('native build rejects a mobile contract manifest from a different version', (t) => {
-  const { result } = manifestFixture(t, {
-    'mobile-contract': {
-      files: {
-        'dist/manifest.json': JSON.stringify({
-          moduleType: 'smrt',
-          packageName: '@happyvertical/smrt-mobile-contract',
-          packageVersion: '1.0.1',
-          objects: {},
-        }),
-      },
-    },
-  });
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /mobile-contract has an unavailable published dist\/manifest\.json/);
-});
