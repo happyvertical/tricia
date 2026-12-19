@@ -7,7 +7,7 @@ directory. Migration of legacy data is tracked separately in [#56](https://githu
 
 This directory exercises the layout of the combined output with fixture files. The test uses fresh
 temporary directories and does not start a runtime. The fixture emits build files and a cookbook
-document only. Regular desktop builds still use App Shell on the pinned 0.79.3 cohort.
+document only. Regular desktop builds still use App Shell on the pinned 0.79.5 cohort.
 
 ```sh
 node --test apps/desktop/test/production-composition.test.mjs
