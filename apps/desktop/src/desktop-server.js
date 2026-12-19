@@ -268,7 +268,7 @@ function wrapHtmlForWidget(res) {
   };
 }
 
-export function createDesktopRequestHandler({ shellHandler, runtime }) {
+export function createDesktopRequestHandler({ shellHandler, runtime, injectSupportWidget = true }) {
   return async function handleDesktopRequest(req, res) {
     const method = (req.method ?? 'GET').toUpperCase();
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
@@ -410,7 +410,7 @@ export function createDesktopRequestHandler({ shellHandler, runtime }) {
       }
     }
 
-    if (shouldInjectWidget(req, pathname)) {
+    if (injectSupportWidget && shouldInjectWidget(req, pathname)) {
       wrapHtmlForWidget(res);
     }
 

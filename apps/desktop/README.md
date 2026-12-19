@@ -1,14 +1,11 @@
 # Tricia desktop app
 
-The [smrt app shell](https://github.com/happyvertical/smrt/tree/main/packages/app-shell) packaged
-with [smrt-desktop](https://github.com/happyvertical/smrt/tree/main/packages/smrt-desktop) and
-wired with `@happyvertical/smrt-product-kit/desktop` for in-app problem reporting, GitHub Releases
-update awareness, and strictly opt-in redacted crash reporting (off by default, zero secrets or
-DSNs in the desktop bundle). All application code comes from the published packages. This folder
-holds Tricia's product identity (`smrt-desktop.json`), its icons, and the `server.js` wrapper entry
-built by `vite.config.js`.
-
-It is a standalone pnpm project with its own lockfile, outside the repository's workspace.
+Tricia is a standalone pnpm project with its own lockfile. This directory owns the product
+identity, launcher, build and support wiring. Published SMRT packages provide the hosts and
+[desktop wrapper](https://github.com/happyvertical/smrt/tree/main/packages/smrt-desktop). The
+0.2.0 release setup combines [App Shell](https://github.com/happyvertical/smrt/tree/main/packages/app-shell)
+and the package-owned Stock and orders cookbook in one installer. Until the cookbook build is
+enabled, the ordinary build packages App Shell.
 
 ## Build
 
@@ -25,19 +22,37 @@ README. The [Desktop workflow](../../.github/workflows/desktop.yml) does this on
 `main` pushes that touch `apps/desktop` or the workflow. It builds unsigned macOS (Apple
 silicon), Linux (x64) and Windows (x64) installers and runs launch smoke tests.
 
-## Upgrade smrt
+## Pin and build the release
 
-Set every `@happyvertical/smrt-*` version in `package.json` to the same release, run
-`pnpm install --ignore-scripts` in `apps/desktop` to refresh `pnpm-lock.yaml`, and update
-`smrt_desktop_version` and the tagged workflow commit in `.github/workflows/desktop.yml`.
-Renovate's custom manager in [`renovate.json`](../../renovate.json) keeps `smrt_desktop_version` in
-step with `@happyvertical/smrt-desktop`.
+Use the published SMRT release that contains both the runtime-composed Stock and orders template
+and the desktop profile selector with consumer build support. The upstream qualification used SDK
+0.124.3. Install the dependency closure from Tricia's desktop lockfile.
 
-Use a published cohort that includes the app shell's `local-help` provider chooser,
-the inference package's `local-apple` entry, and desktop support for `appleFoundationModels`,
-`local-llama` and `model-bank`. The desktop server imports
-`@happyvertical/smrt-inference` and `@happyvertical/smrt-desktop` as direct runtime dependencies.
-After repinning, verify a frozen install and the unsigned Desktop workflow from the new commit.
+1. Set the desktop package version for the release. Pin all direct `@happyvertical/smrt-*`
+   dependencies to the same published SMRT version, including the template's build and runtime
+   dependencies. Refresh `pnpm-lock.yaml` and the third-party notices.
+2. Set `smrt_desktop_version` to that version and pin the reusable Desktop workflow to its tagged
+   commit. Set `use_package_build_script: true` so the packaging workflow runs the combined build.
+3. Include `smrt.cookbook.json` in the product configuration's `runtimeFiles` to enable the cookbook.
+   Run the frozen install and `pnpm build`. The build composes the cookbook from installed package
+   manifests and stages its adapter in `build/cookbook/` beside the App Shell build. Verify the
+   packaged runtime dependencies and acknowledged dynamic imports.
+
+The [Renovate manager](../../renovate.json) tracks the desktop workflow version alongside
+`@happyvertical/smrt-desktop`.
+
+Before signing, qualify an unsigned installer with disposable fresh and populated App Shell
+profiles. Verify the fresh Stock and orders workbook review and explicit approval, restart and
+reopen both profiles, and check each support entry. Use the release guide and repeat the upgrade
+check with the prior public installer and the signed candidate. [Release guide](../../docs/releasing.md)
+
+## Profiles and storage
+
+The single desktop launcher selects the profile before loading either application host. Existing
+App Shell profiles keep their records in `runtime`. Fresh Stock and orders profiles use
+`cookbook-runtime` under the same app-data parent. Older installers continue to read only
+`runtime`. Profile conflicts stop startup. The bundled product keeps the same `tricia` product
+ID, `com.happyvertical.tricia` bundle ID and update signing key. [Migration tracking](https://github.com/happyvertical/tricia/issues/56)
 
 ## Release
 
@@ -55,11 +70,16 @@ closed unless every release input is present:
   `APPLE_PASSWORD`, `APPLE_TEAM_ID`, `TAURI_SIGNING_PRIVATE_KEY`, and
   `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
 
-When approved, the workflow builds, signs, notarizes, verifies updater signatures against
-`updaterPublicKey`, and publishes the installers and `latest.json` update feed to this repository's
-GitHub Releases.
+The approved release workflow publishes a signed and notarized macOS DMG, a signed and
+timestamped Windows setup EXE, and an unsigned Linux DEB. It verifies the macOS and Windows
+updater payloads against `updaterPublicKey` and publishes them with `latest.json` on the
+[rolling desktop release](https://github.com/happyvertical/tricia/releases/tag/desktop-latest).
 
 ### Updates and help before the hosted relay exists
+
+Stock and orders opens **Support & Privacy** from the owner account menu. App Shell uses the
+account menu when supported by the bundled shell, with a **Report a problem** link in the
+normal page flow as the fallback. The page includes the opt-in crash-reporting preference.
 
 The hosted relay (`/api/support`, `/api/desktop-errors`) may not exist at first launch. Update
 awareness does not need it: it reads the Tauri `latest.json` published to the rolling

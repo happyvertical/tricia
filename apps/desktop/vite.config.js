@@ -1,4 +1,10 @@
 import { readFileSync } from 'node:fs';
+import { cookbookEnabled } from './src/build-config.js';
+
+const composeCookbook = cookbookEnabled();
+if (composeCookbook && process.env.TRICIA_COMPOSE_COOKBOOK !== '1') {
+  throw new Error('Use the Tricia desktop package build script to compose the cookbook');
+}
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
@@ -23,8 +29,12 @@ export default {
     __TRICIA_DESKTOP_VERSION__: JSON.stringify(pkg.version),
   },
   build: {
-    ssr: 'server.js',
+    ssr: composeCookbook ? 'cookbook-server.js' : 'server.js',
     outDir: 'build',
-    rollupOptions: { output: { entryFileNames: 'index.js' } },
+    rollupOptions: {
+      // The separately compiled adapter is copied under the SSR output.
+      external: composeCookbook ? ['./cookbook/handler.js'] : [],
+      output: { entryFileNames: 'index.js', chunkFileNames: '[name]-[hash].js' },
+    },
   },
 };
