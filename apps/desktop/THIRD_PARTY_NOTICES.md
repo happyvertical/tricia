@@ -8,25 +8,25 @@ binaries appear only when they were installed on the machine that generated this
 
 ## Licences in use
 
-- (MIT OR Apache-2.0): 1
+- (MIT OR Apache-2.0): 2
 - (MIT OR EUPL-1.1+): 2
 - 0BSD: 2
-- Apache-2.0: 102
+- Apache-2.0: 104
 - BSD: 1
 - BSD-2-Clause: 12
 - BSD-3-Clause: 16
 - BlueOak-1.0.0: 5
 - CC0-1.0: 1
-- ISC: 19
+- ISC: 23
 - LGPL-3.0+: 1
 - LGPL-3.0-or-later: 1
-- MIT: 331
+- MIT: 424
 - MIT-0: 2
 - MPL-2.0: 3
 - PSF-2.0: 1
 - Python-2.0: 1
 - Standard 'no charge' license: https://gsap.com/standard-license.: 1
-- UNKNOWN: 6
+- UNKNOWN: 7
 - Unlicense: 3
 
 ## Licences that need a note
@@ -88,69 +88,82 @@ binaries appear only when they were installed on the machine that generated this
 | @aws-sdk/xml-builder                      | 3.972.43     | Apache-2.0                                                       | https://github.com/aws/aws-sdk-js-v3                          |
 | @aws/lambda-invoke-store                  | 0.3.0        | Apache-2.0                                                       | https://github.com/awslabs/aws-lambda-invoke-store            |
 | @babel/runtime                            | 7.29.15      | MIT                                                              | https://github.com/babel/babel                                |
+| @colors/colors                            | 1.6.0        | MIT                                                              | http://github.com/DABH/colors.js                              |
+| @colors/colors                            | 1.6.1        | MIT                                                              | http://github.com/DABH/colors.js                              |
+| @dabh/diagnostics                         | 2.0.9        | MIT                                                              | https://github.com/DABH/diagnostics                           |
 | @duckdb/node-api                          | 1.4.3-r.3    | MIT                                                              | https://github.com/duckdb/duckdb-node-neo                     |
 | @duckdb/node-bindings                     | 1.4.3-r.3    | MIT                                                              | https://github.com/duckdb/duckdb-node-neo                     |
 | @duckdb/node-bindings-darwin-arm64        | 1.4.3-r.3    | MIT                                                              | https://github.com/duckdb/duckdb-node-neo                     |
 | @esbuild/darwin-arm64                     | 0.28.2       | MIT                                                              | https://github.com/evanw/esbuild                              |
 | @google/genai                             | 1.50.1       | Apache-2.0                                                       | https://github.com/googleapis/js-genai                        |
-| @happyvertical/ai                         | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
+| @googleapis/drive                         | 8.16.0       | Apache-2.0                                                       | https://github.com/googleapis/google-api-nodejs-client        |
+| @happyvertical/accounting                 | 0.124.3      | MIT                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/ai                         | 0.124.3      | MIT                                                              | https://github.com/happyvertical/sdk                          |
 | @happyvertical/animation                  | 0.5.0        | MIT                                                              | https://github.com/happyvertical/animation                    |
-| @happyvertical/auth                       | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
-| @happyvertical/email                      | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
-| @happyvertical/encryption                 | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
-| @happyvertical/files                      | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
-| @happyvertical/images                     | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
-| @happyvertical/jobs                       | 0.123.0      | ISC                                                              | https://github.com/happyvertical/sdk                          |
-| @happyvertical/json                       | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
-| @happyvertical/logger                     | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
-| @happyvertical/messages                   | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
-| @happyvertical/secrets                    | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
-| @happyvertical/smrt-agents                | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-analytics             | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-app-mcp               | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-app-runtime           | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-app-shell             | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-approvals             | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-assets                | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-attention             | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-chat                  | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-config                | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-core                  | 0.79.0       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-desktop               | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-features              | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-fields                | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-images                | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-inference             | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-jobs                  | 0.79.0       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-languages             | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-manual                | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-mcp-apps              | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-messages              | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-mobile-contract       | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-personas              | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-playbooks             | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-preferences           | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-product-kit           | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-profiles              | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-prompts               | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-reports               | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-scanner               | 0.79.0       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-secrets               | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-spreadsheets          | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-subscriptions         | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-support-contract      | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-svelte                | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-tags                  | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-tenancy               | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-types                 | 0.79.0       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-ui                    | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-users                 | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-web                   | 0.79.0       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
-| @happyvertical/smrt-workflows             | 0.79.0       | MIT                                                              | https://github.com/happyvertical/smrt                         |
-| @happyvertical/speech                     | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
-| @happyvertical/spreadsheets               | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
-| @happyvertical/sql                        | 0.123.0      | ISC                                                              | https://github.com/happyvertical/sdk                          |
-| @happyvertical/utils                      | 0.123.0      | MIT                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/auth                       | 0.124.3      | MIT                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/email                      | 0.124.3      | MIT                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/encryption                 | 0.124.3      | MIT                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/files                      | 0.124.3      | MIT                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/images                     | 0.124.3      | MIT                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/jobs                       | 0.124.3      | ISC                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/json                       | 0.124.3      | MIT                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/logger                     | 0.124.3      | MIT                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/messages                   | 0.124.3      | MIT                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/payments                   | 0.124.3      | MIT                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/secrets                    | 0.124.3      | MIT                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/smrt-agents                | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-analytics             | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-app-cli               | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-app-mcp               | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-app-runtime           | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-app-shell             | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-approvals             | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-assets                | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-attention             | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-chat                  | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-commerce              | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-config                | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-connection-ticket     | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-core                  | 0.79.5       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-desktop               | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-features              | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-fields                | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-images                | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-inference             | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-inventory             | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-jobs                  | 0.79.5       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-languages             | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-ledgers               | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-manual                | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-mcp-apps              | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-messages              | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-mobile-contract       | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-personas              | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-playbooks             | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-preferences           | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-product-kit           | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-products              | 0.79.5       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-profiles              | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-prompts               | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-reports               | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-scanner               | 0.79.5       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-secrets               | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-spreadsheets          | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-subscriptions         | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-support-contract      | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-svelte                | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-tags                  | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-template-sveltekit    | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-tenancy               | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-types                 | 0.79.5       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-ui                    | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-users                 | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-web                   | 0.79.5       | UNKNOWN                                                          | https://github.com/happyvertical/smrt                         |
+| @happyvertical/smrt-workflows             | 0.79.5       | MIT                                                              | https://github.com/happyvertical/smrt                         |
+| @happyvertical/speech                     | 0.124.3      | MIT                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/spreadsheets               | 0.124.3      | MIT                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/sql                        | 0.124.3      | ISC                                                              | https://github.com/happyvertical/sdk                          |
+| @happyvertical/utils                      | 0.124.3      | MIT                                                              | https://github.com/happyvertical/sdk                          |
 | @hexagon/base64                           | 1.1.28       | MIT                                                              | https://github.com/hexagon/base64                             |
 | @img/colour                               | 1.1.0        | MIT                                                              | https://github.com/lovell/colour                              |
 | @img/sharp-darwin-arm64                   | 0.35.5       | Apache-2.0                                                       | https://github.com/lovell/sharp                               |
@@ -168,6 +181,7 @@ binaries appear only when they were installed on the machine that generated this
 | @libsql/hrana-client                      | 0.9.0        | MIT                                                              | github:libsql/hrana-client-ts                                 |
 | @libsql/isomorphic-ws                     | 0.1.5        | MIT                                                              | https://github.com/libsql/isomorphic-ts                       |
 | @mediapipe/tasks-vision                   | 1.1.0        | Apache-2.0                                                       |                                                               |
+| @modelcontextprotocol/client              | 2.3.1        | Apache-2.0                                                       | https://github.com/modelcontextprotocol/typescript-sdk        |
 | @modelcontextprotocol/core                | 2.3.1        | Apache-2.0                                                       | https://github.com/modelcontextprotocol/typescript-sdk        |
 | @modelcontextprotocol/core                | 2.4.0        | Apache-2.0                                                       | https://github.com/modelcontextprotocol/typescript-sdk        |
 | @modelcontextprotocol/server              | 2.3.1        | Apache-2.0                                                       | https://github.com/modelcontextprotocol/typescript-sdk        |
@@ -259,6 +273,7 @@ binaries appear only when they were installed on the machine that generated this
 | @smithy/util-stream                       | 4.8.2        | Apache-2.0                                                       | https://github.com/smithy-lang/smithy-typescript              |
 | @smithy/util-utf8                         | 2.3.0        | Apache-2.0                                                       | https://github.com/awslabs/smithy-typescript                  |
 | @smithy/util-utf8                         | 4.5.2        | Apache-2.0                                                       | https://github.com/smithy-lang/smithy-typescript              |
+| @so-ric/colorspace                        | 1.1.6        | MIT                                                              | https://github.com/so-ric/colorspace                          |
 | @standard-schema/spec                     | 1.1.0        | MIT                                                              | https://github.com/standard-schema/standard-schema            |
 | @tanstack/db                              | 1.0.0-rc.1.5 | MIT                                                              | https://github.com/TanStack/db                                |
 | @tanstack/db-ivm                          | 1.0.0-rc.1.3 | MIT                                                              | https://github.com/TanStack/db                                |
@@ -266,12 +281,14 @@ binaries appear only when they were installed on the machine that generated this
 | @tanstack/query-core                      | 5.108.4      | MIT                                                              | https://github.com/TanStack/query                             |
 | @tanstack/query-db-collection             | 1.5.2        | MIT                                                              | https://github.com/TanStack/db                                |
 | @tanstack/svelte-db                       | 1.0.0-rc.1.5 | MIT                                                              | https://github.com/TanStack/db                                |
-| @types/node                               | 26.6.11      | MIT                                                              | https://github.com/DefinitelyTyped/DefinitelyTyped            |
+| @types/node                               | 24.19.5      | MIT                                                              | https://github.com/DefinitelyTyped/DefinitelyTyped            |
 | @types/pluralize                          | 0.0.33       | MIT                                                              | https://github.com/DefinitelyTyped/DefinitelyTyped            |
 | @types/retry                              | 0.12.0       | MIT                                                              | https://github.com/DefinitelyTyped/DefinitelyTyped            |
+| @types/triple-beam                        | 1.3.5        | MIT                                                              | https://github.com/DefinitelyTyped/DefinitelyTyped            |
 | @types/ws                                 | 8.18.2       | MIT                                                              | https://github.com/DefinitelyTyped/DefinitelyTyped            |
 | @zone-eu/mailsplit                        | 5.4.16       | (MIT OR EUPL-1.1+)                                               | https://github.com/zone-eu/mailsplit                          |
 | @zone-eu/mailsplit                        | 5.4.31       | (MIT OR EUPL-1.1+)                                               | https://github.com/zone-eu/mailsplit                          |
+| accepts                                   | 2.0.0        | MIT                                                              | jshttp/accepts                                                |
 | agent-base                                | 6.0.2        | MIT                                                              | https://github.com/TooTallNate/node-agent-base                |
 | agent-base                                | 7.1.4        | MIT                                                              | https://github.com/TooTallNate/proxy-agents                   |
 | ajv                                       | 8.20.0       | MIT                                                              | ajv-validator/ajv                                             |
@@ -282,7 +299,9 @@ binaries appear only when they were installed on the machine that generated this
 | argparse                                  | 2.0.1        | Python-2.0                                                       | nodeca/argparse                                               |
 | argparse                                  | 3.0.4        | PSF-2.0                                                          | nodeca/argparse                                               |
 | asn1js                                    | 3.1.0        | BSD-3-Clause                                                     | https://github.com/PeculiarVentures/ASN1.js                   |
+| async                                     | 3.2.6        | MIT                                                              | https://github.com/caolan/async                               |
 | asynckit                                  | 0.4.0        | MIT                                                              | https://github.com/alexindigo/asynckit                        |
+| atob                                      | 2.1.2        | (MIT OR Apache-2.0)                                              | https://git.coolaj86.com/coolaj86/atob.js                     |
 | atomic-sleep                              | 1.0.0        | MIT                                                              | https://github.com/davidmarkclements/atomic-sleep             |
 | axios                                     | 1.21.1       | MIT                                                              | https://github.com/axios/axios                                |
 | balanced-match                            | 1.0.2        | MIT                                                              | https://github.com/juliangruber/balanced-match                |
@@ -291,22 +310,34 @@ binaries appear only when they were installed on the machine that generated this
 | base64-js                                 | 1.5.1        | MIT                                                              | https://github.com/beatgammit/base64-js                       |
 | bech32                                    | 2.0.0        | MIT                                                              | http://github.com/bitcoinjs/bech32                            |
 | bignumber.js                              | 9.3.1        | MIT                                                              | https://github.com/MikeMcl/bignumber.js                       |
+| body-parser                               | 2.4.0        | MIT                                                              | expressjs/body-parser                                         |
 | boolbase                                  | 1.0.0        | ISC                                                              | https://github.com/fb55/boolbase                              |
 | bowser                                    | 2.15.1       | MIT                                                              | https://github.com/bowser-js/bowser                           |
 | brace-expansion                           | 2.1.8        | MIT                                                              | https://github.com/juliangruber/brace-expansion               |
 | brace-expansion                           | 5.1.0        | MIT                                                              | https://github.com/juliangruber/brace-expansion               |
 | buffer-equal-constant-time                | 1.0.1        | BSD-3-Clause                                                     | git@github.com:goinstant/buffer-equal-constant-time           |
+| bytes                                     | 3.1.2        | MIT                                                              | visionmedia/bytes.js                                          |
 | call-bind-apply-helpers                   | 1.0.2        | MIT                                                              | https://github.com/ljharb/call-bind-apply-helpers             |
 | call-bound                                | 1.0.4        | MIT                                                              | https://github.com/ljharb/call-bound                          |
 | camelize                                  | 1.0.1        | MIT                                                              | https://github.com/ljharb/camelize                            |
 | cheerio                                   | 1.2.0        | MIT                                                              | https://github.com/cheeriojs/cheerio                          |
 | cheerio-select                            | 2.1.0        | BSD-2-Clause                                                     | https://github.com/cheeriojs/cheerio-select                   |
+| color                                     | 5.0.3        | MIT                                                              | Qix-/color                                                    |
 | color-convert                             | 2.0.1        | MIT                                                              | Qix-/color-convert                                            |
+| color-convert                             | 3.1.3        | MIT                                                              | Qix-/color-convert                                            |
 | color-name                                | 1.1.4        | MIT                                                              | git@github.com:colorjs/color-name                             |
+| color-name                                | 2.1.1        | MIT                                                              | https://github.com/colorjs/color-name                         |
+| color-string                              | 2.1.4        | MIT                                                              | Qix-/color-string                                             |
 | combined-stream                           | 1.0.8        | MIT                                                              | https://github.com/felixge/node-combined-stream               |
+| content-disposition                       | 2.0.1        | MIT                                                              | jshttp/content-disposition                                    |
+| content-type                              | 2.1.0        | MIT                                                              | jshttp/content-type                                           |
+| cookie                                    | 0.7.2        | MIT                                                              | jshttp/cookie                                                 |
+| cookie-signature                          | 1.2.2        | MIT                                                              | https://github.com/visionmedia/node-cookie-signature          |
+| cors                                      | 2.8.6        | MIT                                                              | expressjs/cors                                                |
 | cosmiconfig                               | 10.0.1       | MIT                                                              | https://github.com/cosmiconfig/cosmiconfig                    |
 | cross-fetch                               | 4.1.0        | MIT                                                              | https://github.com/lquixada/cross-fetch                       |
 | cross-spawn                               | 7.0.6        | MIT                                                              | git@github.com:moxystudio/node-cross-spawn                    |
+| csrf                                      | 3.1.0        | MIT                                                              | pillarjs/csrf                                                 |
 | css-background-parser                     | 0.1.0        | MIT                                                              | https://github.com/gilmoreorless/css-background-parser        |
 | css-box-shadow                            | 1.0.0-3      | MIT                                                              |                                                               |
 | css-color-keywords                        | 1.0.0        | ISC                                                              | sonicdoe/css-color-keywords                                   |
@@ -317,8 +348,10 @@ binaries appear only when they were installed on the machine that generated this
 | data-uri-to-buffer                        | 4.0.1        | MIT                                                              | https://github.com/TooTallNate/node-data-uri-to-buffer        |
 | date-fns                                  | 4.4.0        | MIT                                                              | https://github.com/date-fns/date-fns                          |
 | debug                                     | 4.4.3        | MIT                                                              | https://github.com/debug-js/debug                             |
+| decode-uri-component                      | 0.2.2        | MIT                                                              | SamVerschueren/decode-uri-component                           |
 | deepmerge-ts                              | 8.0.2        | BSD-3-Clause                                                     | https://github.com/RebeccaStevens/deepmerge-ts                |
 | delayed-stream                            | 1.0.0        | MIT                                                              | https://github.com/felixge/node-delayed-stream                |
+| depd                                      | 2.0.0        | MIT                                                              | dougwilson/nodejs-depd                                        |
 | detect-libc                               | 2.0.2        | Apache-2.0                                                       | https://github.com/lovell/detect-libc                         |
 | detect-libc                               | 2.1.2        | Apache-2.0                                                       | https://github.com/lovell/detect-libc                         |
 | dom-serializer                            | 2.0.0        | MIT                                                              | https://github.com/cheeriojs/dom-serializer                   |
@@ -329,9 +362,12 @@ binaries appear only when they were installed on the machine that generated this
 | eastasianwidth                            | 0.2.0        | MIT                                                              | https://github.com/komagata/eastasianwidth                    |
 | ecdsa-sig-formatter                       | 1.0.11       | Apache-2.0                                                       | ssh://git@github.com/Brightspace/node-ecdsa-sig-formatter     |
 | eckey-utils                               | 0.7.14       | ISC                                                              | https://github.com/tibetty/eckey-utils                        |
+| ee-first                                  | 1.1.1        | MIT                                                              | jonathanong/ee-first                                          |
 | emoji-regex                               | 8.0.0        | MIT                                                              | https://github.com/mathiasbynens/emoji-regex                  |
 | emoji-regex                               | 9.2.2        | MIT                                                              | https://github.com/mathiasbynens/emoji-regex                  |
 | emoji-regex-xs                            | 2.0.1        | MIT                                                              | https://github.com/slevithan/emoji-regex-xs                   |
+| enabled                                   | 2.0.0        | MIT                                                              | https://github.com/3rd-Eden/enabled                           |
+| encodeurl                                 | 2.0.3        | MIT                                                              | pillarjs/encodeurl                                            |
 | encoding-japanese                         | 2.3.0        | MIT                                                              | https://github.com/polygonplanet/encoding.js                  |
 | encoding-japanese                         | 2.5.0        | MIT                                                              | https://github.com/polygonplanet/encoding.js                  |
 | encoding-sniffer                          | 0.2.1        | MIT                                                              | https://github.com/fb55/encoding-sniffer                      |
@@ -348,20 +384,30 @@ binaries appear only when they were installed on the machine that generated this
 | esbuild                                   | 0.28.2       | MIT                                                              | https://github.com/evanw/esbuild                              |
 | escape-html                               | 1.0.3        | MIT                                                              | component/escape-html                                         |
 | esm-env                                   | 1.2.2        | MIT                                                              | https://github.com/benmccann/esm-env                          |
+| etag                                      | 1.8.1        | MIT                                                              | jshttp/etag                                                   |
 | eventemitter3                             | 4.0.7        | MIT                                                              | https://github.com/primus/eventemitter3                       |
 | eventemitter3                             | 5.0.4        | MIT                                                              | https://github.com/primus/eventemitter3                       |
+| eventsource                               | 3.0.7        | MIT                                                              | https://git@github.com/EventSource/eventsource                |
+| eventsource-parser                        | 3.1.1        | MIT                                                              | ssh://git@github.com/rexxars/eventsource-parser               |
+| express                                   | 5.3.0        | MIT                                                              | expressjs/express                                             |
 | extend                                    | 3.0.2        | MIT                                                              | https://github.com/justmoon/node-extend                       |
 | fast-deep-equal                           | 3.1.3        | MIT                                                              | https://github.com/epoberezkin/fast-deep-equal                |
 | fast-uri                                  | 3.1.9        | BSD-3-Clause                                                     | https://github.com/fastify/fast-uri                           |
 | fdir                                      | 6.5.0        | MIT                                                              | https://github.com/thecodrr/fdir                              |
+| fecha                                     | 4.2.3        | MIT                                                              | https://taylorhakes@github.com/taylorhakes/fecha              |
 | fetch-blob                                | 3.2.0        | MIT                                                              | https://github.com/node-fetch/fetch-blob                      |
 | fflate                                    | 0.7.5        | MIT                                                              | https://github.com/101arrowz/fflate                           |
 | fflate                                    | 0.8.2        | MIT                                                              | https://github.com/101arrowz/fflate                           |
+| filter-obj                                | 1.1.0        | MIT                                                              | sindresorhus/filter-obj                                       |
+| finalhandler                              | 2.1.1        | MIT                                                              | pillarjs/finalhandler                                         |
+| fn.name                                   | 1.1.0        | MIT                                                              | https://github.com/3rd-Eden/fn.name                           |
 | follow-redirects                          | 1.16.3       | MIT                                                              | ssh://git@github.com/follow-redirects/follow-redirects        |
 | foreground-child                          | 3.3.1        | ISC                                                              | https://github.com/tapjs/foreground-child                     |
 | form-data                                 | 4.0.6        | MIT                                                              | https://github.com/form-data/form-data                        |
 | formdata-polyfill                         | 4.0.10       | MIT                                                              | https://jimmywarting@github.com/jimmywarting/FormData         |
+| forwarded                                 | 0.2.0        | MIT                                                              | jshttp/forwarded                                              |
 | fractional-indexing                       | 3.4.0        | CC0-1.0                                                          | https://github.com/rocicorp/fractional-indexing               |
+| fresh                                     | 2.0.0        | MIT                                                              | jshttp/fresh                                                  |
 | fsevents                                  | 2.3.3        | MIT                                                              | https://github.com/fsevents/fsevents                          |
 | function-bind                             | 1.1.2        | MIT                                                              | https://github.com/Raynos/function-bind                       |
 | gaxios                                    | 6.7.1        | Apache-2.0                                                       | googleapis/gaxios                                             |
@@ -378,7 +424,6 @@ binaries appear only when they were installed on the machine that generated this
 | google-auth-library                       | 9.15.1       | Apache-2.0                                                       | googleapis/google-auth-library-nodejs                         |
 | google-logging-utils                      | 0.0.2        | Apache-2.0                                                       | https://github.com/googleapis/gax-nodejs                      |
 | google-logging-utils                      | 1.1.3        | Apache-2.0                                                       | https://github.com/googleapis/google-cloud-node-core          |
-| googleapis                                | 144.0.0      | Apache-2.0                                                       | googleapis/google-api-nodejs-client                           |
 | googleapis                                | 170.1.0      | Apache-2.0                                                       | googleapis/google-api-nodejs-client                           |
 | googleapis-common                         | 7.2.0        | Apache-2.0                                                       | googleapis/nodejs-googleapis-common                           |
 | googleapis-common                         | 8.0.3        | Apache-2.0                                                       | https://github.com/googleapis/google-cloud-node               |
@@ -393,15 +438,20 @@ binaries appear only when they were installed on the machine that generated this
 | hex-rgb                                   | 4.3.0        | MIT                                                              | sindresorhus/hex-rgb                                          |
 | html-to-text                              | 10.0.1       | MIT                                                              | https://github.com/html-to-text/node-html-to-text             |
 | htmlparser2                               | 10.1.0       | MIT                                                              | https://github.com/fb55/htmlparser2                           |
+| http-errors                               | 2.0.1        | MIT                                                              | jshttp/http-errors                                            |
 | https-proxy-agent                         | 5.0.1        | MIT                                                              | https://github.com/TooTallNate/node-https-proxy-agent         |
 | https-proxy-agent                         | 7.0.6        | MIT                                                              | https://github.com/TooTallNate/proxy-agents                   |
 | iconv-lite                                | 0.6.3        | MIT                                                              | https://github.com/ashtuchkin/iconv-lite                      |
 | iconv-lite                                | 0.7.3        | MIT                                                              | https://github.com/pillarjs/iconv-lite                        |
 | imapflow                                  | 1.7.8        | MIT                                                              | https://github.com/postalsys/imapflow                         |
 | import-meta-resolve                       | 4.2.0        | MIT                                                              | wooorm/import-meta-resolve                                    |
+| inherits                                  | 2.0.4        | ISC                                                              | https://github.com/isaacs/inherits                            |
+| intuit-oauth                              | 4.2.5        | Apache-2.0                                                       | https://github.com/intuit/oauth-jsclient                      |
 | ip-address                                | 10.7.6       | MIT                                                              | https://github.com/beaugunderson/ip-address                   |
+| ipaddr.js                                 | 1.9.1        | MIT                                                              | https://github.com/whitequark/ipaddr.js                       |
 | is-electron                               | 2.2.2        | MIT                                                              | git@github.com:cheton/is-electron                             |
 | is-fullwidth-code-point                   | 3.0.0        | MIT                                                              | sindresorhus/is-fullwidth-code-point                          |
+| is-promise                                | 4.0.0        | MIT                                                              | https://github.com/then/is-promise                            |
 | is-stream                                 | 2.0.1        | MIT                                                              | sindresorhus/is-stream                                        |
 | isexe                                     | 2.0.0        | ISC                                                              | https://github.com/isaacs/isexe                               |
 | jackspeak                                 | 3.4.3        | BlueOak-1.0.0                                                    | https://github.com/isaacs/jackspeak                           |
@@ -412,8 +462,10 @@ binaries appear only when they were installed on the machine that generated this
 | json-bigint                               | 1.0.0        | MIT                                                              | git@github.com:sidorares/json-bigint                          |
 | json-schema-to-ts                         | 3.1.1        | MIT                                                              | https://github.com/ThomasAribart/json-schema-to-ts            |
 | json-schema-traverse                      | 1.0.0        | MIT                                                              | https://github.com/epoberezkin/json-schema-traverse           |
+| jsonwebtoken                              | 9.0.3        | MIT                                                              | https://github.com/auth0/node-jsonwebtoken                    |
 | jwa                                       | 2.0.1        | MIT                                                              | https://github.com/brianloveswords/node-jwa                   |
 | jws                                       | 4.0.1        | MIT                                                              | https://github.com/brianloveswords/node-jws                   |
+| kuler                                     | 2.0.0        | MIT                                                              | https://github.com/3rd-Eden/kuler                             |
 | leac                                      | 0.7.0        | MIT                                                              | https://github.com/mxxii/leac                                 |
 | libbase64                                 | 1.3.0        | MIT                                                              | https://github.com/nodemailer/libbase64                       |
 | libbase64                                 | 1.4.1        | MIT                                                              | https://github.com/nodemailer/libbase64                       |
@@ -425,18 +477,31 @@ binaries appear only when they were installed on the machine that generated this
 | linebreak                                 | 1.1.0        | MIT                                                              | https://github.com/devongovett/linebreaker                    |
 | linkify-it                                | 5.0.2        | MIT                                                              | markdown-it/linkify-it                                        |
 | linkify-it                                | 6.1.0        | MIT                                                              | https://github.com/markdown-it/linkify-it                     |
+| lodash.includes                           | 4.3.0        | MIT                                                              | lodash/lodash                                                 |
+| lodash.isboolean                          | 3.0.3        | MIT                                                              | lodash/lodash                                                 |
+| lodash.isinteger                          | 4.0.4        | MIT                                                              | lodash/lodash                                                 |
+| lodash.isnumber                           | 3.0.3        | MIT                                                              | lodash/lodash                                                 |
+| lodash.isplainobject                      | 4.0.6        | MIT                                                              | lodash/lodash                                                 |
+| lodash.isstring                           | 4.0.1        | MIT                                                              | lodash/lodash                                                 |
+| lodash.once                               | 4.1.1        | MIT                                                              | lodash/lodash                                                 |
+| logform                                   | 2.7.0        | MIT                                                              | https://github.com/winstonjs/logform                          |
 | long                                      | 5.3.2        | Apache-2.0                                                       | https://github.com/dcodeIO/long.js                            |
 | lru-cache                                 | 10.4.3       | ISC                                                              | https://github.com/isaacs/node-lru-cache                      |
 | mailparser                                | 3.15.0       | MIT                                                              | https://github.com/nodemailer/mailparser                      |
 | markdown-it                               | 14.3.3       | MIT                                                              | markdown-it/markdown-it                                       |
 | math-intrinsics                           | 1.1.0        | MIT                                                              | https://github.com/es-shims/math-intrinsics                   |
 | mdurl                                     | 2.1.0        | MIT                                                              | https://github.com/markdown-it/mdurl                          |
+| media-typer                               | 1.1.1        | MIT                                                              | jshttp/media-typer                                            |
+| merge-descriptors                         | 2.0.0        | MIT                                                              | sindresorhus/merge-descriptors                                |
 | mime-db                                   | 1.52.0       | MIT                                                              | jshttp/mime-db                                                |
+| mime-db                                   | 1.54.0       | MIT                                                              | jshttp/mime-db                                                |
 | mime-types                                | 2.1.35       | MIT                                                              | jshttp/mime-types                                             |
+| mime-types                                | 3.0.2        | MIT                                                              | jshttp/mime-types                                             |
 | minimatch                                 | 10.2.6       | BlueOak-1.0.0                                                    | git@github.com:isaacs/minimatch                               |
 | minimatch                                 | 9.0.9        | ISC                                                              | https://github.com/isaacs/minimatch                           |
 | minipass                                  | 7.1.3        | BlueOak-1.0.0                                                    | https://github.com/isaacs/minipass                            |
 | ms                                        | 2.1.3        | MIT                                                              | vercel/ms                                                     |
+| negotiator                                | 1.1.0        | MIT                                                              | jshttp/negotiator                                             |
 | node-domexception                         | 1.0.0        | MIT                                                              | https://github.com/jimmywarting/node-domexception             |
 | node-fetch                                | 2.7.0        | MIT                                                              | https://github.com/bitinn/node-fetch                          |
 | node-fetch                                | 3.3.2        | MIT                                                              | https://github.com/node-fetch/node-fetch                      |
@@ -445,8 +510,12 @@ binaries appear only when they were installed on the machine that generated this
 | nodemailer                                | 7.0.13       | MIT-0                                                            | https://github.com/nodemailer/nodemailer                      |
 | nostr-tools                               | 2.26.1       | Unlicense                                                        | https://github.com/nbd-wtf/nostr-tools                        |
 | nth-check                                 | 2.1.1        | BSD-2-Clause                                                     | https://github.com/fb55/nth-check                             |
+| object-assign                             | 4.1.1        | MIT                                                              | sindresorhus/object-assign                                    |
 | object-inspect                            | 1.14.0       | MIT                                                              | ssh://github.com/inspect-js/object-inspect                    |
 | on-exit-leak-free                         | 2.1.2        | MIT                                                              | https://github.com/mcollina/on-exit-or-gc                     |
+| on-finished                               | 2.4.2        | MIT                                                              | jshttp/on-finished                                            |
+| once                                      | 1.4.0        | ISC                                                              | https://github.com/isaacs/once                                |
+| one-time                                  | 1.0.0        | MIT                                                              | https://github.com/3rd-Eden/one-time                          |
 | openai                                    | 6.34.0       | Apache-2.0                                                       | github:openai/openai-node                                     |
 | openpgp                                   | 6.3.3        | LGPL-3.0+                                                        | https://github.com/openpgpjs/openpgpjs                        |
 | oxc-parser                                | 0.150.0      | MIT                                                              | https://github.com/oxc-project/oxc                            |
@@ -464,8 +533,10 @@ binaries appear only when they were installed on the machine that generated this
 | parse5-htmlparser2-tree-adapter           | 7.1.0        | MIT                                                              | https://github.com/inikulin/parse5                            |
 | parse5-parser-stream                      | 7.1.2        | MIT                                                              | https://github.com/inikulin/parse5                            |
 | parseley                                  | 0.13.1       | MIT                                                              | https://github.com/mxxii/parseley                             |
+| parseurl                                  | 1.3.3        | MIT                                                              | pillarjs/parseurl                                             |
 | path-key                                  | 3.1.1        | MIT                                                              | sindresorhus/path-key                                         |
 | path-scurry                               | 1.11.1       | BlueOak-1.0.0                                                    | https://github.com/isaacs/path-scurry                         |
+| path-to-regexp                            | 8.4.2        | MIT                                                              | https://github.com/pillarjs/path-to-regexp                    |
 | peberminta                                | 0.10.0       | MIT                                                              | https://github.com/mxxii/peberminta                           |
 | pg                                        | 8.23.1       | MIT                                                              | https://github.com/brianc/node-postgres                       |
 | pg-cloudflare                             | 1.4.1        | MIT                                                              | https://github.com/brianc/node-postgres                       |
@@ -479,6 +550,7 @@ binaries appear only when they were installed on the machine that generated this
 | pino                                      | 10.3.1       | MIT                                                              | https://github.com/pinojs/pino                                |
 | pino-abstract-transport                   | 3.0.0        | MIT                                                              | https://github.com/pinojs/pino-abstract-transport             |
 | pino-std-serializers                      | 7.1.0        | MIT                                                              | ssh://git@github.com/pinojs/pino-std-serializers              |
+| pkce-challenge                            | 5.0.2        | MIT                                                              | https://github.com/crouchcd/pkce-challenge                    |
 | pluralize                                 | 8.0.0        | MIT                                                              | https://github.com/blakeembrey/pluralize                      |
 | postcss-value-parser                      | 4.2.0        | MIT                                                              | https://github.com/TrySound/postcss-value-parser              |
 | postgres-array                            | 2.0.0        | MIT                                                              | bendrucker/postgres-array                                     |
@@ -488,26 +560,38 @@ binaries appear only when they were installed on the machine that generated this
 | process-warning                           | 5.1.1        | MIT                                                              | https://github.com/fastify/process-warning                    |
 | promise-limit                             | 2.7.0        | ISC                                                              | https://github.com/featurist/promise-limit                    |
 | protobufjs                                | 7.6.6        | BSD-3-Clause                                                     | protobufjs/protobuf.js                                        |
+| proxy-addr                                | 2.0.8        | MIT                                                              | jshttp/proxy-addr                                             |
 | proxy-from-env                            | 2.1.0        | MIT                                                              | https://github.com/Rob--W/proxy-from-env                      |
 | punycode.js                               | 2.3.1        | MIT                                                              | https://github.com/mathiasbynens/punycode.js                  |
 | pvtsutils                                 | 1.3.6        | MIT                                                              | https://github.com/PeculiarVentures/pvtsutils                 |
 | pvutils                                   | 1.2.0        | MIT                                                              | https://github.com/PeculiarVentures/pvutils                   |
 | qs                                        | 6.17.1       | BSD-3-Clause                                                     | https://github.com/ljharb/qs                                  |
+| query-string                              | 6.14.1       | MIT                                                              | sindresorhus/query-string                                     |
 | quick-format-unescaped                    | 4.0.4        | MIT                                                              | https://github.com/davidmarkclements/quick-format             |
 | quickjs-emscripten                        | 0.31.0       | MIT                                                              | https://github.com/justjake/quickjs-emscripten                |
 | quickjs-emscripten-core                   | 0.31.0       | MIT                                                              | https://github.com/justjake/quickjs-emscripten                |
+| random-bytes                              | 1.0.0        | MIT                                                              | crypto-utils/random-bytes                                     |
+| range-parser                              | 1.3.0        | MIT                                                              | jshttp/range-parser                                           |
+| raw-body                                  | 3.0.2        | MIT                                                              | stream-utils/raw-body                                         |
+| readable-stream                           | 3.6.2        | MIT                                                              | https://github.com/nodejs/readable-stream                     |
 | real-require                              | 0.2.0        | MIT                                                              | https://github.com/pinojs/real-require                        |
 | real-require                              | 1.0.0        | MIT                                                              | https://github.com/pinojs/real-require                        |
 | reflect-metadata                          | 0.2.2        | Apache-2.0                                                       | https://github.com/rbuckton/reflect-metadata                  |
 | require-from-string                       | 2.0.2        | MIT                                                              | floatdrop/require-from-string                                 |
 | retry                                     | 0.13.1       | MIT                                                              | https://github.com/tim-kos/node-retry                         |
 | rimraf                                    | 5.0.10       | ISC                                                              | https://github.com/isaacs/rimraf                              |
+| rndm                                      | 1.2.0        | MIT                                                              | crypto-utils/rndm                                             |
+| router                                    | 2.3.0        | MIT                                                              | pillarjs/router                                               |
+| rsa-pem-from-mod-exp                      | 0.8.6        | MIT                                                              | https://github.com/tracker1/node-rsa-pem-from-mod-exp         |
 | safe-buffer                               | 5.2.1        | MIT                                                              | https://github.com/feross/safe-buffer                         |
 | safe-stable-stringify                     | 2.5.0        | MIT                                                              | https://github.com/BridgeAR/safe-stable-stringify             |
 | safer-buffer                              | 2.1.2        | MIT                                                              | https://github.com/ChALkeR/safer-buffer                       |
 | satori                                    | 0.26.0       | MPL-2.0                                                          | https://github.com/vercel/satori                              |
 | selderee                                  | 0.12.0       | MIT                                                              | https://github.com/mxxii/selderee                             |
 | semver                                    | 7.8.6        | ISC                                                              | https://github.com/npm/node-semver                            |
+| send                                      | 1.2.1        | MIT                                                              | pillarjs/send                                                 |
+| serve-static                              | 2.2.1        | MIT                                                              | expressjs/serve-static                                        |
+| setprototypeof                            | 1.2.0        | ISC                                                              | https://github.com/wesleytodd/setprototypeof                  |
 | sharp                                     | 0.35.5       | Apache-2.0                                                       | https://github.com/lovell/sharp                               |
 | shebang-command                           | 2.0.0        | MIT                                                              | kevva/shebang-command                                         |
 | shebang-regex                             | 3.0.0        | MIT                                                              | sindresorhus/shebang-regex                                    |
@@ -519,42 +603,59 @@ binaries appear only when they were installed on the machine that generated this
 | smart-buffer                              | 4.2.0        | MIT                                                              | https://github.com/JoshGlazebrook/smart-buffer                |
 | socks                                     | 2.8.9        | MIT                                                              | https://github.com/JoshGlazebrook/socks                       |
 | sonic-boom                                | 4.2.1        | MIT                                                              | https://github.com/pinojs/sonic-boom                          |
+| split-on-first                            | 1.1.0        | MIT                                                              | sindresorhus/split-on-first                                   |
 | split2                                    | 4.2.0        | ISC                                                              | https://github.com/mcollina/split2                            |
 | sqlite-vss                                | 0.1.2        | (MIT OR Apache-2.0)                                              | https://github.com/asg017/sqlite-vss                          |
 | sqlite-vss-darwin-arm64                   | 0.1.2        | UNKNOWN                                                          | https://github.com/asg017/sqlite-vss                          |
+| stack-trace                               | 0.0.10       | MIT                                                              | https://github.com/felixge/node-stack-trace                   |
+| statuses                                  | 2.0.2        | MIT                                                              | jshttp/statuses                                               |
+| strict-uri-encode                         | 2.0.0        | MIT                                                              | kevva/strict-uri-encode                                       |
+| string_decoder                            | 1.4.0        | MIT                                                              | https://github.com/nodejs/string_decoder                      |
 | string-width                              | 4.2.3        | MIT                                                              | sindresorhus/string-width                                     |
 | string-width                              | 5.1.2        | MIT                                                              | sindresorhus/string-width                                     |
 | string.prototype.codepointat              | 0.2.1        | MIT                                                              | https://github.com/mathiasbynens/String.prototype.codePointAt |
 | strip-ansi                                | 6.0.1        | MIT                                                              | chalk/strip-ansi                                              |
 | strip-ansi                                | 7.2.0        | MIT                                                              | chalk/strip-ansi                                              |
+| text-hex                                  | 1.0.0        | MIT                                                              | https://github.com/3rd-Eden/text-hex                          |
 | thread-stream                             | 4.2.1        | MIT                                                              | https://github.com/mcollina/thread-stream                     |
 | tiny-inflate                              | 1.0.3        | MIT                                                              | https://github.com/devongovett/tiny-inflate                   |
 | tinyglobby                                | 0.2.17       | MIT                                                              | https://github.com/SuperchupuDev/tinyglobby                   |
 | tlds                                      | 1.261.0      | MIT                                                              | https://github.com/stephenmathieson/node-tlds                 |
+| toidentifier                              | 1.0.1        | MIT                                                              | component/toidentifier                                        |
 | tr46                                      | 0.0.3        | MIT                                                              | https://github.com/Sebmaster/tr46.js                          |
+| triple-beam                               | 1.4.1        | MIT                                                              | https://github.com/winstonjs/triple-beam                      |
 | ts-algebra                                | 2.0.0        | MIT                                                              | https://github.com/ThomasAribart/ts-algebra                   |
 | tslib                                     | 1.14.1       | 0BSD                                                             | https://github.com/Microsoft/tslib                            |
 | tslib                                     | 2.9.1        | 0BSD                                                             | https://github.com/Microsoft/tslib                            |
+| tsscmp                                    | 1.0.6        | MIT                                                              | https://github.com/suryagh/tsscmp                             |
 | tsx                                       | 4.23.15      | MIT                                                              | privatenumber/tsx                                             |
 | tsyringe                                  | 4.10.0       | MIT                                                              | https://github.com/Microsoft/tsyringe                         |
 | tweetnacl                                 | 1.0.3        | Unlicense                                                        | https://github.com/dchest/tweetnacl-js                        |
 | tweetnacl-util                            | 0.15.1       | Unlicense                                                        | https://github.com/dchest/tweetnacl-util-js                   |
+| type-is                                   | 2.1.0        | MIT                                                              | jshttp/type-is                                                |
 | uc.micro                                  | 2.1.0        | MIT                                                              | markdown-it/uc.micro                                          |
 | uc.micro                                  | 3.0.0        | MIT                                                              | markdown-it/uc.micro                                          |
+| uid-safe                                  | 2.1.5        | MIT                                                              | crypto-utils/uid-safe                                         |
 | undici                                    | 7.30.2       | MIT                                                              | https://github.com/nodejs/undici                              |
-| undici-types                              | 8.9.0        | MIT                                                              | https://github.com/nodejs/undici                              |
+| undici-types                              | 7.24.6       | MIT                                                              | https://github.com/nodejs/undici                              |
 | unicode-trie                              | 2.0.0        | MIT                                                              | https://github.com/devongovett/unicode-trie                   |
+| unpipe                                    | 1.0.0        | MIT                                                              | stream-utils/unpipe                                           |
 | url-template                              | 2.0.8        | BSD                                                              | https://github.com/bramstein/url-template                     |
+| util-deprecate                            | 1.0.2        | MIT                                                              | https://github.com/TooTallNate/util-deprecate                 |
 | uuid                                      | 13.0.2       | MIT                                                              | https://github.com/uuidjs/uuid                                |
 | uuid                                      | 9.0.1        | MIT                                                              | https://github.com/uuidjs/uuid                                |
+| vary                                      | 1.1.2        | MIT                                                              | jshttp/vary                                                   |
 | web-streams-polyfill                      | 3.3.3        | MIT                                                              | https://github.com/MattiasBuelens/web-streams-polyfill        |
 | webidl-conversions                        | 3.0.1        | BSD-2-Clause                                                     | jsdom/webidl-conversions                                      |
 | whatwg-encoding                           | 3.1.1        | MIT                                                              | jsdom/whatwg-encoding                                         |
 | whatwg-mimetype                           | 4.0.0        | MIT                                                              | jsdom/whatwg-mimetype                                         |
 | whatwg-url                                | 5.0.0        | MIT                                                              | jsdom/whatwg-url                                              |
 | which                                     | 2.0.2        | ISC                                                              | https://github.com/isaacs/node-which                          |
+| winston                                   | 3.19.0       | MIT                                                              | https://github.com/winstonjs/winston                          |
+| winston-transport                         | 4.9.0        | MIT                                                              | git@github.com:winstonjs/winston-transport                    |
 | wrap-ansi                                 | 7.0.0        | MIT                                                              | chalk/wrap-ansi                                               |
 | wrap-ansi                                 | 8.1.0        | MIT                                                              | chalk/wrap-ansi                                               |
+| wrappy                                    | 1.0.2        | ISC                                                              | https://github.com/npm/wrappy                                 |
 | ws                                        | 8.23.0       | MIT                                                              | https://github.com/websockets/ws                              |
 | xtend                                     | 4.0.2        | MIT                                                              | https://github.com/Raynos/xtend                               |
 | yaml                                      | 2.9.1        | ISC                                                              | github:eemeli/yaml                                            |
