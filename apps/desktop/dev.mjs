@@ -24,6 +24,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { approveAccess, openAccess, stopAccess } from './dev-access.mjs';
 
 const desktop = realpathSync(fileURLToPath(new URL('./', import.meta.url)));
 const repo = resolve(desktop, '../..');
@@ -583,8 +584,27 @@ function prune(build) {
 
 export function parseArgs(args) {
   const [action = 'status', ...options] = args;
-  if (!['start', 'refresh', 'stop', 'status', 'open', 'seal-overlay', 'promote'].includes(action))
-    throw new Error('Use start, refresh, stop, status, open, seal-overlay, or promote');
+  if (action === 'approve-access') {
+    if (options.length !== 1 || !/^[0-9a-f]{12}$/i.test(options[0]))
+      throw new Error('Use approve-access with the browser pairing code');
+    return { action, accessCode: options[0] };
+  }
+  if (
+    ![
+      'start',
+      'refresh',
+      'stop',
+      'status',
+      'open',
+      'access',
+      'access-stop',
+      'seal-overlay',
+      'promote',
+    ].includes(action)
+  )
+    throw new Error(
+      'Use start, refresh, stop, status, open, access, approve-access, access-stop, seal-overlay, or promote',
+    );
   let overlay;
   let prepared;
   let preview = false;
@@ -604,6 +624,8 @@ export function parseArgs(args) {
         throw new Error('Port must be 1024–65535');
     } else throw new Error(`Unknown option: ${option}`);
   }
+  if (action === 'access' && !overlay && !prepared && !preview && !fromInstance && !names.length)
+    return { action, port };
   if (!!overlay !== !!names.length)
     throw new Error('Use --overlay with one or more --package options');
   if (
@@ -631,7 +653,7 @@ export function parseArgs(args) {
 }
 
 async function main() {
-  const { action, overlay, names, port, prepared, preview, fromInstance } = parseArgs(
+  const { action, overlay, names, port, prepared, preview, fromInstance, accessCode } = parseArgs(
     process.argv.slice(2),
   );
   if (action === 'seal-overlay') {
@@ -642,6 +664,9 @@ async function main() {
     return;
   }
   for (const directory of [root, builds, profile, environmentHome]) safeDirectory(directory);
+  if (action === 'access') return openAccess(root, port ?? 4793);
+  if (action === 'access-stop') return stopAccess(root);
+  if (action === 'approve-access') return approveAccess(root, accessCode);
   if (action === 'status') {
     const server = readOptional(statePath);
     const running = ownsProcess(server);

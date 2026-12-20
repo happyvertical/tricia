@@ -73,6 +73,10 @@ test('overlay rejects unbuilt, incompatible, or unapproved packages', (t) => {
 
 test('runner controls require an explicit local overlay and valid loopback port', () => {
   assert.equal(parseArgs(['start', '--port', '4798']).port, 4798);
+  assert.equal(parseArgs(['access', '--port', '4793']).port, 4793);
+  assert.equal(parseArgs(['approve-access', 'ABCDEF111111']).accessCode, 'ABCDEF111111');
+  assert.throws(() => parseArgs(['approve-access', 'bad-code']), /browser pairing code/);
+  assert.equal(parseArgs(['access-stop']).action, 'access-stop');
   assert.throws(() => parseArgs(['refresh', '--port', '0']), /Port must be/);
   assert.throws(() => parseArgs(['refresh', '--package', 'core']), /Use --overlay/);
   assert.throws(() => parseArgs(['stop', '--port', '4798']), /Options require/);

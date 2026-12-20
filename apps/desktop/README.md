@@ -43,6 +43,27 @@ open the app from your default browser. Its per-launch capability is kept in pri
 port after the build succeeds. `start` reuses the last healthy snapshot. `stop` preserves data.
 The runner refuses to stop an unrelated process or bind to an occupied port.
 
+If a browser has a separate cookie jar (for example, an embedded development browser), connect
+that browser explicitly instead of reopening a stale `/setup` page:
+
+```sh
+node apps/desktop/dev.mjs access
+```
+
+Open `http://127.0.0.1:4793/` in the desired browser and choose **Request local access**. Confirm
+that the displayed code matches the intended browser, then run `node apps/desktop/dev.mjs
+approve-access <code>` from the local terminal. In the same browser, choose **Continue after
+approval**, then **Open Tricia**. The approved request uses the desktop host's existing owner-link
+handler and returns its scoped HttpOnly session cookie. The desktop launch capability stays in
+private local process state. An unclaimed disposable profile can complete the standard desktop
+owner bootstrap through this explicitly approved flow.
+
+The pairing code expires after two minutes, the broker expires after five minutes, and an approved
+request is consumed once. The broker stops automatically after successful access; `node
+apps/desktop/dev.mjs access-stop` cancels a pending pairing without stopping Tricia. If port 4793 is
+occupied, select another loopback port with `access --port <port>`.
+
+
 Each checkout has its own private `~/.local/state/tricia-dev/<checkout-id>/profile` directory.
 The fresh cookbook selects `cookbook-runtime`; the legacy runtime, when present, stays in
 `runtime`. The runner uses an isolated home and disables desktop keychain access. It does not
