@@ -63,7 +63,6 @@ request is consumed once. The broker stops automatically after successful access
 apps/desktop/dev.mjs access-stop` cancels a pending pairing without stopping Tricia. If port 4793 is
 occupied, select another loopback port with `access --port <port>`.
 
-
 Each checkout has its own private `~/.local/state/tricia-dev/<checkout-id>/profile` directory.
 The fresh cookbook selects `cookbook-runtime`; the legacy runtime, when present, stays in
 `runtime`. The runner uses an isolated home and disables desktop keychain access. It does not
