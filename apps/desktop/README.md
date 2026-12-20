@@ -88,7 +88,10 @@ and the desktop profile selector with consumer build support. The upstream quali
 
 1. Set the desktop package version for the release. Pin all direct `@happyvertical/smrt-*`
    dependencies to the same published SMRT version, including the template's build and runtime
-   dependencies. Refresh `pnpm-lock.yaml` and the third-party notices.
+   dependencies. Include the model-provider closure of every supported cookbook, including
+   indirect providers such as Places for Events. Refresh `pnpm-lock.yaml` and the third-party
+   notices. The `cookbook-provider-closure.test.mjs` test checks the installed public manifests,
+   recipe models and provider dependencies.
 2. Set `smrt_desktop_version` to that version and pin the reusable Desktop workflow to its tagged
    commit. Set `use_package_build_script: true` so the packaging workflow runs the combined build.
 3. Include `smrt.cookbook.json` in the product configuration's `runtimeFiles` to enable the cookbook.
