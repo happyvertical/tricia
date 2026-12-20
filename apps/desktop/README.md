@@ -80,7 +80,10 @@ For a targeted development preview assembled from published package artifacts an
 SMRT files, keep the artifact directories outside the checkout under `packages/<package-directory>`
 with their original package manifests. Seal them against the actual SMRT source checkout before
 refreshing. The runner verifies each requested package's SHA-256 digest and the source revision
-(including uncommitted changes) before copying. It also preserves the base commit separately.
+(including uncommitted changes) before copying. When a catalog provenance ledger is present,
+the runner verifies every recorded source and artifact file hash and fingerprints those exact source
+files. Concurrent build scratch outside that ledger does not change the source identity. The base
+commit is preserved separately.
 
 ```sh
 node apps/desktop/dev.mjs seal-overlay \

@@ -333,14 +333,60 @@ function preparedDigests(prepared, names) {
   );
 }
 
+function verifyLedgerFiles(root, files) {
+  if (!files || !Object.keys(files).length)
+    throw new Error('Prepared provenance file hashes are missing');
+  for (const [name, digest] of Object.entries(files)) {
+    const path = resolve(root, name);
+    const contained = relative(root, path);
+    if (
+      isAbsolute(name) ||
+      contained === '..' ||
+      contained.startsWith(`..${sep}`) ||
+      !/^[0-9a-f]{64}$/.test(digest) ||
+      realpathSync(path) !== path ||
+      !lstatSync(path).isFile() ||
+      createHash('sha256').update(readFileSync(path)).digest('hex') !== digest
+    ) {
+      throw new Error(`Prepared provenance file hash does not match: ${name}`);
+    }
+  }
+}
+
+function preparedIdentity(overlay, prepared) {
+  const ledgerPath = join(prepared, 'catalog-provenance.json');
+  if (!existsSync(ledgerPath)) return { source: sourceRevision(overlay) };
+  const contents = readFileSync(ledgerPath);
+  const ledger = JSON.parse(contents);
+  const base = gitOutput(overlay, ['rev-parse', 'HEAD']).toString().trim();
+  if (ledger.base_head !== base || realpathSync(ledger.source_root) !== overlay) {
+    throw new Error('Prepared provenance does not identify the actual SMRT source base');
+  }
+  verifyLedgerFiles(overlay, ledger.source_sha256);
+  verifyLedgerFiles(prepared, ledger.artifact_sha256);
+  // Only files listed in the artifact provenance are relevant to this preview. Concurrent
+  // build/test scratch files in the SMRT worktree must not alter the source identity.
+  const files = Object.entries(ledger.source_sha256).sort(([first], [second]) =>
+    first.localeCompare(second),
+  );
+  const paths = files.map(([name]) => name);
+  const dirty = !!(
+    gitOutput(overlay, ['diff', 'HEAD', '--binary', '--no-ext-diff', '--', ...paths]).length ||
+    gitOutput(overlay, ['ls-files', '--others', '--exclude-standard', '-z', '--', ...paths]).length
+  );
+  const revision = dirty
+    ? createHash('sha1').update(base).update(JSON.stringify(files)).digest('hex')
+    : base;
+  return {
+    source: { base, revision, dirty, scope: 'catalog-provenance', files: files.length },
+    provenance: createHash('sha256').update(contents).digest('hex'),
+  };
+}
+
 export function sealPrepared(overlay, prepared, names) {
-  const provenance = join(prepared, 'catalog-provenance.json');
   const metadata = {
-    source: sourceRevision(overlay),
+    ...preparedIdentity(overlay, prepared),
     packages: preparedDigests(prepared, names),
-    ...(existsSync(provenance) && {
-      provenance: createHash('sha256').update(readFileSync(provenance)).digest('hex'),
-    }),
   };
   writeJson(join(prepared, 'prepared.json'), metadata);
   return metadata;
@@ -348,15 +394,11 @@ export function sealPrepared(overlay, prepared, names) {
 
 export function verifyPrepared(overlay, prepared, names) {
   const metadata = readJson(join(prepared, 'prepared.json'));
-  if (
-    !isDeepStrictEqual(metadata.source, sourceRevision(overlay)) ||
-    !isDeepStrictEqual(metadata.packages, preparedDigests(prepared, names)) ||
-    (metadata.provenance &&
-      metadata.provenance !==
-        createHash('sha256')
-          .update(readFileSync(join(prepared, 'catalog-provenance.json')))
-          .digest('hex'))
-  ) {
+  const current = {
+    ...preparedIdentity(overlay, prepared),
+    packages: preparedDigests(prepared, names),
+  };
+  if (!isDeepStrictEqual(metadata, current)) {
     throw new Error(
       'Prepared development overlay changed after sealing; rebuild or reseal the matching source',
     );

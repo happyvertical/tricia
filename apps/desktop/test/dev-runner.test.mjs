@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   linkSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -144,4 +146,48 @@ test('QA fingerprint distinguishes exact Tricia builds sharing the same prepared
   assert.notEqual(first.qaFingerprint, second.qaFingerprint);
   assert.equal(first.preparedFingerprint, preparedFingerprint);
   assert.deepEqual(fingerprintBuild(first), first);
+});
+
+test('catalog provenance validates selected source and artifact hashes, ignoring unrelated scratch files', (t) => {
+  const { root, source } = fixture(t);
+  const checkout = join(realpathSync(root), 'checkout');
+  mkdirSync(checkout);
+  const git = (args) => execFileSync('git', args, { cwd: checkout });
+  git(['init', '-q']);
+  const sourcePath = join(checkout, 'source.ts');
+  writeFileSync(sourcePath, 'original source');
+  git(['add', 'source.ts']);
+  git([
+    '-c',
+    'user.name=Dev test',
+    '-c',
+    'user.email=dev@example.invalid',
+    'commit',
+    '-qm',
+    'fixture',
+  ]);
+  writeFileSync(sourcePath, 'development source');
+  const prepared = join(realpathSync(root), 'source');
+  const digest = (path) => createHash('sha256').update(readFileSync(path)).digest('hex');
+  const names = ['core'];
+  writeFileSync(
+    join(prepared, 'catalog-provenance.json'),
+    JSON.stringify({
+      source_root: checkout,
+      base_head: git(['rev-parse', 'HEAD']).toString().trim(),
+      source_sha256: { 'source.ts': digest(sourcePath) },
+      artifact_sha256: { 'packages/core/dist/index.js': digest(join(source, 'dist/index.js')) },
+    }),
+  );
+  const metadata = sealPrepared(checkout, prepared, names);
+  assert.equal(metadata.source.scope, 'catalog-provenance');
+  assert.equal(metadata.source.files, 1);
+  assert.equal(metadata.source.dirty, true);
+  writeFileSync(join(checkout, 'temporary-scratch.txt'), 'transient data');
+  assert.deepEqual(verifyPrepared(checkout, prepared, names), metadata);
+  writeFileSync(sourcePath, 'changed source');
+  assert.throws(() => verifyPrepared(checkout, prepared, names), /file hash does not match/);
+  writeFileSync(sourcePath, 'development source');
+  writeFileSync(join(source, 'dist/index.js'), 'changed artifact');
+  assert.throws(() => verifyPrepared(checkout, prepared, names), /file hash does not match/);
 });
