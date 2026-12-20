@@ -88,8 +88,8 @@ TRICIA_DEV_INSTANCE=qa node apps/desktop/dev.mjs refresh --port 4799 \
   --package core --package template-sveltekit --package cli
 ```
 
-Supported overlay packages are `core`, `template-sveltekit`, `cli`, `chat`, `app-shell`, `ui`,
-and `svelte`. Build CLI after cookbook template changes because CLI embeds the generated template.
+Supported overlay packages are `core`, `template-sveltekit`, `cli`, `chat`, `app-shell`,
+`desktop`, `ui`, and `svelte`. Build CLI after cookbook template changes because CLI embeds the generated template.
 The overlay must match the published version and export map. A sealed prepared overlay may add
 explicit `dist/` subpath exports only when the ledger verifies the package manifest and every new
 target. Published export entries, dependencies, scripts and other package fields remain unchanged.
@@ -138,6 +138,16 @@ promoting another host is blocked until that recovery is resolved.
 When the integrated cookbook Local QA UI is available, open it from the account menu or press
 F3, enable QA, and use F9 to record a marker. The runner supplies the built SMRT revision and
 Tricia version for local markers.
+
+## Managed local models
+
+The native desktop sidecar registers the managed model surface after choosing the application's
+profile and before loading either host. The SMRT Desktop package owns the model catalog,
+platform qualification, runtime paths, and lifecycle. Tricia supplies the pinned SDK verified
+transfer implementation. The planned Qwen3.5-4B candidate is informational and requires separate
+qualification. The published SMRT 0.79.5 build predates the managed model export and continues to
+launch both profiles. With the compatible SMRT export, browser development displays the planned
+candidate without registering native controls or loading the downloader.
 
 ## Pin and build the release
 

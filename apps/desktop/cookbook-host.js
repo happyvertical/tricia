@@ -1,4 +1,5 @@
 import { desktopAddress } from './src/launch-server.js';
+import { registerManagedLocalModel } from './src/managed-local-model.js';
 
 export async function createCookbookHost() {
   const { host, port } = desktopAddress();
@@ -10,6 +11,7 @@ export async function createCookbookHost() {
 
   process.env.BODY_SIZE_LIMIT = String(9 * 1024 * 1024);
   process.env.SMRT_DESKTOP_SUPPORT_MENU = '1';
+  const managedModel = await registerManagedLocalModel();
   const { handler } = await import('./cookbook/handler.js');
   if (typeof handler !== 'function')
     throw new Error('The cookbook adapter does not export a handler');
@@ -21,6 +23,7 @@ export async function createCookbookHost() {
       // Let adapter-node finish its normal application lifecycle after requests drain.
       setTimeout(() => process.exit(1), 9_000).unref();
       await stopAccepting();
+      await managedModel?.stop();
       process.emit('sveltekit:shutdown', signal);
     },
   };

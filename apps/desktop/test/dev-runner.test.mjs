@@ -91,8 +91,18 @@ test('runner controls require an explicit local overlay and valid loopback port'
     /Unknown overlay/,
   );
   assert.deepEqual(
-    parseArgs(['refresh', '--overlay', '.', '--package', 'core', '--package', 'chat']).names,
-    ['core', 'chat'],
+    parseArgs([
+      'refresh',
+      '--overlay',
+      '.',
+      '--package',
+      'core',
+      '--package',
+      'chat',
+      '--package',
+      'desktop',
+    ]).names,
+    ['core', 'chat', 'desktop'],
   );
 });
 

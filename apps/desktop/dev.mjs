@@ -59,11 +59,13 @@ const overlayPackages = {
   cli: ['dist', 'bin', 'scripts', 'cookbooks'],
   chat: ['dist'],
   core: ['dist'],
+  desktop: ['dist'],
   ui: ['dist'],
   svelte: ['dist'],
   'app-shell': ['build', 'dist', 'bin'],
 };
-const sourcePackage = (name) => (['ui', 'svelte'].includes(name) ? `smrt-${name}` : name);
+const sourcePackage = (name) =>
+  ['desktop', 'ui', 'svelte'].includes(name) ? `smrt-${name}` : name;
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const readOptional = (path) => (existsSync(path) ? readJson(path) : undefined);
 const origin = (port) => `http://127.0.0.1:${port}`;

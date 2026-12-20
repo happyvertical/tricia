@@ -7,6 +7,7 @@ import {
 } from '@happyvertical/smrt-desktop/local-llama';
 import { createModelBank } from '@happyvertical/smrt-desktop/model-bank';
 import { createAppleFoundationModelsProvider } from '@happyvertical/smrt-inference/local-apple';
+import { registerManagedLocalModel } from './managed-local-model.js';
 
 export async function createLegacyHost() {
   const dataDir = process.env.SMRT_DATA_DIR;
@@ -32,6 +33,7 @@ export async function createLegacyHost() {
   installLocalHelpProviders([createAppleFoundationModelsProvider(), qwen], {
     blockedTargets: { [qwen.target.id]: 'qualification-required' },
   });
+  const managedModel = await registerManagedLocalModel();
   const shell = await import('@happyvertical/smrt-app-shell/embed');
   const hasDesktopSupportMenu = typeof shell.enableDesktopSupportMenu === 'function';
   if (hasDesktopSupportMenu) {
@@ -42,7 +44,7 @@ export async function createLegacyHost() {
     injectSupportWidget: !hasDesktopSupportMenu,
     async shutdown(reason, stopAccepting) {
       const result = await shell.drain({ reason, stopAccepting });
-      await qwen.stop();
+      await Promise.all([qwen.stop(), managedModel?.stop()]);
       process.exit(result.code);
     },
   };

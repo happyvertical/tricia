@@ -32,8 +32,12 @@ export default {
     ssr: composeCookbook ? 'cookbook-server.js' : 'server.js',
     outDir: 'build',
     rollupOptions: {
-      // The separately compiled adapter is copied under the SSR output.
-      external: composeCookbook ? ['./cookbook/handler.js'] : [],
+      // Node checks the optional Desktop subpath after profile selection. Published
+      // cohorts without this export still build. The cookbook adapter is staged separately.
+      external: [
+        '@happyvertical/smrt-desktop/managed-local-model',
+        ...(composeCookbook ? ['./cookbook/handler.js'] : []),
+      ],
       output: { entryFileNames: 'index.js', chunkFileNames: '[name]-[hash].js' },
     },
   },
