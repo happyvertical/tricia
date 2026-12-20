@@ -283,8 +283,12 @@ function artifactDigest(directory, paths, allowRelativeLinks = false) {
       );
     } else if (allowRelativeLinks && stat.isSymbolicLink()) {
       const target = readlinkSync(path);
-      const local = relative(directory, resolve(dirname(path), target));
-      if (isAbsolute(target) || local === '..' || local.startsWith(`..${sep}`)) {
+      const resolvedTarget = resolve(dirname(path), target);
+      const contained = paths.some((root) => {
+        const local = relative(resolve(directory, root), resolvedTarget);
+        return local !== '..' && !local.startsWith(`..${sep}`) && !isAbsolute(local);
+      });
+      if (isAbsolute(target) || !contained) {
         throw new Error(`Snapshot symlink escapes its private build: ${path}`);
       }
       hash.update(JSON.stringify([file, 'symlink', target]));
@@ -525,6 +529,131 @@ export function copyBuildSnapshot(source, destination) {
   return digest;
 }
 
+const promotionTrees = ['profile', 'home'];
+const recoveryPath = (directory) => join(directory, 'promotion-recovery.json');
+
+function createPromotionBackup(directory, copy) {
+  const backup = mkdtempSync(join(directory, 'before-promotion-'));
+  try {
+    const digest = artifactDigest(directory, promotionTrees, true);
+    for (const name of promotionTrees) copy(join(directory, name), join(backup, name), copyMode);
+    if (
+      artifactDigest(backup, promotionTrees, true) !== digest ||
+      artifactDigest(directory, promotionTrees, true) !== digest
+    ) {
+      throw new Error('Pre-promotion data changed during backup');
+    }
+    writeJson(join(backup, 'complete.json'), { digest });
+    return backup;
+  } catch (error) {
+    throw new Error(
+      `Incomplete pre-promotion backup retained at ${backup}; candidate was never started`,
+      { cause: error },
+    );
+  }
+}
+
+function restorePromotionBackup(directory, backup, copy, rename) {
+  const recovery = recoveryPath(directory);
+  let staging;
+  let failed;
+  const moved = [];
+  const installed = [];
+  try {
+    staging = mkdtempSync(join(directory, 'restore-promotion-'));
+    failed = mkdtempSync(join(directory, 'failed-promotion-'));
+    writeJson(recovery, { backup, staging, failed });
+    const { digest } = readJson(join(backup, 'complete.json'));
+    if (!/^[0-9a-f]{64}$/.test(digest) || artifactDigest(backup, promotionTrees, true) !== digest) {
+      throw new Error('Complete pre-promotion backup is missing or no longer matches its digest');
+    }
+    for (const name of promotionTrees) copy(join(backup, name), join(staging, name), copyMode);
+    if (artifactDigest(staging, promotionTrees, true) !== digest)
+      throw new Error('Staged recovery copy failed verification');
+    // Every rename is same-filesystem and atomic. The owner host is stopped and the operation
+    // lock and recovery marker prohibit opening a partial pair of data directories.
+    for (const name of promotionTrees) {
+      rename(join(directory, name), join(failed, name));
+      moved.push(name);
+    }
+    for (const name of promotionTrees) {
+      rename(join(staging, name), join(directory, name));
+      installed.push(name);
+    }
+    if (artifactDigest(directory, promotionTrees, true) !== digest)
+      throw new Error('Restored data failed verification');
+    rmSync(recovery);
+  } catch (error) {
+    // Return files to their pre-restore locations where possible. Even if a reverse rename
+    // fails, the marker retains all recovery paths and no host may start against partial data.
+    for (const name of installed.reverse()) {
+      try {
+        rename(join(directory, name), join(staging, name));
+      } catch {}
+    }
+    for (const name of moved.reverse()) {
+      if (!existsSync(join(directory, name))) {
+        try {
+          rename(join(failed, name), join(directory, name));
+        } catch {}
+      }
+    }
+    throw new Error(
+      `Promotion recovery required; host remains stopped. Pre-promotion backup: ${backup}; failed/staged data: ${failed ?? 'not created'}, ${staging ?? 'not created'}; inspect ${recovery}`,
+      { cause: error },
+    );
+  }
+  // Removing an empty staging directory is cleanup only; the verified live pair is restored.
+  try {
+    rmSync(staging, { recursive: true, force: true });
+  } catch {}
+  return failed;
+}
+
+export async function runPromotion(
+  { directory, startCandidate, stopCandidate, restartPrevious },
+  { copy = cpSync, rename = renameSync } = {},
+) {
+  if (existsSync(recoveryPath(directory))) throw new Error('Promotion recovery is already pending');
+  if (!existsSync(join(directory, 'operation')))
+    throw new Error('Promotion requires the exclusive development operation lock');
+  let backup;
+  try {
+    backup = createPromotionBackup(directory, copy);
+    // Install the recovery guard before any candidate can mutate owner data.
+    writeJson(recoveryPath(directory), { backup, reason: 'Promotion has not completed' });
+  } catch (error) {
+    // No candidate ran, so the original profile remains authoritative.
+    if (restartPrevious) await restartPrevious();
+    if (backup)
+      throw new Error(`Candidate was never started; complete backup retained at ${backup}`, {
+        cause: error,
+      });
+    throw error;
+  }
+  try {
+    await startCandidate();
+  } catch (error) {
+    try {
+      await stopCandidate();
+    } catch (stopError) {
+      // The pre-candidate recovery guard is already durable.
+      throw new Error(
+        `Promotion rollback blocked: candidate could not be stopped. Complete backup retained at ${backup}.`,
+        { cause: stopError },
+      );
+    }
+    const failed = restorePromotionBackup(directory, backup, copy, rename);
+    console.error(
+      `Restored pre-promotion data; verified backup retained at ${backup}, failed candidate data at ${failed}.`,
+    );
+    if (restartPrevious) await restartPrevious();
+    throw error;
+  }
+  rmSync(recoveryPath(directory));
+  rmSync(backup, { recursive: true, force: true });
+}
+
 async function promoteFrom(sourceInstance) {
   const sourceRoot = instanceRoot(sourceInstance);
   const sourceLock = join(sourceRoot, 'operation');
@@ -663,7 +792,17 @@ async function main() {
     );
     return;
   }
-  for (const directory of [root, builds, profile, environmentHome]) safeDirectory(directory);
+  for (const directory of [root, builds]) safeDirectory(directory);
+  if (existsSync(recoveryPath(root))) {
+    const message = `Promotion recovery required. Inspect ${recoveryPath(root)} before starting another host.`;
+    if (action === 'status') {
+      console.log(message);
+      return;
+    }
+    if (!['stop', 'access-stop'].includes(action)) throw new Error(message);
+  } else {
+    for (const directory of [profile, environmentHome]) safeDirectory(directory);
+  }
   if (action === 'access') return openAccess(root, port ?? 4793);
   if (action === 'access-stop') return stopAccess(root);
   if (action === 'approve-access') return approveAccess(root, accessCode);
@@ -720,25 +859,28 @@ async function main() {
           : build(overlay, names, prepared, preview);
     const candidate = fingerprintBuild(selected);
     await stop();
-    let backup;
-    try {
-      if (action === 'promote') {
-        backup = mkdtempSync(join(root, 'before-promotion-'));
-        cpSync(profile, join(backup, 'profile'), copyMode);
-        cpSync(environmentHome, join(backup, 'home'), copyMode);
-      }
+    const startCandidate = async () => {
       await start(candidate, chosenPort);
       writeJson(currentPath, { ...candidate, port: chosenPort });
-    } catch (error) {
-      await stop();
-      if (backup) console.error(`Pre-promotion data retained for recovery: ${backup}`);
-      if (previous && previous.desktop !== candidate.desktop) {
-        console.error('New build failed to start. Returning to the last healthy build.');
-        await start(previous, previous.port ?? chosenPort);
+    };
+    const restartPrevious =
+      previous && previous.desktop !== candidate.desktop
+        ? async () => {
+            console.error('Returning to the last healthy build.');
+            await start(previous, previous.port ?? chosenPort);
+          }
+        : undefined;
+    if (action === 'promote' || restartPrevious) {
+      await runPromotion({ directory: root, startCandidate, stopCandidate: stop, restartPrevious });
+    } else {
+      try {
+        await startCandidate();
+      } catch (error) {
+        await stop();
+        if (restartPrevious) await restartPrevious();
+        throw error;
       }
-      throw error;
     }
-    if (backup) rmSync(backup, { recursive: true, force: true });
     prune(candidate);
   } finally {
     rmSync(lockPath, { recursive: true, force: true });

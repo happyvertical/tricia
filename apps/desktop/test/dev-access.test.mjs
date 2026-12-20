@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
+import { createServer, request as httpRequest } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { approveAccess, openAccess } from '../dev-access.mjs';
+import { setTimeout as delay } from 'node:timers/promises';
+import { approveAccess, openAccess, serve } from '../dev-access.mjs';
 
 const launch = 'fixture-launch-capability';
 const marker = 'test-host-instance';
@@ -19,7 +20,7 @@ const close = (server) =>
     server.closeIdleConnections();
   });
 
-async function fixture(t) {
+async function fixture(t, directLifetime) {
   const root = mkdtempSync(join(tmpdir(), 'tricia-access-'));
   let claims = 0;
   const host = createServer((req, res) => {
@@ -46,7 +47,9 @@ async function fixture(t) {
     JSON.stringify({ pid: process.pid, port, marker, secret: launch, instanceHealth: true }),
     { mode: 0o600 },
   );
+  let directStop;
   t.after(async () => {
+    if (directStop) directStop();
     const statePath = join(root, 'access.json');
     if (existsSync(statePath)) {
       const state = JSON.parse(readFileSync(statePath));
@@ -62,7 +65,11 @@ async function fixture(t) {
     await close(host);
     rmSync(root, { recursive: true, force: true });
   });
-  await openAccess(root, accessPort);
+  if (directLifetime)
+    directStop = await serve(root, accessPort, 'direct-test-broker', {
+      requestLifetimeMs: directLifetime,
+    });
+  else await openAccess(root, accessPort);
   return { root, access: origin(accessPort), app: origin(port), claims: () => claims };
 }
 
@@ -143,5 +150,116 @@ test('pairing authorizes one exact browser without exposing the reusable launch 
   assert.equal(claims(), 1);
   const replay = await post(access, '/complete', first.cookie, complete).catch(() => null);
   assert.ok(!replay || replay.status >= 400);
+  assert.equal(claims(), 1);
+});
+
+function slowPost(access, path, cookie, csrf) {
+  const body = new URLSearchParams({ csrf }).toString();
+  let req;
+  const response = new Promise((resolve, reject) => {
+    req = httpRequest(
+      `${access}${path}`,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/x-www-form-urlencoded',
+          'content-length': Buffer.byteLength(body),
+          cookie,
+        },
+      },
+      (res) => {
+        res.resume();
+        resolve(res.statusCode);
+      },
+    );
+    req.on('error', reject);
+    req.write(body.slice(0, 8));
+  });
+  return { response, finish: () => req.end(body.slice(8)) };
+}
+
+async function approvedDirectRequest(root, access) {
+  const first = await browser(access);
+  const response = await post(access, '/request', first.cookie, first.csrf);
+  assert.equal(response.status, 200);
+  const complete = formToken(await response.text());
+  const pending = JSON.parse(readFileSync(join(root, 'access-pending.json')));
+  // The direct short-lifetime fixture runs in the test PID, so supply the same private approval
+  // record that the independently tested approve-access control would have created.
+  writeFileSync(
+    join(root, 'access-approval.json'),
+    JSON.stringify({ marker: pending.marker, requestId: pending.requestId }),
+    { mode: 0o600 },
+  );
+  return { ...first, complete, expiresAt: pending.expiresAt };
+}
+
+test('approved slow form body crossing the pending deadline never invokes owner-link', async (t) => {
+  const { root, access, claims } = await fixture(t, 1000);
+  const approval = await approvedDirectRequest(root, access);
+  const slow = slowPost(access, '/complete', approval.cookie, approval.complete);
+  await delay(30);
+  assert.ok(Date.now() < approval.expiresAt, 'request body began before expiry');
+  await delay(Math.max(0, approval.expiresAt - Date.now()) + 30);
+  slow.finish();
+  assert.equal(await slow.response, 403);
+  assert.equal(claims(), 0);
+  assert.ok(!existsSync(join(root, 'access-approval.json')));
+});
+
+test('concurrent approved slow bodies can claim only once', async (t) => {
+  const { root, access, claims } = await fixture(t, 4000);
+  const approval = await approvedDirectRequest(root, access);
+  const first = slowPost(access, '/complete', approval.cookie, approval.complete);
+  const other = slowPost(access, '/complete', approval.cookie, approval.complete);
+  await delay(30);
+  const results = Promise.allSettled([first.response, other.response]);
+  first.finish();
+  other.finish();
+  const outcomes = await results;
+  assert.equal(
+    outcomes.filter((result) => result.status === 'fulfilled' && result.value === 200).length,
+    1,
+  );
+  assert.equal(claims(), 1);
+});
+
+test('slow approved form rechecks owner identity after body completion', async (t) => {
+  const { root, access, claims } = await fixture(t, 4000);
+  const approval = await approvedDirectRequest(root, access);
+  const slow = slowPost(access, '/complete', approval.cookie, approval.complete);
+  await delay(30);
+  const owner = JSON.parse(readFileSync(join(root, 'server.json')));
+  writeFileSync(
+    join(root, 'server.json'),
+    JSON.stringify({ ...owner, marker: 'restarted-owner' }),
+    { mode: 0o600 },
+  );
+  slow.finish();
+  assert.equal(await slow.response, 410);
+  assert.equal(claims(), 0);
+});
+
+test('expired slow completion cannot consume a newer approval for the same browser nonce', async (t) => {
+  const { root, access, claims } = await fixture(t, 1000);
+  const first = await approvedDirectRequest(root, access);
+  const oldBody = slowPost(access, '/complete', first.cookie, first.complete);
+  await delay(30);
+  assert.ok(Date.now() < first.expiresAt);
+  await delay(Math.max(0, first.expiresAt - Date.now()) + 30);
+  const renewed = await post(access, '/request', first.cookie, first.csrf);
+  assert.equal(renewed.status, 200);
+  const complete = formToken(await renewed.text());
+  assert.notEqual(complete, first.complete);
+  const pending = JSON.parse(readFileSync(join(root, 'access-pending.json')));
+  writeFileSync(
+    join(root, 'access-approval.json'),
+    JSON.stringify({ marker: pending.marker, requestId: pending.requestId }),
+    { mode: 0o600 },
+  );
+  oldBody.finish();
+  assert.equal(await oldBody.response, 403);
+  assert.equal(claims(), 0);
+  assert.equal((await post(access, '/complete', first.cookie, complete)).status, 200);
   assert.equal(claims(), 1);
 });

@@ -126,8 +126,12 @@ sealed overlay SHA-256.
 After the disposable instance has passed UI verification, promote its exact healthy build to the
 owner instance with `node apps/desktop/dev.mjs promote --from-instance qa`. The runner copies and
 checks the build snapshot before stopping the owner process. It retains the owner port and profile,
-keeps QA running, and retries the preceding build if the promoted host fails health checks. A private
-pre-promotion data copy is retained for recovery if startup fails.
+keeps QA running, and creates a verified private backup of the stopped owner data before starting
+the candidate. Replacing a prior build through `refresh` uses the same rollback process. If startup fails, the runner stops the candidate and restores both data directories
+before restarting the previous build. The verified backup and candidate-mutated data remain available
+for recovery. An incomplete backup never permits candidate startup. If restoration cannot be verified,
+the runner leaves the host stopped and reports the recovery marker and retained paths; starting or
+promoting another host is blocked until that recovery is resolved.
 
 When the integrated cookbook Local QA UI is available, open it from the account menu or press
 F3, enable QA, and use F9 to record a marker. The runner supplies the built SMRT revision and

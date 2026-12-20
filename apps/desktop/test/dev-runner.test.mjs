@@ -2,12 +2,17 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
+  cpSync,
+  existsSync,
   linkSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -19,6 +24,7 @@ import {
   copyBuildSnapshot,
   fingerprintBuild,
   parseArgs,
+  runPromotion,
   sealPrepared,
   verifyPrepared,
 } from '../dev.mjs';
@@ -197,4 +203,183 @@ test('catalog provenance validates selected source and artifact hashes, ignoring
   writeFileSync(sourcePath, 'development source');
   writeFileSync(join(source, 'dist/index.js'), 'changed artifact');
   assert.throws(() => verifyPrepared(checkout, prepared, names), /file hash does not match/);
+});
+
+function promotionFixture(t) {
+  const directory = mkdtempSync(join(tmpdir(), 'tricia-promotion-rollback-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  for (const name of ['profile', 'home', 'operation'])
+    mkdirSync(join(directory, name), { mode: 0o700 });
+  const writeData = (value) => {
+    writeFileSync(join(directory, 'profile/database'), `${value}-profile`);
+    writeFileSync(join(directory, 'home/state'), `${value}-home`);
+  };
+  const readData = (base = directory) => [
+    readFileSync(join(base, 'profile/database'), 'utf8'),
+    readFileSync(join(base, 'home/state'), 'utf8'),
+  ];
+  const find = (prefix) =>
+    readdirSync(directory)
+      .filter((entry) => entry.startsWith(prefix))
+      .map((entry) => join(directory, entry));
+  writeData('prior');
+  return { directory, writeData, readData, find };
+}
+
+test('failed candidate restores the verified complete data pair before restarting previous host', async (t) => {
+  const { directory, writeData, readData, find } = promotionFixture(t);
+  let stopped = false;
+  let restarted = false;
+  await assert.rejects(
+    runPromotion({
+      directory,
+      startCandidate: async () => {
+        assert.ok(existsSync(join(directory, 'promotion-recovery.json')));
+        writeData('candidate');
+        throw new Error('candidate unhealthy');
+      },
+      stopCandidate: async () => {
+        stopped = true;
+      },
+      restartPrevious: async () => {
+        assert.ok(stopped);
+        assert.deepEqual(readData(), ['prior-profile', 'prior-home']);
+        assert.ok(!existsSync(join(directory, 'promotion-recovery.json')));
+        restarted = true;
+      },
+    }),
+    /candidate unhealthy/,
+  );
+  assert.ok(restarted);
+  const [backup] = find('before-promotion-');
+  const [failed] = find('failed-promotion-');
+  assert.deepEqual(readData(backup), ['prior-profile', 'prior-home']);
+  assert.deepEqual(readData(failed), ['candidate-profile', 'candidate-home']);
+  assert.equal(statSync(backup).mode & 0o777, 0o700);
+  assert.equal(statSync(failed).mode & 0o777, 0o700);
+  assert.ok(existsSync(join(backup, 'complete.json')));
+});
+
+test('incomplete promotion backup never starts a candidate or restores incomplete data', async (t) => {
+  const { directory, readData, find } = promotionFixture(t);
+  let restarted = false;
+  await assert.rejects(
+    runPromotion(
+      {
+        directory,
+        startCandidate: async () => assert.fail('candidate ran after incomplete backup'),
+        stopCandidate: async () => assert.fail('no candidate was started'),
+        restartPrevious: async () => {
+          assert.deepEqual(readData(), ['prior-profile', 'prior-home']);
+          restarted = true;
+        },
+      },
+      {
+        copy(source, destination, options) {
+          if (source === join(directory, 'home')) throw new Error('copy interrupted');
+          cpSync(source, destination, options);
+        },
+      },
+    ),
+    /Incomplete pre-promotion backup/,
+  );
+  assert.ok(restarted);
+  const [backup] = find('before-promotion-');
+  assert.ok(existsSync(join(backup, 'profile/database')));
+  assert.ok(!existsSync(join(backup, 'complete.json')));
+  assert.ok(!existsSync(join(directory, 'promotion-recovery.json')));
+});
+
+test('failed restoration swap leaves stopped recovery with both candidate data and verified backup', async (t) => {
+  const { directory, writeData, readData } = promotionFixture(t);
+  let renames = 0;
+  let stopped = false;
+  await assert.rejects(
+    runPromotion(
+      {
+        directory,
+        startCandidate: async () => {
+          writeData('candidate');
+          throw new Error('candidate unhealthy');
+        },
+        stopCandidate: async () => {
+          stopped = true;
+        },
+        restartPrevious: async () => assert.fail('previous host began against failed restore'),
+      },
+      {
+        rename(source, destination) {
+          assert.ok(stopped);
+          if (++renames === 4) throw new Error('second restore install failed');
+          renameSync(source, destination);
+        },
+      },
+    ),
+    /Promotion recovery required/,
+  );
+  const marker = JSON.parse(readFileSync(join(directory, 'promotion-recovery.json')));
+  assert.deepEqual(readData(marker.backup), ['prior-profile', 'prior-home']);
+  assert.deepEqual(readData(), ['candidate-profile', 'candidate-home']);
+  assert.deepEqual(readData(marker.staging), ['prior-profile', 'prior-home']);
+  assert.ok(existsSync(join(marker.backup, 'complete.json')));
+  assert.ok(existsSync(marker.failed));
+});
+
+test('promotion backup rejects data links outside the two verified data trees', async (t) => {
+  const { directory, readData } = promotionFixture(t);
+  writeFileSync(join(directory, 'outside'), 'not part of owner data backup');
+  symlinkSync('../outside', join(directory, 'profile/escaped'));
+  let restarted = false;
+  await assert.rejects(
+    runPromotion({
+      directory,
+      startCandidate: async () => assert.fail('candidate started with an incomplete backup'),
+      stopCandidate: async () => assert.fail('candidate never started'),
+      restartPrevious: async () => {
+        assert.deepEqual(readData(), ['prior-profile', 'prior-home']);
+        restarted = true;
+      },
+    }),
+    /Incomplete pre-promotion backup/,
+  );
+  assert.ok(restarted);
+});
+
+test('incomplete restoration copy cannot launch the previous host or clear recovery guard', async (t) => {
+  const { directory, writeData, readData } = promotionFixture(t);
+  await assert.rejects(
+    runPromotion(
+      {
+        directory,
+        startCandidate: async () => {
+          writeData('candidate');
+          throw new Error('candidate unhealthy');
+        },
+        stopCandidate: async () => {},
+        restartPrevious: async () =>
+          assert.fail('previous host started after partial restore copy'),
+      },
+      {
+        copy(source, destination, options) {
+          if (source.includes('before-promotion-') && source.endsWith('/home'))
+            throw new Error('recovery copy interrupted');
+          cpSync(source, destination, options);
+        },
+      },
+    ),
+    /Promotion recovery required/,
+  );
+  const marker = JSON.parse(readFileSync(join(directory, 'promotion-recovery.json')));
+  assert.deepEqual(readData(marker.backup), ['prior-profile', 'prior-home']);
+  assert.deepEqual(readData(), ['candidate-profile', 'candidate-home']);
+  assert.ok(existsSync(join(marker.staging, 'profile/database')));
+  assert.ok(!existsSync(join(marker.staging, 'home/state')));
+  await assert.rejects(
+    runPromotion({
+      directory,
+      startCandidate: async () => assert.fail('new candidate started with recovery pending'),
+      stopCandidate: async () => {},
+    }),
+    /Promotion recovery is already pending/,
+  );
 });

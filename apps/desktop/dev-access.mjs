@@ -256,7 +256,12 @@ function sessionCookie(response) {
   return value;
 }
 
-async function serve(root, port, marker) {
+export async function serve(
+  root,
+  port,
+  marker,
+  { requestLifetimeMs = requestLifetime, brokerLifetimeMs = brokerLifetime } = {},
+) {
   const files = paths(root);
   const owner = read(files.owner);
   if (!owner || !(await ownerHealthy(owner))) throw new Error('Dev host is not healthy');
@@ -267,14 +272,30 @@ async function serve(root, port, marker) {
     ownerPid: owner.pid,
     ownerMarker: owner.marker,
     ownerPort: owner.port,
-    expiresAt: Date.now() + brokerLifetime,
+    expiresAt: Date.now() + brokerLifetimeMs,
   };
   const ownOrigin = origin(port);
   let pending;
   let consumed = false;
+  let finished = false;
   const csrfSecret = randomBytes(32);
   const tokenFor = (nonce, action) =>
-    createHmac('sha256', csrfSecret).update(action).update('\0').update(nonce).digest('hex');
+    createHmac('sha256', csrfSecret)
+      .update(action)
+      .update('\0')
+      .update(nonce)
+      .update('\0')
+      .update(action === '/complete' ? (pending?.requestId ?? '') : '')
+      .digest('hex');
+  const requestLive = () =>
+    !consumed && Date.now() < state.expiresAt && matchesOwner(read(files.owner), state);
+  function expirePending() {
+    if (pending && Date.now() >= pending.expiresAt) {
+      pending = undefined;
+      rmSync(files.pending, { force: true });
+      rmSync(files.approval, { force: true });
+    }
+  }
   function cleanup() {
     if (read(files.state)?.marker === marker)
       for (const file of [files.state, files.pending, files.approval])
@@ -305,7 +326,7 @@ async function serve(root, port, marker) {
         page(res, 403, '<p>This local request was denied.</p>');
         return;
       }
-      if (consumed || Date.now() >= state.expiresAt || !matchesOwner(read(files.owner), state)) {
+      if (!requestLive()) {
         page(
           res,
           410,
@@ -313,16 +334,12 @@ async function serve(root, port, marker) {
         );
         return;
       }
-      if (pending && Date.now() >= pending.expiresAt) {
-        pending = undefined;
-        rmSync(files.pending, { force: true });
-        rmSync(files.approval, { force: true });
-      }
+      expirePending();
       let nonce = cookie(req);
       const validNonce = /^[A-Za-z0-9_-]{43}$/.test(nonce ?? '');
-      const sameBrowser = !!pending && validNonce && sha256(nonce) === pending.requestId;
+      const matchesPending = () => !!pending && validNonce && sha256(nonce) === pending.browserId;
       if (req.method === 'GET' && req.url === '/') {
-        if (sameBrowser) pairingPage(res, pending, tokenFor(nonce, '/complete'));
+        if (matchesPending()) pairingPage(res, pending, tokenFor(nonce, '/complete'));
         else {
           // Each browser must obtain both the host-scoped nonce and its action-bound form token.
           nonce = randomBytes(32).toString('base64url');
@@ -340,6 +357,13 @@ async function serve(root, port, marker) {
       }
       if (req.method === 'POST' && ['/request', '/complete'].includes(req.url)) {
         const supplied = await formToken(req);
+        // A request body can arrive slowly. Recheck host identity, broker lifetime and pending
+        // request expiry after the asynchronous body read, before any approval is considered.
+        if (!requestLive()) {
+          page(res, 410, '<p>This access request has expired.</p>');
+          return;
+        }
+        expirePending();
         if (
           !validNonce ||
           !supplied ||
@@ -358,16 +382,17 @@ async function serve(root, port, marker) {
         }
       }
       if (req.method === 'POST' && req.url === '/request') {
-        if (pending && !sameBrowser) {
+        if (pending && !matchesPending()) {
           page(res, 409, '<p>Another browser has a pending request.</p>');
           return;
         }
         if (!pending) {
           pending = {
             marker,
-            requestId: sha256(nonce),
+            requestId: randomBytes(32).toString('hex'),
+            browserId: sha256(nonce),
             code: randomBytes(6).toString('hex').toUpperCase(),
-            expiresAt: Date.now() + requestLifetime,
+            expiresAt: Date.now() + requestLifetimeMs,
           };
           write(files.pending, pending);
         }
@@ -377,7 +402,9 @@ async function serve(root, port, marker) {
       if (req.method === 'POST' && req.url === '/complete') {
         const approval = read(files.approval);
         if (
-          !sameBrowser ||
+          !requestLive() ||
+          !matchesPending() ||
+          Date.now() >= pending.expiresAt ||
           approval?.marker !== marker ||
           approval.requestId !== pending?.requestId
         ) {
@@ -398,10 +425,16 @@ async function serve(root, port, marker) {
           finish();
           return;
         }
+        const latest = read(files.owner);
+        if (finished || !matchesOwner(latest, state) || latest.secret !== current.secret) {
+          page(res, 410, '<p>The Tricia host restarted. Start another access request.</p>');
+          finish();
+          return;
+        }
         // The wrapper's reusable launch secret remains in private process memory. Only the approved
         // browser receives the canonical, scoped HttpOnly session cookie, never a launch URL.
         const claim = await fetch(
-          `${origin(owner.port)}/api/_runtime/owner-link?launch=${encodeURIComponent(current.secret)}`,
+          `${origin(owner.port)}/api/_runtime/owner-link?launch=${encodeURIComponent(latest.secret)}`,
           {
             redirect: 'manual',
             signal: AbortSignal.timeout(15_000),
@@ -411,6 +444,10 @@ async function serve(root, port, marker) {
           },
         );
         const session = sessionCookie(claim);
+        if (finished) {
+          page(res, 410, '<p>This access request has expired.</p>');
+          return;
+        }
         if (claim.status !== 302 || claim.headers.get('location') !== '/' || !session) {
           page(
             res,
@@ -448,7 +485,11 @@ async function serve(root, port, marker) {
     }
   });
   function finish() {
+    if (finished) return;
+    finished = true;
+    consumed = true;
     cleanup();
+    process.off('SIGTERM', finish);
     server.close();
     server.closeIdleConnections();
   }
@@ -457,7 +498,8 @@ async function serve(root, port, marker) {
   );
   write(files.state, state);
   process.once('SIGTERM', finish);
-  setTimeout(finish, brokerLifetime).unref();
+  setTimeout(finish, brokerLifetimeMs).unref();
+  return finish;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === command && process.argv[2] === 'serve') {
