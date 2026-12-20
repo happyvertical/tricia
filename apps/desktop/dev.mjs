@@ -374,12 +374,15 @@ function preparedIdentity(overlay, prepared) {
     gitOutput(overlay, ['diff', 'HEAD', '--binary', '--no-ext-diff', '--', ...paths]).length ||
     gitOutput(overlay, ['ls-files', '--others', '--exclude-standard', '-z', '--', ...paths]).length
   );
-  const revision = dirty
-    ? createHash('sha1').update(base).update(JSON.stringify(files)).digest('hex')
-    : base;
+  const revision = createHash('sha1').update(base).update(JSON.stringify(files)).digest('hex');
+  const publishedBase = ledger.published_base_head;
+  if (publishedBase !== undefined && !/^[0-9a-f]{40}$/.test(publishedBase)) {
+    throw new Error('Prepared provenance requires an exact published artifact base SHA');
+  }
   return {
     source: { base, revision, dirty, scope: 'catalog-provenance', files: files.length },
     provenance: createHash('sha256').update(contents).digest('hex'),
+    ...(publishedBase && { publishedBase }),
   };
 }
 
@@ -411,6 +414,9 @@ function build(overlay, names, prepared, preview) {
   const stage = mkdtempSync(join(builds, 'candidate-'));
   const app = join(stage, 'apps/desktop');
   try {
+    const commit = gitOutput(repo, ['rev-parse', 'HEAD']).toString().trim();
+    const workflow = readFileSync(join(repo, '.github/workflows/desktop.yml'), 'utf8');
+    const publishedRevision = workflow.match(/desktop-consumer-build\.yml@([0-9a-f]{40})/)?.[1];
     mkdirSync(app, { recursive: true });
     cpSync(join(repo, 'LICENSE'), join(stage, 'LICENSE'));
     for (const file of [
@@ -429,10 +435,17 @@ function build(overlay, names, prepared, preview) {
       'help',
     ])
       cpSync(join(desktop, file), join(app, file), copyMode);
+    if (gitOutput(repo, ['rev-parse', 'HEAD']).toString().trim() !== commit)
+      throw new Error('Tricia HEAD changed during build snapshot creation');
     const execute = preview ? previewRun : heavy;
     execute('pnpm', ['install', '--frozen-lockfile', '--ignore-scripts'], app);
     const sealed = prepared && readFileSync(join(prepared, 'prepared.json'));
     const metadata = prepared && verifyPrepared(overlay, prepared, names);
+    if (metadata && (metadata.publishedBase ?? metadata.source.base) !== publishedRevision) {
+      throw new Error(
+        'Prepared published artifact base must match Tricia’s pinned SMRT workflow revision',
+      );
+    }
     if (sealed && !isDeepStrictEqual(metadata, JSON.parse(sealed)))
       throw new Error('Prepared manifest changed during verification');
     const preparedFingerprint = sealed && createHash('sha256').update(sealed).digest('hex');
@@ -450,16 +463,11 @@ function build(overlay, names, prepared, preview) {
     // The development-only preview runs the ordinary package build under this Node binary.
     if (preview) previewRun(process.execPath, ['build.mjs'], app);
     else heavy('pnpm', ['build'], app);
-    const commit = execFileSync('git', ['rev-parse', 'HEAD'], {
-      cwd: repo,
-      encoding: 'utf8',
-    }).trim();
     const smrtCommit =
       overlay &&
       execFileSync('git', ['rev-parse', 'HEAD'], { cwd: overlay, encoding: 'utf8' }).trim();
-    const workflow = readFileSync(join(repo, '.github/workflows/desktop.yml'), 'utf8');
-    const publishedRevision = workflow.match(/desktop-consumer-build\.yml@([0-9a-f]{40})/)?.[1];
-    const qaRevision = metadata?.source.base || smrtCommit || publishedRevision;
+    const qaRevision =
+      metadata?.publishedBase || metadata?.source.base || smrtCommit || publishedRevision;
 
     const qaVersion = readJson(join(app, 'package.json')).version;
     if (!/^[0-9a-f]{40}$/.test(qaRevision) || !/^\d+\.\d+\.\d+$/.test(qaVersion)) {
@@ -649,7 +657,7 @@ async function main() {
       );
     if (build?.qaFingerprint)
       console.log(
-        `Build fingerprint: ${build.qaFingerprint}\nPrepared overlay: ${build.preparedFingerprint ?? build.qaFingerprint}`,
+        `Build fingerprint: ${build.qaFingerprint}\nPrepared overlay: ${build.preparedFingerprint ?? build.qaFingerprint}\nPublished artifact base: ${build.qaRevision}`,
       );
     console.log(`Data: ${profile}\nPrivate log: ${logPath}`);
     return;

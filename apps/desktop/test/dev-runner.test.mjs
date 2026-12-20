@@ -175,12 +175,15 @@ test('catalog provenance validates selected source and artifact hashes, ignoring
     JSON.stringify({
       source_root: checkout,
       base_head: git(['rev-parse', 'HEAD']).toString().trim(),
+      published_base_head: 'd'.repeat(40),
       source_sha256: { 'source.ts': digest(sourcePath) },
       artifact_sha256: { 'packages/core/dist/index.js': digest(join(source, 'dist/index.js')) },
     }),
   );
   const metadata = sealPrepared(checkout, prepared, names);
   assert.equal(metadata.source.scope, 'catalog-provenance');
+  assert.equal(metadata.publishedBase, 'd'.repeat(40));
+  assert.notEqual(metadata.source.base, metadata.publishedBase);
   assert.equal(metadata.source.files, 1);
   assert.equal(metadata.source.dirty, true);
   writeFileSync(join(checkout, 'temporary-scratch.txt'), 'transient data');

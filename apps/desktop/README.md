@@ -83,7 +83,9 @@ refreshing. The runner verifies each requested package's SHA-256 digest and the 
 (including uncommitted changes) before copying. When a catalog provenance ledger is present,
 the runner verifies every recorded source and artifact file hash and fingerprints those exact source
 files. Concurrent build scratch outside that ledger does not change the source identity. The base
-commit is preserved separately.
+commit is preserved separately. When source changes are prepared from a later checkout, the
+ledger also records the published artifact base. The runner checks that base against Tricia’s
+pinned SMRT revision and reports it separately from the selected source fingerprint.
 
 ```sh
 node apps/desktop/dev.mjs seal-overlay \
