@@ -393,7 +393,7 @@ function build(overlay, names, prepared, preview) {
     const metadata = prepared && verifyPrepared(overlay, prepared, names);
     if (sealed && !isDeepStrictEqual(metadata, JSON.parse(sealed)))
       throw new Error('Prepared manifest changed during verification');
-    const qaFingerprint = sealed && createHash('sha256').update(sealed).digest('hex');
+    const preparedFingerprint = sealed && createHash('sha256').update(sealed).digest('hex');
     const modules = join(app, 'node_modules');
     if (overlay)
       applyOverlay(
@@ -433,12 +433,33 @@ function build(overlay, names, prepared, preview) {
         smrtCommit: metadata?.source.base || smrtCommit,
         packages: names,
       }),
-      ...(metadata && { prepared: metadata, qaFingerprint }),
+      ...(metadata && { prepared: metadata, preparedFingerprint }),
     };
   } catch (error) {
     rmSync(stage, { recursive: true, force: true });
     throw error;
   }
+}
+
+export function fingerprintBuild(build) {
+  if (!build.prepared || build.snapshotDigest) return build;
+  const preparedFingerprint = build.preparedFingerprint ?? build.qaFingerprint;
+  if (!/^[0-9a-f]{64}$/.test(preparedFingerprint) || !/^[0-9a-f]{40}$/.test(build.commit)) {
+    throw new Error(
+      'Prepared build fingerprint requires its manifest hash and exact Tricia commit',
+    );
+  }
+  const snapshotDigest = artifactDigest(resolve(build.desktop, '../..'), ['.'], true);
+  const qaFingerprint = createHash('sha256')
+    .update(
+      JSON.stringify({
+        triciaCommit: build.commit,
+        preparedFingerprint,
+        snapshotDigest,
+      }),
+    )
+    .digest('hex');
+  return { ...build, preparedFingerprint, snapshotDigest, qaFingerprint };
 }
 
 export function copyBuildSnapshot(source, destination) {
@@ -485,6 +506,8 @@ async function promoteFrom(sourceInstance) {
     }
     stage = mkdtempSync(join(builds, 'candidate-'));
     const digest = copyBuildSnapshot(sourceStage, stage);
+    if ((build.prepared || build.snapshotDigest) && digest !== build.snapshotDigest)
+      throw new Error('QA build differs from its recorded fingerprint');
     return {
       ...build,
       desktop: join(stage, 'apps/desktop'),
@@ -582,6 +605,10 @@ async function main() {
       console.log(
         `Build: ${build.commit}${build.smrtCommit ? `, SMRT overlay ${build.smrtCommit} (${build.packages.join(', ')})` : ', published SMRT packages'}${build.prepared ? `, prepared source ${build.prepared.source.revision}${build.prepared.source.dirty ? ' (uncommitted changes)' : ''}` : ''}`,
       );
+    if (build?.qaFingerprint)
+      console.log(
+        `Build fingerprint: ${build.qaFingerprint}\nPrepared overlay: ${build.preparedFingerprint ?? build.qaFingerprint}`,
+      );
     console.log(`Data: ${profile}\nPrivate log: ${logPath}`);
     return;
   }
@@ -610,12 +637,13 @@ async function main() {
     const running = readOptional(statePath);
     const chosenPort = port ?? running?.port ?? previous?.port ?? defaultPort;
     if (action === 'start' && ownsProcess(running)) throw new Error('Dev server already running');
-    const candidate =
+    const selected =
       action === 'promote'
         ? await promoteFrom(fromInstance)
         : action === 'start' && previous && !overlay
           ? previous
           : build(overlay, names, prepared, preview);
+    const candidate = fingerprintBuild(selected);
     await stop();
     let backup;
     try {

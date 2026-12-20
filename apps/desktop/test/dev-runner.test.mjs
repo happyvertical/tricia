@@ -15,6 +15,7 @@ import test from 'node:test';
 import {
   applyOverlay,
   copyBuildSnapshot,
+  fingerprintBuild,
   parseArgs,
   sealPrepared,
   verifyPrepared,
@@ -128,4 +129,19 @@ test('promotion copies an exact build snapshot and rejects links outside it', (t
   assert.throws(() => copyBuildSnapshot(source, destination), /escapes its private build/);
   assert.equal(parseArgs(['promote', '--from-instance', 'qa']).fromInstance, 'qa');
   assert.throws(() => parseArgs(['promote']), /different named/);
+});
+
+test('QA fingerprint distinguishes exact Tricia builds sharing the same prepared overlay', (t) => {
+  const { root } = fixture(t);
+  const desktop = join(root, 'candidate/apps/desktop');
+  mkdirSync(desktop, { recursive: true });
+  writeFileSync(join(desktop, 'build.js'), 'development build');
+  const preparedFingerprint = 'c'.repeat(64);
+  const build = { desktop, prepared: {}, preparedFingerprint };
+  const first = fingerprintBuild({ ...build, commit: 'a'.repeat(40) });
+  const second = fingerprintBuild({ ...build, commit: 'b'.repeat(40) });
+  assert.equal(first.snapshotDigest, second.snapshotDigest);
+  assert.notEqual(first.qaFingerprint, second.qaFingerprint);
+  assert.equal(first.preparedFingerprint, preparedFingerprint);
+  assert.deepEqual(fingerprintBuild(first), first);
 });

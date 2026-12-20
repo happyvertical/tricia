@@ -94,7 +94,9 @@ TRICIA_DEV_INSTANCE=qa node apps/desktop/dev.mjs refresh --port 4799 --dev-previ
 The explicit `--dev-preview` builds the isolated preview with limited local concurrency and a
 fresh frozen installation. Full documented release validation still runs independently. The
 runner reports an uncommitted source fingerprint for a dirty preview. QA markers preserve the
-base SMRT commit, the desktop version, and the SHA-256 of the sealed preview artifact manifest.
+base SMRT commit, the desktop version, and a fingerprint combining the exact Tricia commit,
+sealed overlay SHA-256, and staged runtime snapshot digest. The runner separately reports the
+sealed overlay SHA-256.
 After the disposable instance has passed UI verification, promote its exact healthy build to the
 owner instance with `node apps/desktop/dev.mjs promote --from-instance qa`. The runner copies and
 checks the build snapshot before stopping the owner process. It retains the owner port and profile,
