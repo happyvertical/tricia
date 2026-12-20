@@ -76,6 +76,27 @@ on the owner profile. A plain `refresh` returns to published package code. Keep 
 staged code within this development directory. The release workflow always uses the published
 pins.
 
+For a targeted development preview assembled from published package artifacts and freshly emitted
+SMRT files, keep the artifact directories outside the checkout under `packages/<package-directory>`
+with their original package manifests. Seal them against the actual SMRT source checkout before
+refreshing. The runner verifies each requested package's SHA-256 digest and the source revision
+(including uncommitted changes) before copying. It also preserves the base commit separately.
+
+```sh
+node apps/desktop/dev.mjs seal-overlay \
+  --overlay /absolute/path/to/smrt --prepared /absolute/path/to/artifacts \
+  --package core --package template-sveltekit --package cli
+TRICIA_DEV_INSTANCE=qa node apps/desktop/dev.mjs refresh --port 4799 --dev-preview \
+  --overlay /absolute/path/to/smrt --prepared /absolute/path/to/artifacts \
+  --package core --package template-sveltekit --package cli
+```
+
+The explicit `--dev-preview` builds the isolated preview with limited local concurrency and a
+fresh frozen installation. Full documented release validation still runs independently. The
+runner reports an uncommitted source fingerprint for a dirty preview. QA markers preserve the
+base SMRT commit, the desktop version, and the SHA-256 of the sealed preview artifact manifest.
+Refresh the owner instance only after the disposable instance has passed UI verification.
+
 When the integrated cookbook Local QA UI is available, open it from the account menu or press
 F3, enable QA, and use F9 to record a marker. The runner supplies the built SMRT revision and
 Tricia version for local markers.

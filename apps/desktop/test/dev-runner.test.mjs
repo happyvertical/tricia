@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { applyOverlay, parseArgs } from '../dev.mjs';
+import { applyOverlay, parseArgs, sealPrepared, verifyPrepared } from '../dev.mjs';
 
 const version = '0.79.5';
 const manifest = { name: '@happyvertical/smrt-core', version, exports: { '.': './dist/index.js' } };
@@ -63,4 +64,36 @@ test('runner controls require an explicit local overlay and valid loopback port'
     /Unknown overlay/,
   );
   assert.deepEqual(parseArgs(['refresh', '--overlay', '.', '--package', 'core']).names, ['core']);
+});
+
+test('prepared preview seals exact artifact contents and dirty source changes', (t) => {
+  const { root, source } = fixture(t);
+  const checkout = join(root, 'checkout');
+  mkdirSync(checkout);
+  const runGit = (args) => execFileSync('git', args, { cwd: checkout, stdio: 'ignore' });
+  runGit(['init', '-q']);
+  writeFileSync(join(checkout, 'source.ts'), 'published source');
+  runGit(['add', 'source.ts']);
+  runGit([
+    '-c',
+    'user.name=Dev test',
+    '-c',
+    'user.email=dev@example.invalid',
+    'commit',
+    '-qm',
+    'fixture',
+  ]);
+  writeFileSync(join(checkout, 'source.ts'), 'development source');
+  const prepared = join(root, 'source');
+  const names = ['core'];
+  const metadata = sealPrepared(checkout, prepared, names);
+  assert.equal(metadata.source.dirty, true);
+  assert.notEqual(metadata.source.revision, metadata.source.base);
+  assert.match(metadata.packages.core, /^[0-9a-f]{64}$/);
+  assert.deepEqual(verifyPrepared(checkout, prepared, names), metadata);
+  writeFileSync(join(source, 'dist/index.js'), 'modified artifact');
+  assert.throws(() => verifyPrepared(checkout, prepared, names), /changed after sealing/);
+  sealPrepared(checkout, prepared, names);
+  writeFileSync(join(checkout, 'untracked.ts'), 'new source');
+  assert.throws(() => verifyPrepared(checkout, prepared, names), /changed after sealing/);
 });

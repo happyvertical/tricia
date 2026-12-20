@@ -77,6 +77,14 @@ function run(command, args, cwd) {
   execFileSync(command, args, { cwd, stdio: 'inherit' });
 }
 
+function previewRun(command, args, cwd) {
+  execFileSync(command, args, {
+    cwd,
+    stdio: 'inherit',
+    env: { ...process.env, RAYON_NUM_THREADS: '2', UV_THREADPOOL_SIZE: '2', GOMAXPROCS: '2' },
+  });
+}
+
 function heavy(command, args, cwd) {
   const executable = process.env.PATH?.split(sep === '\\' ? ';' : ':')
     .map((directory) => join(directory, 'hv-heavy'))
@@ -155,6 +163,7 @@ function launchEnvironment(port, secret, build, marker) {
     SMRT_PROCESS_INSTANCE: marker,
     SMRT_QA_REVISION: build.qaRevision ?? '',
     SMRT_QA_VERSION: build.qaVersion ?? '',
+    SMRT_QA_BUILD_FINGERPRINT: build.qaFingerprint ?? '',
     SMRT_DATA_DIR: join(profile, 'runtime'),
     SMRT_DESKTOP_KEYCHAIN: '0',
     SMRT_DESKTOP_OWNER_LINK_SECRET: secret,
@@ -260,7 +269,96 @@ export function applyOverlay(modules, smrt, names, pinned) {
   }
 }
 
-function build(overlay, names) {
+function artifactDigest(directory, paths) {
+  const hash = createHash('sha256');
+  function visit(file) {
+    const path = join(directory, file);
+    const stat = lstatSync(path);
+    if (stat.isDirectory()) {
+      hash.update(JSON.stringify([file, 'directory']));
+      for (const child of readdirSync(path).sort()) visit(join(file, child));
+    } else if (stat.isFile()) {
+      hash.update(
+        JSON.stringify([file, createHash('sha256').update(readFileSync(path)).digest('hex')]),
+      );
+    } else {
+      throw new Error(`Artifact must contain ordinary files and directories: ${path}`);
+    }
+  }
+  for (const path of paths) visit(path);
+  return hash.digest('hex');
+}
+
+function gitOutput(directory, args) {
+  return execFileSync('git', args, { cwd: directory, maxBuffer: 64 * 1024 * 1024 });
+}
+
+function sourceRevision(overlay) {
+  const base = gitOutput(overlay, ['rev-parse', 'HEAD']).toString().trim();
+  const diff = gitOutput(overlay, ['diff', 'HEAD', '--binary', '--no-ext-diff']);
+  const untracked = gitOutput(overlay, ['ls-files', '--others', '--exclude-standard', '-z'])
+    .toString()
+    .split('\0')
+    .filter(Boolean)
+    .sort();
+  const dirty = !!(diff.length || untracked.length);
+  // A dirty preview identifies the actual source state, preserving the immutable base commit separately.
+  const revision = dirty
+    ? createHash('sha1')
+        .update(base)
+        .update(diff)
+        .update(artifactDigest(overlay, untracked))
+        .digest('hex')
+    : base;
+  return { base, revision, dirty };
+}
+
+function preparedDigests(prepared, names) {
+  return Object.fromEntries(
+    [...new Set(names)]
+      .sort()
+      .map((name) => [
+        name,
+        artifactDigest(join(prepared, 'packages', sourcePackage(name)), [
+          'package.json',
+          ...overlayPackages[name],
+        ]),
+      ]),
+  );
+}
+
+export function sealPrepared(overlay, prepared, names) {
+  const provenance = join(prepared, 'catalog-provenance.json');
+  const metadata = {
+    source: sourceRevision(overlay),
+    packages: preparedDigests(prepared, names),
+    ...(existsSync(provenance) && {
+      provenance: createHash('sha256').update(readFileSync(provenance)).digest('hex'),
+    }),
+  };
+  writeJson(join(prepared, 'prepared.json'), metadata);
+  return metadata;
+}
+
+export function verifyPrepared(overlay, prepared, names) {
+  const metadata = readJson(join(prepared, 'prepared.json'));
+  if (
+    !isDeepStrictEqual(metadata.source, sourceRevision(overlay)) ||
+    !isDeepStrictEqual(metadata.packages, preparedDigests(prepared, names)) ||
+    (metadata.provenance &&
+      metadata.provenance !==
+        createHash('sha256')
+          .update(readFileSync(join(prepared, 'catalog-provenance.json')))
+          .digest('hex'))
+  ) {
+    throw new Error(
+      'Prepared development overlay changed after sealing; rebuild or reseal the matching source',
+    );
+  }
+  return metadata;
+}
+
+function build(overlay, names, prepared, preview) {
   // Use a new build directory for each refresh. The running host and published install are untouched.
   const stage = mkdtempSync(join(builds, 'candidate-'));
   const app = join(stage, 'apps/desktop');
@@ -283,16 +381,27 @@ function build(overlay, names) {
       'help',
     ])
       cpSync(join(desktop, file), join(app, file), copyMode);
-    heavy('pnpm', ['install', '--frozen-lockfile', '--ignore-scripts'], app);
+    const execute = preview ? previewRun : heavy;
+    execute('pnpm', ['install', '--frozen-lockfile', '--ignore-scripts'], app);
+    const sealed = prepared && readFileSync(join(prepared, 'prepared.json'));
+    const metadata = prepared && verifyPrepared(overlay, prepared, names);
+    if (sealed && !isDeepStrictEqual(metadata, JSON.parse(sealed)))
+      throw new Error('Prepared manifest changed during verification');
+    const qaFingerprint = sealed && createHash('sha256').update(sealed).digest('hex');
     const modules = join(app, 'node_modules');
     if (overlay)
       applyOverlay(
         modules,
-        overlay,
+        prepared || overlay,
         names,
         readJson(join(app, 'package.json')).dependencies['@happyvertical/smrt-desktop'],
       );
-    heavy('pnpm', ['build'], app);
+    if (prepared && !isDeepStrictEqual(metadata.packages, preparedDigests(prepared, names))) {
+      throw new Error('Prepared development artifacts changed during copying');
+    }
+    // The development-only preview runs the ordinary package build under this Node binary.
+    if (preview) previewRun(process.execPath, ['build.mjs'], app);
+    else heavy('pnpm', ['build'], app);
     const commit = execFileSync('git', ['rev-parse', 'HEAD'], {
       cwd: repo,
       encoding: 'utf8',
@@ -302,7 +411,8 @@ function build(overlay, names) {
       execFileSync('git', ['rev-parse', 'HEAD'], { cwd: overlay, encoding: 'utf8' }).trim();
     const workflow = readFileSync(join(repo, '.github/workflows/desktop.yml'), 'utf8');
     const publishedRevision = workflow.match(/desktop-consumer-build\.yml@([0-9a-f]{40})/)?.[1];
-    const qaRevision = smrtCommit || publishedRevision;
+    const qaRevision = metadata?.source.base || smrtCommit || publishedRevision;
+
     const qaVersion = readJson(join(app, 'package.json')).version;
     if (!/^[0-9a-f]{40}$/.test(qaRevision) || !/^\d+\.\d+\.\d+$/.test(qaVersion)) {
       throw new Error('Dev build requires a pinned revision and numeric desktop version');
@@ -312,7 +422,12 @@ function build(overlay, names) {
       commit,
       qaRevision,
       qaVersion,
-      ...(smrtCommit && { overlay, smrtCommit, packages: names }),
+      ...(smrtCommit && {
+        overlay,
+        smrtCommit: metadata?.source.base || smrtCommit,
+        packages: names,
+      }),
+      ...(metadata && { prepared: metadata, qaFingerprint }),
     };
   } catch (error) {
     rmSync(stage, { recursive: true, force: true });
@@ -331,14 +446,18 @@ function prune(build) {
 
 export function parseArgs(args) {
   const [action = 'status', ...options] = args;
-  if (!['start', 'refresh', 'stop', 'status', 'open'].includes(action))
-    throw new Error('Use start, refresh, stop, status, or open');
+  if (!['start', 'refresh', 'stop', 'status', 'open', 'seal-overlay'].includes(action))
+    throw new Error('Use start, refresh, stop, status, open, or seal-overlay');
   let overlay;
+  let prepared;
+  let preview = false;
   const names = [];
   let port;
   for (let index = 0; index < options.length; index++) {
     const option = options[index];
     if (option === '--overlay') overlay = realpathSync(options[++index]);
+    else if (option === '--prepared') prepared = realpathSync(options[++index]);
+    else if (option === '--dev-preview') preview = true;
     else if (option === '--package') names.push(options[++index]);
     else if (option === '--port') {
       port = Number(options[++index]);
@@ -348,15 +467,31 @@ export function parseArgs(args) {
   }
   if (!!overlay !== !!names.length)
     throw new Error('Use --overlay with one or more --package options');
-  if ((overlay || port) && !['start', 'refresh'].includes(action))
+  if (
+    (overlay || port || prepared || preview) &&
+    !['start', 'refresh', 'seal-overlay'].includes(action)
+  )
     throw new Error('Options require start or refresh');
+  if (prepared && !overlay)
+    throw new Error('Prepared artifacts require the actual SMRT source checkout');
+  if (preview && !prepared)
+    throw new Error('Development preview requires sealed prepared artifacts');
+  if (action === 'seal-overlay' && (!prepared || !overlay || port || preview))
+    throw new Error('Seal requires --overlay, --prepared and explicit --package options');
   if (names.some((name) => !Object.hasOwn(overlayPackages, name)))
     throw new Error('Unknown overlay package');
-  return { action, overlay, names, port };
+  return { action, overlay, names, port, prepared, preview };
 }
 
 async function main() {
-  const { action, overlay, names, port } = parseArgs(process.argv.slice(2));
+  const { action, overlay, names, port, prepared, preview } = parseArgs(process.argv.slice(2));
+  if (action === 'seal-overlay') {
+    const metadata = sealPrepared(overlay, prepared, names);
+    console.log(
+      `Sealed SMRT development source ${metadata.source.revision}, base ${metadata.source.base}${metadata.source.dirty ? ' (uncommitted changes)' : ''}`,
+    );
+    return;
+  }
   for (const directory of [root, builds, profile, environmentHome]) safeDirectory(directory);
   if (action === 'status') {
     const server = readOptional(statePath);
@@ -369,7 +504,7 @@ async function main() {
     const build = running ? server : readOptional(currentPath);
     if (build)
       console.log(
-        `Build: ${build.commit}${build.smrtCommit ? `, SMRT overlay ${build.smrtCommit} (${build.packages.join(', ')})` : ', published SMRT packages'}`,
+        `Build: ${build.commit}${build.smrtCommit ? `, SMRT overlay ${build.smrtCommit} (${build.packages.join(', ')})` : ', published SMRT packages'}${build.prepared ? `, prepared source ${build.prepared.source.revision}${build.prepared.source.dirty ? ' (uncommitted changes)' : ''}` : ''}`,
       );
     console.log(`Data: ${profile}\nPrivate log: ${logPath}`);
     return;
@@ -399,7 +534,10 @@ async function main() {
     const running = readOptional(statePath);
     const chosenPort = port ?? running?.port ?? previous?.port ?? defaultPort;
     if (action === 'start' && ownsProcess(running)) throw new Error('Dev server already running');
-    const candidate = action === 'start' && previous && !overlay ? previous : build(overlay, names);
+    const candidate =
+      action === 'start' && previous && !overlay
+        ? previous
+        : build(overlay, names, prepared, preview);
     await stop();
     try {
       await start(candidate, chosenPort);
