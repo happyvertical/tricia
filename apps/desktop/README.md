@@ -22,6 +22,64 @@ README. The [Desktop workflow](../../.github/workflows/desktop.yml) does this on
 `main` pushes that touch `apps/desktop` or the workflow. It builds unsigned macOS (Apple
 silicon), Linux (x64) and Windows (x64) installers and runs launch smoke tests.
 
+## Persistent local development
+
+On macOS or Linux, start the real combined desktop host with Node 26 and pnpm 11 from the
+repository root. The runner installs and builds in a private directory using the desktop lockfile
+and the normal package build. It leaves the host running after the command exits.
+
+```sh
+node apps/desktop/dev.mjs start
+node apps/desktop/dev.mjs status
+node apps/desktop/dev.mjs open
+node apps/desktop/dev.mjs refresh
+node apps/desktop/dev.mjs stop
+```
+
+Visit `http://127.0.0.1:4797` in your browser. On a fresh profile, the root leads to owner
+setup. The `open` command uses the desktop wrapper's normal authenticated owner-claim route to
+open the app from your default browser. Its per-launch capability is kept in private local state.
+`refresh` builds a new snapshot while the old host remains available, then restarts on the same
+port after the build succeeds. `start` reuses the last healthy snapshot. `stop` preserves data.
+The runner refuses to stop an unrelated process or bind to an occupied port.
+
+Each checkout has its own private `~/.local/state/tricia-dev/<checkout-id>/profile` directory.
+The fresh cookbook selects `cookbook-runtime`; the legacy runtime, when present, stays in
+`runtime`. The runner uses an isolated home and disables desktop keychain access. It does not
+inherit provider credentials. `status` prints the URL, revision, data path and private log path.
+Never share the private log or server state file.
+
+For a disposable second profile, use the same instance name for all commands and choose a
+separate port:
+
+```sh
+TRICIA_DEV_INSTANCE=qa node apps/desktop/dev.mjs start --port 4799
+TRICIA_DEV_INSTANCE=qa node apps/desktop/dev.mjs stop
+```
+
+To evaluate unpublished SMRT changes, first build the changed packages in an SMRT checkout based
+on the pinned release. Then explicitly list the changed packages. The runner copies built
+artifacts into every corresponding package instance in its private frozen installation. Its
+published package manifests and Tricia's checked-in pins and lockfile remain authoritative.
+
+```sh
+TRICIA_DEV_INSTANCE=qa node apps/desktop/dev.mjs refresh --port 4799 \
+  --overlay /absolute/path/to/smrt \
+  --package core --package template-sveltekit --package cli
+```
+
+Supported overlay packages are `core`, `template-sveltekit`, `cli`, `app-shell`, `ui`, and
+`svelte`. Build CLI after cookbook template changes because CLI embeds the generated template.
+The overlay must match the published version and export map. Refresh the QA instance first and
+verify setup, activation, and restart before running the same refresh without `TRICIA_DEV_INSTANCE`
+on the owner profile. A plain `refresh` returns to published package code. Keep profile data and
+staged code within this development directory. The release workflow always uses the published
+pins.
+
+When the integrated cookbook Local QA UI is available, open it from the account menu or press
+F3, enable QA, and use F9 to record a marker. The runner supplies the built SMRT revision and
+Tricia version for local markers.
+
 ## Pin and build the release
 
 Use the published SMRT release that contains both the runtime-composed Stock and orders template

@@ -1,0 +1,426 @@
+#!/usr/bin/env node
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash, randomBytes } from 'node:crypto';
+import { once } from 'node:events';
+import {
+  closeSync,
+  constants,
+  cpSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { homedir } from 'node:os';
+import { join, resolve, sep } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
+
+const desktop = realpathSync(fileURLToPath(new URL('./', import.meta.url)));
+const repo = resolve(desktop, '../..');
+const checkoutId = createHash('sha256').update(repo).digest('hex').slice(0, 16);
+const instance = process.env.TRICIA_DEV_INSTANCE ?? '';
+if (instance && !/^[a-z0-9][a-z0-9-]{0,31}$/.test(instance))
+  throw new Error('Invalid TRICIA_DEV_INSTANCE');
+const root = join(
+  homedir(),
+  '.local/state/tricia-dev',
+  `${checkoutId}${instance ? `-${instance}` : ''}`,
+);
+const builds = join(root, 'builds');
+const statePath = join(root, 'server.json');
+const currentPath = join(root, 'current.json');
+const lockPath = join(root, 'operation');
+const logPath = join(root, 'server.log');
+const profile = join(root, 'profile');
+const environmentHome = join(root, 'home');
+const healthRoute = '/api/_runtime/health';
+const defaultPort = 4797;
+const copyMode = { recursive: true, verbatimSymlinks: true, mode: constants.COPYFILE_FICLONE };
+
+const overlayPackages = {
+  'template-sveltekit': [
+    'dist',
+    'cookbook-template',
+    'template',
+    'index.js',
+    'template.config.js',
+    'host/InferenceSettingsPage.svelte',
+    'host/CookbookModelPage.svelte',
+  ],
+  cli: ['dist', 'bin', 'scripts', 'cookbooks'],
+  core: ['dist'],
+  ui: ['dist'],
+  svelte: ['dist'],
+  'app-shell': ['build', 'dist', 'bin'],
+};
+const sourcePackage = (name) => (['ui', 'svelte'].includes(name) ? `smrt-${name}` : name);
+const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+const readOptional = (path) => (existsSync(path) ? readJson(path) : undefined);
+const origin = (port) => `http://127.0.0.1:${port}`;
+
+function writeJson(path, value) {
+  const pending = `${path}.new`;
+  writeFileSync(pending, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
+  renameSync(pending, path);
+}
+
+function run(command, args, cwd) {
+  execFileSync(command, args, { cwd, stdio: 'inherit' });
+}
+
+function heavy(command, args, cwd) {
+  const executable = process.env.PATH?.split(sep === '\\' ? ';' : ':')
+    .map((directory) => join(directory, 'hv-heavy'))
+    .find(existsSync);
+  if (executable) run(executable, ['--local', '--', command, ...args], cwd);
+  else run(command, args, cwd);
+}
+
+function safeDirectory(directory) {
+  mkdirSync(directory, { recursive: true, mode: 0o700 });
+  if (realpathSync(directory) !== directory || (lstatSync(directory).mode & 0o077) !== 0) {
+    throw new Error(`Development directory must be private and cannot be a symlink: ${directory}`);
+  }
+}
+
+function ownsProcess(server) {
+  if (!server || !Number.isSafeInteger(server.pid) || server.pid <= 0) return false;
+  try {
+    const command = execFileSync('ps', ['-p', String(server.pid), '-o', 'command='], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    return (
+      command.includes(server.marker) && command.includes(join(server.desktop, 'build/index.js'))
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function health(port, marker) {
+  try {
+    const response = await fetch(`${origin(port)}${healthRoute}`, {
+      signal: AbortSignal.timeout(2000),
+    });
+    if (!response.ok) return false;
+    const status = await response.json();
+    return (
+      status.status === 'ready' &&
+      status.application === 'tricia' &&
+      (!marker || status.instance === marker)
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function stop() {
+  const server = readOptional(statePath);
+  if (ownsProcess(server)) {
+    process.kill(server.pid, 'SIGTERM');
+    for (let attempt = 0; attempt < 120 && ownsProcess(server); attempt++) await delay(250);
+    if (ownsProcess(server)) throw new Error('Dev server did not stop. Inspect its private log.');
+  }
+  rmSync(statePath, { force: true });
+}
+
+function launchEnvironment(port, secret, build, marker) {
+  // Do not inherit provider credentials, production SMRT settings, user keychain, or Node hooks.
+  const env = {};
+  for (const key of ['PATH', 'TMPDIR', 'LANG', 'LC_ALL', 'TZ']) {
+    if (process.env[key]) env[key] = process.env[key];
+  }
+  return {
+    ...env,
+    HOME: environmentHome,
+    XDG_STATE_HOME: join(environmentHome, 'state'),
+    XDG_DATA_HOME: join(environmentHome, 'data'),
+    XDG_CONFIG_HOME: join(environmentHome, 'config'),
+    XDG_CACHE_HOME: join(environmentHome, 'cache'),
+    NODE_ENV: 'production',
+    HOST: '127.0.0.1',
+    PORT: String(port),
+    ORIGIN: origin(port),
+    SMRT_APP_ID: 'tricia',
+    SMRT_PROCESS_INSTANCE: marker,
+    SMRT_QA_REVISION: build.qaRevision ?? '',
+    SMRT_QA_VERSION: build.qaVersion ?? '',
+    SMRT_DATA_DIR: join(profile, 'runtime'),
+    SMRT_DESKTOP_KEYCHAIN: '0',
+    SMRT_DESKTOP_OWNER_LINK_SECRET: secret,
+    SMRT_APP_SHELL_NAME: 'Tricia',
+    SMRT_APP_SHELL_THEME: 'native',
+    SMRT_APP_SHELL_ACCENT: '#1a1a1a',
+    SMRT_APP_SHELL_ACCENT_DARK: '#e6e6e6',
+    SMRT_APP_SHELL_MANUAL_DIR: build.cwd ? 'app/help' : 'help',
+  };
+}
+
+async function start(build, port) {
+  const previous = readOptional(statePath);
+  if (ownsProcess(previous))
+    throw new Error('Dev server is already running. Use status, refresh, or stop.');
+  // A successful bind probe is exclusive to our address and does not kill unrelated listeners.
+  const { createServer } = await import('node:net');
+  await new Promise((accept, reject) => {
+    const probe = createServer().once('error', reject);
+    probe.listen(port, '127.0.0.1', () => probe.close(accept));
+  });
+  const secret = randomBytes(32).toString('hex');
+  const marker = `--tricia-dev-${randomBytes(16).toString('hex')}`;
+  const path = join(build.desktop, 'build/index.js');
+  const log = openSync(logPath, 'a', 0o600);
+  try {
+    const child = spawn(build.runtime ?? process.execPath, [path, marker], {
+      detached: true,
+      stdio: ['ignore', log, log],
+      cwd: build.cwd ?? build.desktop,
+      env: launchEnvironment(port, secret, build, marker),
+    });
+    await once(child, 'spawn');
+    child.unref();
+    writeJson(statePath, { ...build, pid: child.pid, marker, port, secret, instanceHealth: true });
+  } finally {
+    closeSync(log);
+  }
+  for (let attempt = 0; attempt < 120; attempt++) {
+    if (!ownsProcess(readOptional(statePath)))
+      throw new Error(`Development host exited. See ${logPath}`);
+    if (await health(port, marker)) {
+      console.log(`Tricia dev ready at ${origin(port)}\nData: ${profile}\nPrivate log: ${logPath}`);
+      return;
+    }
+    await delay(500);
+  }
+  await stop();
+  throw new Error(`Development host did not become healthy. See ${logPath}`);
+}
+
+function packageInstances(modules, name) {
+  const store = join(modules, '.pnpm');
+  return readdirSync(store)
+    .map((entry) => join(store, entry, 'node_modules', '@happyvertical', `smrt-${name}`))
+    .filter((directory) => existsSync(directory) && lstatSync(directory).isDirectory());
+}
+
+export function applyOverlay(modules, smrt, names, pinned) {
+  for (const name of names) {
+    if (!Object.hasOwn(overlayPackages, name))
+      throw new Error(`Unsupported overlay package: ${name}`);
+    const source = join(smrt, 'packages', sourcePackage(name));
+    const manifest = readJson(join(source, 'package.json'));
+    if (manifest.name !== `@happyvertical/smrt-${name}` || manifest.version !== pinned) {
+      throw new Error(`Overlay ${name} must be from the locked ${pinned} SMRT cohort`);
+    }
+    const artifact = name === 'template-sveltekit' ? 'dist/host/generate.js' : 'dist/index.js';
+    const entry = name === 'app-shell' ? 'dist/lib/objects/index.js' : artifact;
+    if (!existsSync(join(source, entry)))
+      throw new Error(`Build SMRT ${name} before overlaying (${entry} missing)`);
+    if (name === 'cli' && !existsSync(join(source, 'dist/templates/cookbook'))) {
+      throw new Error('Build SMRT CLI after template changes to regenerate its embedded cookbook');
+    }
+    const targets = packageInstances(modules, name);
+    if (!targets.length)
+      throw new Error(`Overlay ${name} is missing from the private lockfile install`);
+    for (const target of targets) {
+      const installed = readJson(join(target, 'package.json'));
+      if (installed.version !== pinned)
+        throw new Error(`Overlay ${name} found a non-cohort instance`);
+      if (!isDeepStrictEqual(manifest.exports, installed.exports)) {
+        throw new Error(
+          `Overlay ${name} changes published exports; a new package release is required`,
+        );
+      }
+      for (const file of overlayPackages[name]) {
+        const from = join(source, file);
+        if (!existsSync(from))
+          throw new Error(`Overlay artifact missing: ${from}. Build SMRT first.`);
+        const to = join(target, file);
+        rmSync(to, { recursive: true, force: true });
+        cpSync(from, to, {
+          ...copyMode,
+          filter(path) {
+            if (lstatSync(path).isSymbolicLink())
+              throw new Error(`Overlay artifact cannot be a symlink: ${path}`);
+            return true;
+          },
+        });
+      }
+    }
+  }
+}
+
+function build(overlay, names) {
+  // Use a new build directory for each refresh. The running host and published install are untouched.
+  const stage = mkdtempSync(join(builds, 'candidate-'));
+  const app = join(stage, 'apps/desktop');
+  try {
+    mkdirSync(app, { recursive: true });
+    cpSync(join(repo, 'LICENSE'), join(stage, 'LICENSE'));
+    for (const file of [
+      'package.json',
+      'pnpm-lock.yaml',
+      'pnpm-workspace.yaml',
+      'smrt-desktop.json',
+      'smrt.cookbook.json',
+      'THIRD_PARTY_NOTICES.md',
+      'build.mjs',
+      'vite.config.js',
+      'server.js',
+      'cookbook-server.js',
+      'cookbook-host.js',
+      'src',
+      'help',
+    ])
+      cpSync(join(desktop, file), join(app, file), copyMode);
+    heavy('pnpm', ['install', '--frozen-lockfile', '--ignore-scripts'], app);
+    const modules = join(app, 'node_modules');
+    if (overlay)
+      applyOverlay(
+        modules,
+        overlay,
+        names,
+        readJson(join(app, 'package.json')).dependencies['@happyvertical/smrt-desktop'],
+      );
+    heavy('pnpm', ['build'], app);
+    const commit = execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: repo,
+      encoding: 'utf8',
+    }).trim();
+    const smrtCommit =
+      overlay &&
+      execFileSync('git', ['rev-parse', 'HEAD'], { cwd: overlay, encoding: 'utf8' }).trim();
+    const workflow = readFileSync(join(repo, '.github/workflows/desktop.yml'), 'utf8');
+    const publishedRevision = workflow.match(/desktop-consumer-build\.yml@([0-9a-f]{40})/)?.[1];
+    const qaRevision = smrtCommit || publishedRevision;
+    const qaVersion = readJson(join(app, 'package.json')).version;
+    if (!/^[0-9a-f]{40}$/.test(qaRevision) || !/^\d+\.\d+\.\d+$/.test(qaVersion)) {
+      throw new Error('Dev build requires a pinned revision and numeric desktop version');
+    }
+    return {
+      desktop: app,
+      commit,
+      qaRevision,
+      qaVersion,
+      ...(smrtCommit && { overlay, smrtCommit, packages: names }),
+    };
+  } catch (error) {
+    rmSync(stage, { recursive: true, force: true });
+    throw error;
+  }
+}
+
+function prune(build) {
+  const keep = resolve(build.desktop, '../..');
+  for (const entry of readdirSync(builds)) {
+    const candidate = join(builds, entry);
+    if (candidate !== keep && entry.startsWith('candidate-'))
+      rmSync(candidate, { recursive: true, force: true });
+  }
+}
+
+export function parseArgs(args) {
+  const [action = 'status', ...options] = args;
+  if (!['start', 'refresh', 'stop', 'status', 'open'].includes(action))
+    throw new Error('Use start, refresh, stop, status, or open');
+  let overlay;
+  const names = [];
+  let port;
+  for (let index = 0; index < options.length; index++) {
+    const option = options[index];
+    if (option === '--overlay') overlay = realpathSync(options[++index]);
+    else if (option === '--package') names.push(options[++index]);
+    else if (option === '--port') {
+      port = Number(options[++index]);
+      if (!Number.isInteger(port) || port < 1024 || port > 65535)
+        throw new Error('Port must be 1024–65535');
+    } else throw new Error(`Unknown option: ${option}`);
+  }
+  if (!!overlay !== !!names.length)
+    throw new Error('Use --overlay with one or more --package options');
+  if ((overlay || port) && !['start', 'refresh'].includes(action))
+    throw new Error('Options require start or refresh');
+  if (names.some((name) => !Object.hasOwn(overlayPackages, name)))
+    throw new Error('Unknown overlay package');
+  return { action, overlay, names, port };
+}
+
+async function main() {
+  const { action, overlay, names, port } = parseArgs(process.argv.slice(2));
+  for (const directory of [root, builds, profile, environmentHome]) safeDirectory(directory);
+  if (action === 'status') {
+    const server = readOptional(statePath);
+    const running = ownsProcess(server);
+    console.log(
+      running
+        ? `PID ${server.pid} ${origin(server.port)} (${(await health(server.port, server.instanceHealth ? server.marker : undefined)) ? 'healthy' : 'unhealthy'})`
+        : 'Stopped',
+    );
+    const build = running ? server : readOptional(currentPath);
+    if (build)
+      console.log(
+        `Build: ${build.commit}${build.smrtCommit ? `, SMRT overlay ${build.smrtCommit} (${build.packages.join(', ')})` : ', published SMRT packages'}`,
+      );
+    console.log(`Data: ${profile}\nPrivate log: ${logPath}`);
+    return;
+  }
+  if (action === 'open') {
+    const server = readOptional(statePath);
+    if (!ownsProcess(server)) throw new Error('Dev server is stopped');
+    const url = `${origin(server.port)}/api/_runtime/owner-link?launch=${server.secret}`;
+    // The wrapper uses the same claim route. Keep the generated capability out of printed output.
+    try {
+      execFileSync(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], { stdio: 'ignore' });
+    } catch {
+      throw new Error('Could not open the owner window. Check your default browser.');
+    }
+    return;
+  }
+  try {
+    mkdirSync(lockPath, { mode: 0o700 });
+  } catch {
+    throw new Error(
+      `Another dev operation holds ${lockPath}. Check the running operation before removing a stale lock.`,
+    );
+  }
+  try {
+    if (action === 'stop') return await stop();
+    const previous = readOptional(currentPath);
+    const running = readOptional(statePath);
+    const chosenPort = port ?? running?.port ?? previous?.port ?? defaultPort;
+    if (action === 'start' && ownsProcess(running)) throw new Error('Dev server already running');
+    const candidate = action === 'start' && previous && !overlay ? previous : build(overlay, names);
+    await stop();
+    try {
+      await start(candidate, chosenPort);
+    } catch (error) {
+      await stop();
+      if (previous && previous.desktop !== candidate.desktop) {
+        console.error('New build failed to start. Returning to the last healthy build.');
+        await start(previous, previous.port ?? chosenPort);
+      }
+      throw error;
+    }
+    writeJson(currentPath, { ...candidate, port: chosenPort });
+    prune(candidate);
+  } finally {
+    rmSync(lockPath, { recursive: true, force: true });
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}

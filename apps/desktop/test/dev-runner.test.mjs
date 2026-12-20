@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { applyOverlay, parseArgs } from '../dev.mjs';
+
+const version = '0.79.5';
+const manifest = { name: '@happyvertical/smrt-core', version, exports: { '.': './dist/index.js' } };
+
+function fixture(t) {
+  const root = mkdtempSync(join(tmpdir(), 'tricia-dev-overlay-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const source = join(root, 'source/packages/core');
+  const modules = join(root, 'installed/node_modules');
+  const packagePath = (suffix) =>
+    join(modules, '.pnpm', `cohort${suffix}`, 'node_modules/@happyvertical/smrt-core');
+  const targets = [packagePath('1'), packagePath('2')];
+  const original = join(root, 'published-index.js');
+  writeFileSync(original, 'published');
+  for (const target of targets) {
+    mkdirSync(join(target, 'dist'), { recursive: true });
+    writeFileSync(join(target, 'package.json'), JSON.stringify(manifest));
+    linkSync(original, join(target, 'dist/index.js'));
+  }
+  mkdirSync(join(source, 'dist'), { recursive: true });
+  writeFileSync(join(source, 'package.json'), JSON.stringify(manifest));
+  writeFileSync(join(source, 'dist/index.js'), 'development');
+  return { root, source, modules, targets, original };
+}
+
+test('overlay replaces all installed instances without modifying the published hardlink', (t) => {
+  const { root, modules, targets, original } = fixture(t);
+  applyOverlay(modules, join(root, 'source'), ['core'], version);
+  for (const target of targets) {
+    assert.equal(readFileSync(join(target, 'dist/index.js'), 'utf8'), 'development');
+    assert.deepEqual(JSON.parse(readFileSync(join(target, 'package.json'), 'utf8')), manifest);
+  }
+  assert.equal(readFileSync(original, 'utf8'), 'published');
+});
+
+test('overlay rejects unbuilt, incompatible, or unapproved packages', (t) => {
+  const { root, source, modules, original } = fixture(t);
+  const apply = (names) => applyOverlay(modules, join(root, 'source'), names, version);
+  assert.throws(() => apply(['inventory']), /Unsupported overlay/);
+  writeFileSync(join(source, 'package.json'), JSON.stringify({ ...manifest, version: '0.79.6' }));
+  assert.throws(() => apply(['core']), /locked 0.79.5/);
+  writeFileSync(join(source, 'package.json'), JSON.stringify({ ...manifest, exports: {} }));
+  assert.throws(() => apply(['core']), /changes published exports/);
+  writeFileSync(join(source, 'package.json'), JSON.stringify(manifest));
+  rmSync(join(source, 'dist/index.js'));
+  assert.throws(() => apply(['core']), /Build SMRT core/);
+  assert.equal(readFileSync(original, 'utf8'), 'published');
+});
+
+test('runner controls require an explicit local overlay and valid loopback port', () => {
+  assert.equal(parseArgs(['start', '--port', '4798']).port, 4798);
+  assert.throws(() => parseArgs(['refresh', '--port', '0']), /Port must be/);
+  assert.throws(() => parseArgs(['refresh', '--package', 'core']), /Use --overlay/);
+  assert.throws(() => parseArgs(['stop', '--port', '4798']), /Options require/);
+  assert.throws(
+    () => parseArgs(['refresh', '--overlay', '.', '--package', 'unknown']),
+    /Unknown overlay/,
+  );
+  assert.deepEqual(parseArgs(['refresh', '--overlay', '.', '--package', 'core']).names, ['core']);
+});
