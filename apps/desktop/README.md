@@ -90,7 +90,10 @@ TRICIA_DEV_INSTANCE=qa node apps/desktop/dev.mjs refresh --port 4799 \
 
 Supported overlay packages are `core`, `template-sveltekit`, `cli`, `app-shell`, `ui`, and
 `svelte`. Build CLI after cookbook template changes because CLI embeds the generated template.
-The overlay must match the published version and export map. Refresh the QA instance first and
+The overlay must match the published version and export map. A sealed prepared overlay may add
+explicit `dist/` subpath exports only when the ledger verifies the package manifest and every new
+target. Published export entries, dependencies, scripts and other package fields remain unchanged.
+Refresh the QA instance first and
 verify setup, activation, and restart before running the same refresh without `TRICIA_DEV_INSTANCE`
 on the owner profile. A plain `refresh` returns to published package code. Keep profile data and
 staged code within this development directory. The release workflow always uses the published

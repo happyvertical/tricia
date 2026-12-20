@@ -383,3 +383,90 @@ test('incomplete restoration copy cannot launch the previous host or clear recov
     /Promotion recovery is already pending/,
   );
 });
+
+test('sealed prepared overlay permits only additive exported files and replaces manifest hardlinks', (t) => {
+  const { root, source, modules, targets } = fixture(t);
+  const published = join(root, 'published-package.json');
+  writeFileSync(published, JSON.stringify(manifest));
+  for (const target of targets) {
+    rmSync(join(target, 'package.json'));
+    linkSync(published, join(target, 'package.json'));
+  }
+  const proposed = {
+    ...manifest,
+    exports: {
+      ...manifest.exports,
+      './pure': { types: './dist/pure.d.ts', import: './dist/pure.js', default: './dist/pure.js' },
+    },
+  };
+  writeFileSync(join(source, 'package.json'), JSON.stringify(proposed));
+  writeFileSync(join(source, 'dist/pure.js'), 'export const pure = true;');
+  writeFileSync(join(source, 'dist/pure.d.ts'), 'export declare const pure: boolean;');
+  const artifacts = Object.fromEntries(
+    ['package.json', 'dist/pure.js', 'dist/pure.d.ts'].map((file) => [
+      `packages/core/${file}`,
+      createHash('sha256')
+        .update(readFileSync(join(source, file)))
+        .digest('hex'),
+    ]),
+  );
+  assert.throws(
+    () => applyOverlay(modules, join(root, 'source'), ['core'], version),
+    /changes published exports/,
+  );
+  applyOverlay(modules, join(root, 'source'), ['core'], version, artifacts);
+  for (const target of targets) {
+    assert.deepEqual(JSON.parse(readFileSync(join(target, 'package.json'))), proposed);
+    assert.equal(readFileSync(join(target, 'dist/pure.js'), 'utf8'), 'export const pure = true;');
+  }
+  assert.deepEqual(JSON.parse(readFileSync(published)), manifest);
+});
+
+test('sealed additive overlay rejects modified published exports or metadata and unsealed or escaping files', (t) => {
+  const { root, source, modules } = fixture(t);
+  writeFileSync(join(source, 'dist/pure.js'), 'export const pure = true;');
+  const proposed = { ...manifest, exports: { ...manifest.exports, './pure': './dist/pure.js' } };
+  function apply(value, files = ['package.json', 'dist/pure.js']) {
+    writeFileSync(join(source, 'package.json'), JSON.stringify(value));
+    const artifacts = Object.fromEntries(
+      files.map((file) => [
+        `packages/core/${file}`,
+        createHash('sha256')
+          .update(readFileSync(join(source, file)))
+          .digest('hex'),
+      ]),
+    );
+    return applyOverlay(modules, join(root, 'source'), ['core'], version, artifacts);
+  }
+  assert.throws(() => apply({ ...proposed, version: '0.79.6' }), /locked 0.79.5/);
+  assert.throws(
+    () => apply({ ...proposed, dependencies: { new: '*' } }),
+    /changes published package metadata/,
+  );
+  assert.throws(
+    () => apply({ ...proposed, scripts: { install: 'unsafe' } }),
+    /changes published package metadata/,
+  );
+  assert.throws(
+    () => apply({ ...proposed, exports: { ...proposed.exports, '.': './dist/pure.js' } }),
+    /changes published exports/,
+  );
+  assert.throws(
+    () => apply({ ...proposed, exports: { './pure': './dist/pure.js' } }),
+    /changes published exports/,
+  );
+  assert.throws(
+    () =>
+      apply({ ...proposed, exports: { ...manifest.exports, './pure': './dist/../package.json' } }),
+    /changes published exports/,
+  );
+  assert.throws(
+    () => apply({ ...proposed, exports: { ...manifest.exports, './pure': './dist/missing.js' } }),
+    /missing, escaping, or not sealed/,
+  );
+  assert.throws(() => apply(proposed, ['package.json']), /missing, escaping, or not sealed/);
+  assert.throws(() => apply(proposed, ['dist/pure.js']), /missing, escaping, or not sealed/);
+  rmSync(join(source, 'dist/pure.js'));
+  symlinkSync('../package.json', join(source, 'dist/pure.js'));
+  assert.throws(() => apply(proposed), /missing, escaping, or not sealed/);
+});

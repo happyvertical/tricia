@@ -222,7 +222,84 @@ function packageInstances(modules, name) {
     .filter((directory) => existsSync(directory) && lstatSync(directory).isDirectory());
 }
 
-export function applyOverlay(modules, smrt, names, pinned) {
+function explicitPath(path) {
+  return (
+    typeof path === 'string' &&
+    path.startsWith('./') &&
+    path
+      .slice(2)
+      .split('/')
+      .every((part) => /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(part) && part !== '.' && part !== '..')
+  );
+}
+
+function exportTargets(value) {
+  if (typeof value === 'string') return [value];
+  if (!value || typeof value !== 'object' || Array.isArray(value) || !Object.keys(value).length) {
+    throw new Error('Prepared additive export must use explicit built file targets');
+  }
+  return Object.values(value).flatMap(exportTargets);
+}
+
+function verifyExportFile(directory, file, expected) {
+  const path = join(directory, file);
+  if (
+    !/^[0-9a-f]{64}$/.test(expected ?? '') ||
+    !existsSync(path) ||
+    !lstatSync(path).isFile() ||
+    realpathSync(path) !== join(realpathSync(directory), file) ||
+    createHash('sha256').update(readFileSync(path)).digest('hex') !== expected
+  ) {
+    throw new Error(`Prepared additive export file is missing, escaping, or not sealed: ${file}`);
+  }
+}
+
+function additiveExportFiles(name, source, manifest, installed, artifacts) {
+  const { exports: proposed, ...proposedMetadata } = manifest;
+  const { exports: published, ...publishedMetadata } = installed;
+  if (artifacts && !isDeepStrictEqual(proposedMetadata, publishedMetadata)) {
+    throw new Error(`Prepared overlay ${name} changes published package metadata`);
+  }
+  if (isDeepStrictEqual(proposed, published)) return [];
+  const exportsChanged = () =>
+    new Error(
+      `Overlay ${name} changes published exports; only sealed additive subpaths are supported`,
+    );
+  if (
+    !artifacts ||
+    !published ||
+    typeof published !== 'object' ||
+    Array.isArray(published) ||
+    !proposed ||
+    typeof proposed !== 'object' ||
+    Array.isArray(proposed) ||
+    Object.entries(published).some(
+      ([key, value]) => !Object.hasOwn(proposed, key) || !isDeepStrictEqual(value, proposed[key]),
+    )
+  ) {
+    throw exportsChanged();
+  }
+  verifyExportFile(
+    source,
+    'package.json',
+    artifacts[`packages/${sourcePackage(name)}/package.json`],
+  );
+  const files = new Set();
+  for (const [key, value] of Object.entries(proposed)) {
+    if (Object.hasOwn(published, key)) continue;
+    if (!explicitPath(key)) throw exportsChanged();
+    for (const target of exportTargets(value)) {
+      if (!explicitPath(target) || !target.startsWith('./dist/')) throw exportsChanged();
+      const file = target.slice(2);
+      verifyExportFile(source, file, artifacts[`packages/${sourcePackage(name)}/${file}`]);
+      files.add(file);
+    }
+  }
+  if (!files.size) throw exportsChanged();
+  return [...files];
+}
+
+export function applyOverlay(modules, smrt, names, pinned, exportArtifacts) {
   for (const name of names) {
     if (!Object.hasOwn(overlayPackages, name))
       throw new Error(`Unsupported overlay package: ${name}`);
@@ -243,13 +320,9 @@ export function applyOverlay(modules, smrt, names, pinned) {
       throw new Error(`Overlay ${name} is missing from the private lockfile install`);
     for (const target of targets) {
       const installed = readJson(join(target, 'package.json'));
-      if (installed.version !== pinned)
+      if (installed.name !== manifest.name || installed.version !== pinned)
         throw new Error(`Overlay ${name} found a non-cohort instance`);
-      if (!isDeepStrictEqual(manifest.exports, installed.exports)) {
-        throw new Error(
-          `Overlay ${name} changes published exports; a new package release is required`,
-        );
-      }
+      const exported = additiveExportFiles(name, source, manifest, installed, exportArtifacts);
       for (const file of overlayPackages[name]) {
         const from = join(source, file);
         if (!existsSync(from))
@@ -264,6 +337,16 @@ export function applyOverlay(modules, smrt, names, pinned) {
             return true;
           },
         });
+      }
+      if (exported.length) {
+        for (const file of exported)
+          verifyExportFile(
+            target,
+            file,
+            exportArtifacts[`packages/${sourcePackage(name)}/${file}`],
+          );
+        // Replace the private manifest inode instead of modifying the registry hardlink.
+        writeJson(join(target, 'package.json'), { ...installed, exports: manifest.exports });
       }
     }
   }
@@ -455,12 +538,20 @@ function build(overlay, names, prepared, preview) {
       throw new Error('Prepared manifest changed during verification');
     const preparedFingerprint = sealed && createHash('sha256').update(sealed).digest('hex');
     const modules = join(app, 'node_modules');
+    let exportArtifacts;
+    if (metadata?.provenance) {
+      const ledger = readFileSync(join(prepared, 'catalog-provenance.json'));
+      if (createHash('sha256').update(ledger).digest('hex') !== metadata.provenance)
+        throw new Error('Prepared provenance changed during verification');
+      exportArtifacts = JSON.parse(ledger).artifact_sha256;
+    }
     if (overlay)
       applyOverlay(
         modules,
         prepared || overlay,
         names,
         readJson(join(app, 'package.json')).dependencies['@happyvertical/smrt-desktop'],
+        exportArtifacts,
       );
     if (prepared && !isDeepStrictEqual(metadata.packages, preparedDigests(prepared, names))) {
       throw new Error('Prepared development artifacts changed during copying');
