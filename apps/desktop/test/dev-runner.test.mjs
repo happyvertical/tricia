@@ -90,7 +90,10 @@ test('runner controls require an explicit local overlay and valid loopback port'
     () => parseArgs(['refresh', '--overlay', '.', '--package', 'unknown']),
     /Unknown overlay/,
   );
-  assert.deepEqual(parseArgs(['refresh', '--overlay', '.', '--package', 'core']).names, ['core']);
+  assert.deepEqual(
+    parseArgs(['refresh', '--overlay', '.', '--package', 'core', '--package', 'chat']).names,
+    ['core', 'chat'],
+  );
 });
 
 test('prepared preview seals exact artifact contents and dirty source changes', (t) => {

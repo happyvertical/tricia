@@ -88,8 +88,8 @@ TRICIA_DEV_INSTANCE=qa node apps/desktop/dev.mjs refresh --port 4799 \
   --package core --package template-sveltekit --package cli
 ```
 
-Supported overlay packages are `core`, `template-sveltekit`, `cli`, `app-shell`, `ui`, and
-`svelte`. Build CLI after cookbook template changes because CLI embeds the generated template.
+Supported overlay packages are `core`, `template-sveltekit`, `cli`, `chat`, `app-shell`, `ui`,
+and `svelte`. Build CLI after cookbook template changes because CLI embeds the generated template.
 The overlay must match the published version and export map. A sealed prepared overlay may add
 explicit `dist/` subpath exports only when the ledger verifies the package manifest and every new
 target. Published export entries, dependencies, scripts and other package fields remain unchanged.

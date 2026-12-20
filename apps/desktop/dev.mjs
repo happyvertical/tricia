@@ -57,6 +57,7 @@ const overlayPackages = {
     'host/CookbookModelPage.svelte',
   ],
   cli: ['dist', 'bin', 'scripts', 'cookbooks'],
+  chat: ['dist'],
   core: ['dist'],
   ui: ['dist'],
   svelte: ['dist'],
