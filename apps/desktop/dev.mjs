@@ -13,13 +13,14 @@ import {
   openSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   realpathSync,
   renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, resolve, sep } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -30,11 +31,9 @@ const checkoutId = createHash('sha256').update(repo).digest('hex').slice(0, 16);
 const instance = process.env.TRICIA_DEV_INSTANCE ?? '';
 if (instance && !/^[a-z0-9][a-z0-9-]{0,31}$/.test(instance))
   throw new Error('Invalid TRICIA_DEV_INSTANCE');
-const root = join(
-  homedir(),
-  '.local/state/tricia-dev',
-  `${checkoutId}${instance ? `-${instance}` : ''}`,
-);
+const instanceRoot = (name) =>
+  join(homedir(), '.local/state/tricia-dev', `${checkoutId}${name ? `-${name}` : ''}`);
+const root = instanceRoot(instance);
 const builds = join(root, 'builds');
 const statePath = join(root, 'server.json');
 const currentPath = join(root, 'current.json');
@@ -269,7 +268,7 @@ export function applyOverlay(modules, smrt, names, pinned) {
   }
 }
 
-function artifactDigest(directory, paths) {
+function artifactDigest(directory, paths, allowRelativeLinks = false) {
   const hash = createHash('sha256');
   function visit(file) {
     const path = join(directory, file);
@@ -281,6 +280,13 @@ function artifactDigest(directory, paths) {
       hash.update(
         JSON.stringify([file, createHash('sha256').update(readFileSync(path)).digest('hex')]),
       );
+    } else if (allowRelativeLinks && stat.isSymbolicLink()) {
+      const target = readlinkSync(path);
+      const local = relative(directory, resolve(dirname(path), target));
+      if (isAbsolute(target) || local === '..' || local.startsWith(`..${sep}`)) {
+        throw new Error(`Snapshot symlink escapes its private build: ${path}`);
+      }
+      hash.update(JSON.stringify([file, 'symlink', target]));
     } else {
       throw new Error(`Artifact must contain ordinary files and directories: ${path}`);
     }
@@ -435,6 +441,64 @@ function build(overlay, names, prepared, preview) {
   }
 }
 
+export function copyBuildSnapshot(source, destination) {
+  const digest = artifactDigest(source, ['.'], true);
+  cpSync(source, destination, copyMode);
+  if (
+    digest !== artifactDigest(destination, ['.'], true) ||
+    digest !== artifactDigest(source, ['.'], true)
+  ) {
+    throw new Error('QA build changed during snapshot copying');
+  }
+  return digest;
+}
+
+async function promoteFrom(sourceInstance) {
+  const sourceRoot = instanceRoot(sourceInstance);
+  const sourceLock = join(sourceRoot, 'operation');
+  const sourceBuilds = join(sourceRoot, 'builds');
+  safeDirectory(sourceRoot);
+  try {
+    mkdirSync(sourceLock, { mode: 0o700 });
+  } catch {
+    throw new Error('Source instance has an active development operation');
+  }
+  let stage;
+  try {
+    const build = readJson(join(sourceRoot, 'current.json'));
+    const server = readJson(join(sourceRoot, 'server.json'));
+    const sourceStage = resolve(build.desktop, '../..');
+    if (
+      dirname(sourceStage) !== sourceBuilds ||
+      realpathSync(sourceStage) !== sourceStage ||
+      !sourceStage.startsWith(join(sourceBuilds, 'candidate-')) ||
+      build.desktop !== join(sourceStage, 'apps/desktop') ||
+      build.desktop !== server.desktop ||
+      build.qaFingerprint !== server.qaFingerprint ||
+      build.commit !== server.commit ||
+      !ownsProcess(server) ||
+      !(await health(server.port, server.marker))
+    ) {
+      throw new Error(
+        'Only the currently healthy, QA-tested private source snapshot can be promoted',
+      );
+    }
+    stage = mkdtempSync(join(builds, 'candidate-'));
+    const digest = copyBuildSnapshot(sourceStage, stage);
+    return {
+      ...build,
+      desktop: join(stage, 'apps/desktop'),
+      promotedFrom: sourceInstance,
+      snapshotDigest: digest,
+    };
+  } catch (error) {
+    if (stage) rmSync(stage, { recursive: true, force: true });
+    throw error;
+  } finally {
+    rmSync(sourceLock, { recursive: true, force: true });
+  }
+}
+
 function prune(build) {
   const keep = resolve(build.desktop, '../..');
   for (const entry of readdirSync(builds)) {
@@ -446,11 +510,12 @@ function prune(build) {
 
 export function parseArgs(args) {
   const [action = 'status', ...options] = args;
-  if (!['start', 'refresh', 'stop', 'status', 'open', 'seal-overlay'].includes(action))
-    throw new Error('Use start, refresh, stop, status, open, or seal-overlay');
+  if (!['start', 'refresh', 'stop', 'status', 'open', 'seal-overlay', 'promote'].includes(action))
+    throw new Error('Use start, refresh, stop, status, open, seal-overlay, or promote');
   let overlay;
   let prepared;
   let preview = false;
+  let fromInstance;
   const names = [];
   let port;
   for (let index = 0; index < options.length; index++) {
@@ -458,6 +523,7 @@ export function parseArgs(args) {
     if (option === '--overlay') overlay = realpathSync(options[++index]);
     else if (option === '--prepared') prepared = realpathSync(options[++index]);
     else if (option === '--dev-preview') preview = true;
+    else if (option === '--from-instance') fromInstance = options[++index];
     else if (option === '--package') names.push(options[++index]);
     else if (option === '--port') {
       port = Number(options[++index]);
@@ -480,11 +546,21 @@ export function parseArgs(args) {
     throw new Error('Seal requires --overlay, --prepared and explicit --package options');
   if (names.some((name) => !Object.hasOwn(overlayPackages, name)))
     throw new Error('Unknown overlay package');
-  return { action, overlay, names, port, prepared, preview };
+  if (action === 'promote') {
+    if (
+      !fromInstance ||
+      !/^[a-z0-9][a-z0-9-]{0,31}$/.test(fromInstance) ||
+      fromInstance === instance
+    )
+      throw new Error('Promotion requires a different named --from-instance');
+  } else if (fromInstance) throw new Error('--from-instance requires promote');
+  return { action, overlay, names, port, prepared, preview, fromInstance };
 }
 
 async function main() {
-  const { action, overlay, names, port, prepared, preview } = parseArgs(process.argv.slice(2));
+  const { action, overlay, names, port, prepared, preview, fromInstance } = parseArgs(
+    process.argv.slice(2),
+  );
   if (action === 'seal-overlay') {
     const metadata = sealPrepared(overlay, prepared, names);
     console.log(
@@ -535,21 +611,31 @@ async function main() {
     const chosenPort = port ?? running?.port ?? previous?.port ?? defaultPort;
     if (action === 'start' && ownsProcess(running)) throw new Error('Dev server already running');
     const candidate =
-      action === 'start' && previous && !overlay
-        ? previous
-        : build(overlay, names, prepared, preview);
+      action === 'promote'
+        ? await promoteFrom(fromInstance)
+        : action === 'start' && previous && !overlay
+          ? previous
+          : build(overlay, names, prepared, preview);
     await stop();
+    let backup;
     try {
+      if (action === 'promote') {
+        backup = mkdtempSync(join(root, 'before-promotion-'));
+        cpSync(profile, join(backup, 'profile'), copyMode);
+        cpSync(environmentHome, join(backup, 'home'), copyMode);
+      }
       await start(candidate, chosenPort);
+      writeJson(currentPath, { ...candidate, port: chosenPort });
     } catch (error) {
       await stop();
+      if (backup) console.error(`Pre-promotion data retained for recovery: ${backup}`);
       if (previous && previous.desktop !== candidate.desktop) {
         console.error('New build failed to start. Returning to the last healthy build.');
         await start(previous, previous.port ?? chosenPort);
       }
       throw error;
     }
-    writeJson(currentPath, { ...candidate, port: chosenPort });
+    if (backup) rmSync(backup, { recursive: true, force: true });
     prune(candidate);
   } finally {
     rmSync(lockPath, { recursive: true, force: true });

@@ -95,7 +95,11 @@ The explicit `--dev-preview` builds the isolated preview with limited local conc
 fresh frozen installation. Full documented release validation still runs independently. The
 runner reports an uncommitted source fingerprint for a dirty preview. QA markers preserve the
 base SMRT commit, the desktop version, and the SHA-256 of the sealed preview artifact manifest.
-Refresh the owner instance only after the disposable instance has passed UI verification.
+After the disposable instance has passed UI verification, promote its exact healthy build to the
+owner instance with `node apps/desktop/dev.mjs promote --from-instance qa`. The runner copies and
+checks the build snapshot before stopping the owner process. It retains the owner port and profile,
+keeps QA running, and retries the preceding build if the promoted host fails health checks. A private
+pre-promotion data copy is retained for recovery if startup fails.
 
 When the integrated cookbook Local QA UI is available, open it from the account menu or press
 F3, enable QA, and use F9 to record a marker. The runner supplies the built SMRT revision and

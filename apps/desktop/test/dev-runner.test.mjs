@@ -1,10 +1,24 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  linkSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { applyOverlay, parseArgs, sealPrepared, verifyPrepared } from '../dev.mjs';
+import {
+  applyOverlay,
+  copyBuildSnapshot,
+  parseArgs,
+  sealPrepared,
+  verifyPrepared,
+} from '../dev.mjs';
 
 const version = '0.79.5';
 const manifest = { name: '@happyvertical/smrt-core', version, exports: { '.': './dist/index.js' } };
@@ -96,4 +110,22 @@ test('prepared preview seals exact artifact contents and dirty source changes', 
   sealPrepared(checkout, prepared, names);
   writeFileSync(join(checkout, 'untracked.ts'), 'new source');
   assert.throws(() => verifyPrepared(checkout, prepared, names), /changed after sealing/);
+});
+
+test('promotion copies an exact build snapshot and rejects links outside it', (t) => {
+  const { root } = fixture(t);
+  const source = join(root, 'build-snapshot');
+  const destination = join(root, 'promotion');
+  mkdirSync(source);
+  mkdirSync(destination);
+  writeFileSync(join(source, 'build.js'), 'development build');
+  symlinkSync('build.js', join(source, 'entry.js'));
+  assert.match(copyBuildSnapshot(source, destination), /^[0-9a-f]{64}$/);
+  assert.equal(readFileSync(join(destination, 'entry.js'), 'utf8'), 'development build');
+  writeFileSync(join(destination, 'build.js'), 'owner snapshot');
+  assert.equal(readFileSync(join(source, 'entry.js'), 'utf8'), 'development build');
+  symlinkSync('../published-index.js', join(source, 'escape.js'));
+  assert.throws(() => copyBuildSnapshot(source, destination), /escapes its private build/);
+  assert.equal(parseArgs(['promote', '--from-instance', 'qa']).fromInstance, 'qa');
+  assert.throws(() => parseArgs(['promote']), /different named/);
 });
