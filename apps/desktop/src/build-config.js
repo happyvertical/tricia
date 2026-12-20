@@ -37,3 +37,45 @@ export function resolveCookbookManifests(desktop, resolveExport) {
   }
   return manifests;
 }
+
+// Recipe providers used by the Planner library and the Stock and orders cookbook.
+// The stock-only CLI scaffold does not declare providers used by other choices.
+const cookbookProviders = [
+  'commerce',
+  'events',
+  'expenses',
+  'inventory',
+  'ledgers',
+  'products',
+  'profiles',
+  'projects',
+  'reports',
+  'timesheets',
+].map((name) => `@happyvertical/smrt-${name}`);
+
+export function includeCookbookProviders(project, desktop, manifests) {
+  const load = (file) => JSON.parse(readFileSync(file, 'utf8'));
+  const { dependencies: locked } = load(join(desktop, 'package.json'));
+  const byPackage = new Map(
+    manifests.map(load).map((manifest) => [manifest.packageName, manifest]),
+  );
+  const dependencies = { ...project.dependencies };
+  const providers = new Set(cookbookProviders);
+  const version = locked['@happyvertical/smrt-desktop'];
+  for (const name of providers) {
+    const manifest = byPackage.get(name);
+    if (
+      !manifest ||
+      !locked[name] ||
+      locked[name] !== version ||
+      manifest.packageVersion !== version
+    ) {
+      throw new Error(
+        `The cookbook provider ${name} must have a public manifest in the locked SMRT cohort`,
+      );
+    }
+    dependencies[name] = locked[name];
+    for (const dependency of manifest.smrtDependencies ?? []) providers.add(dependency);
+  }
+  return { ...project, dependencies };
+}

@@ -1,8 +1,17 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import {
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { resolveCookbookManifests } from '../src/build-config.js';
+import { includeCookbookProviders, resolveCookbookManifests } from '../src/build-config.js';
 
 const desktop = fileURLToPath(new URL('../', import.meta.url));
 const readJson = (source) => JSON.parse(readFileSync(source, 'utf8'));
@@ -35,9 +44,41 @@ const mvpRecipes = [
   'timesheets.time-entries',
 ];
 
-test('the frozen desktop package exposes every MVP recipe and its model providers', () => {
+test('the generated cookbook host registers every MVP recipe and its model providers', async (t) => {
   const { dependencies } = readJson(new URL('../package.json', import.meta.url));
-  const manifests = resolveCookbookManifests(desktop, import.meta.resolve).map(readJson);
+  const exported = resolveCookbookManifests(desktop, import.meta.resolve);
+  const scaffold = {
+    dependencies: {
+      '@happyvertical/smrt-commerce': dependencies['@happyvertical/smrt-commerce'],
+      '@happyvertical/sql': dependencies['@happyvertical/sql'],
+    },
+  };
+  const generated = includeCookbookProviders(scaffold, desktop, exported);
+  assert.equal(
+    generated.dependencies['@happyvertical/sql'],
+    scaffold.dependencies['@happyvertical/sql'],
+  );
+  assert.throws(
+    () =>
+      includeCookbookProviders(
+        scaffold,
+        desktop,
+        exported.filter((file) => readJson(file).packageName !== '@happyvertical/smrt-places'),
+      ),
+    /provider @happyvertical\/smrt-places must have a public manifest/,
+  );
+  const project = mkdtempSync(join(realpathSync(tmpdir()), 'tricia-cookbook-catalog-'));
+  t.after(() => rmSync(project, { recursive: true, force: true }));
+  symlinkSync(join(desktop, 'node_modules'), join(project, 'node_modules'), 'junction');
+  writeFileSync(join(project, 'package.json'), JSON.stringify(scaffold));
+  const { readInstalledManifests } = await import('@happyvertical/smrt-svelte/cookbook/server');
+  const baseline = await readInstalledManifests(project);
+  assert.equal(
+    baseline.some((manifest) => manifest.packageName === '@happyvertical/smrt-events'),
+    false,
+  );
+  writeFileSync(join(project, 'package.json'), JSON.stringify(generated));
+  const manifests = await readInstalledManifests(project);
   const byPackage = new Map(manifests.map((manifest) => [manifest.packageName, manifest]));
   const byRecipe = new Map(
     manifests.flatMap((manifest) =>
@@ -68,7 +109,11 @@ test('the frozen desktop package exposes every MVP recipe and its model provider
   for (const name of requiredPackages) {
     const manifest = byPackage.get(name);
     assert.ok(manifest, `Missing public manifest for provider ${name}`);
-    assert.equal(dependencies[name], dependencies['@happyvertical/smrt-desktop'], `${name} cohort`);
+    assert.equal(
+      generated.dependencies[name],
+      dependencies['@happyvertical/smrt-desktop'],
+      `${name} registered cohort`,
+    );
     assert.equal(manifest.packageVersion, dependencies[name], `${name} installed version`);
     for (const dependency of manifest.smrtDependencies ?? []) requiredPackages.add(dependency);
   }

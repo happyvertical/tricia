@@ -13,7 +13,11 @@ import {
 import { tmpdir } from 'node:os';
 import { join, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cookbookEnabled, resolveCookbookManifests } from './src/build-config.js';
+import {
+  cookbookEnabled,
+  includeCookbookProviders,
+  resolveCookbookManifests,
+} from './src/build-config.js';
 
 const desktop = fileURLToPath(new URL('./', import.meta.url));
 const modules = join(desktop, 'node_modules');
@@ -73,7 +77,7 @@ function buildCookbook(project, env) {
     env,
   );
   const manifestPath = join(project, 'package.json');
-  const manifest = readJson(manifestPath);
+  const manifest = includeCookbookProviders(readJson(manifestPath), desktop, manifests);
   requireLockedDependencies(manifest);
   writeFileSync(
     manifestPath,
