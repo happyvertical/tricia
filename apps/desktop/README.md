@@ -157,14 +157,27 @@ owner-link secret, loopback `HOST`/`ORIGIN` and absolute `SMRT_DATA_DIR` the run
 The managed model control then registers and passes SMRT's own desktop-origin check. It is still
 viewed in a browser. It is not the native window, the signed app, or the wrapper's supervisor.
 
+The overlay must be sealed first, and all eight packages are overlaid. A plain boot does not
+create the file key store (`.smrt-keys-cookbook-runtime`); SMRT creates the key lazily when the
+first browser session is established, so `start --desktop` straight after `refresh` is refused.
+Establish a session once in plain mode, then stop and relaunch:
+
 ```sh
-# First launch without the mode creates the profile and its private file key store.
-TRICIA_DEV_INSTANCE=desk node apps/desktop/dev.mjs refresh --port 4802 --dev-preview \
+node apps/desktop/dev.mjs seal-overlay --overlay /absolute/path/to/smrt \
+  --prepared /absolute/path/to/artifacts \
+  --package core --package template-sveltekit --package cli --package svelte --package chat \
+  --package app-shell --package desktop --package ui
+export TRICIA_DEV_INSTANCE=desk
+node apps/desktop/dev.mjs refresh --port 4802 --dev-preview \
   --overlay /absolute/path/to/smrt --prepared /absolute/path/to/artifacts \
   --package core --package template-sveltekit --package cli --package svelte --package chat \
-  --package app-shell --package desktop
-TRICIA_DEV_INSTANCE=desk node apps/desktop/dev.mjs stop
-TRICIA_DEV_INSTANCE=desk node apps/desktop/dev.mjs start --desktop
+  --package app-shell --package desktop --package ui
+node apps/desktop/dev.mjs start        # plain boot (refresh already starts it; skip if running)
+node apps/desktop/dev.mjs access       # then open the printed broker URL and request access
+node apps/desktop/dev.mjs approve-access <code>
+# In the browser: Continue after approval, then Open Tricia once.
+node apps/desktop/dev.mjs stop
+node apps/desktop/dev.mjs start --desktop
 ```
 
 Limits:
@@ -178,9 +191,15 @@ Limits:
   file custody. A plain file copy of another profile is refused by SMRT installation custody;
   start a fresh instance once without the mode instead.
 - The published SMRT 0.79.8 has no managed model export, so the mode needs a compatible overlay.
-- Nothing installs the llama.cpp runtime. Place the pinned, verified release files in
-  `<profile>/cookbook-runtime/llama-runtime`. The model stays unavailable on hosts that SMRT has
-  not qualified.
+- Nothing installs the llama.cpp runtime. The runner sets `SMRT_DATA_DIR=<profile>/runtime`, but
+  `cookbook-server.js` then calls `selectDesktopProfile`, which re-points `SMRT_DATA_DIR` at
+  `<profile>/cookbook-runtime` before the cookbook host registers the managed model. SMRT reads the
+  binaries from `<SMRT_DATA_DIR>/llama-runtime` (`smrt-desktop/src/managed-local-model/control.ts`
+  L348), so place the pinned, verified release files in `<profile>/cookbook-runtime/llama-runtime`.
+  Do not place anything under `<profile>/runtime`: once the profile marker says `new`, a non-empty
+  legacy root makes the selector throw `selection-conflict` and the host will not start. Files
+  under `cookbook-runtime` do not affect profile selection, which is decided by the marker and the
+  legacy root. The model stays unavailable on hosts that SMRT has not qualified.
 
 ## Pin and build the release
 

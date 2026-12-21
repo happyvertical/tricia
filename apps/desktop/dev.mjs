@@ -170,8 +170,10 @@ export function assertFileKeyCustody(profileDirectory) {
   if (!used.length || sealed.length || missing.length) {
     throw new Error(
       'Desktop mode needs a profile whose secrets key is already in its private file store and ' +
-        'which has no keychain-sealed items, so the OS keychain is never used. Start this ' +
-        'instance once without --desktop, stop it, then start it with --desktop.',
+        'which has no keychain-sealed items, so the OS keychain is never used. A plain boot does ' +
+        'not create that key; it appears only once a browser session exists. Next: start this ' +
+        'instance without --desktop, run `access`, approve it with `approve-access <code>`, ' +
+        'open the app once, run `stop`, then run `start --desktop`.',
     );
   }
 }

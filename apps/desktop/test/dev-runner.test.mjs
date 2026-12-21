@@ -579,7 +579,10 @@ test('desktop mode requires existing file key custody so the OS keychain is neve
     mkdirSync(join(profile, directory), { recursive: true });
     writeFileSync(join(profile, directory, 'item'), 'x');
   };
-  assert.throws(() => assertFileKeyCustody(profile), /OS keychain is never used/);
+  assert.throws(
+    () => assertFileKeyCustody(profile),
+    /OS keychain is never used.*`access`.*`approve-access <code>`.*open the app once.*`stop`.*`start --desktop`/s,
+  );
   writeFileSync(join(profile, '.runtime-profile-v1.json'), '{}');
   mkdirSync(join(profile, 'runtime'));
   writeFileSync(join(profile, 'runtime/.marker'), 'x');
