@@ -145,7 +145,7 @@ The native desktop sidecar registers the managed model surface after choosing th
 profile and before loading either host. The SMRT Desktop package owns the model catalog,
 platform qualification, runtime paths, and lifecycle. Tricia supplies the pinned SDK verified
 transfer implementation. The planned Qwen3.5-4B candidate is informational and requires separate
-qualification. The published SMRT 0.79.5 build predates the managed model export and continues to
+qualification. The published SMRT 0.79.8 build predates the managed model export and continues to
 launch both profiles. With the compatible SMRT export, browser development displays the planned
 candidate without registering native controls or loading the downloader.
 

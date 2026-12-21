@@ -29,7 +29,7 @@ import {
   verifyPrepared,
 } from '../dev.mjs';
 
-const version = '0.79.5';
+const version = '0.79.8';
 const manifest = { name: '@happyvertical/smrt-core', version, exports: { '.': './dist/index.js' } };
 
 function fixture(t) {
@@ -67,8 +67,8 @@ test('overlay rejects unbuilt, incompatible, or unapproved packages', (t) => {
   const { root, source, modules, original } = fixture(t);
   const apply = (names) => applyOverlay(modules, join(root, 'source'), names, version);
   assert.throws(() => apply(['inventory']), /Unsupported overlay/);
-  writeFileSync(join(source, 'package.json'), JSON.stringify({ ...manifest, version: '0.79.6' }));
-  assert.throws(() => apply(['core']), /locked 0.79.5/);
+  writeFileSync(join(source, 'package.json'), JSON.stringify({ ...manifest, version: '0.79.9' }));
+  assert.throws(() => apply(['core']), /locked 0.79.8/);
   writeFileSync(join(source, 'package.json'), JSON.stringify({ ...manifest, exports: {} }));
   assert.throws(() => apply(['core']), /changes published exports/);
   writeFileSync(join(source, 'package.json'), JSON.stringify(manifest));
@@ -451,7 +451,7 @@ test('sealed additive overlay rejects modified published exports or metadata and
     );
     return applyOverlay(modules, join(root, 'source'), ['core'], version, artifacts);
   }
-  assert.throws(() => apply({ ...proposed, version: '0.79.6' }), /locked 0.79.5/);
+  assert.throws(() => apply({ ...proposed, version: '0.79.9' }), /locked 0.79.8/);
   assert.throws(
     () => apply({ ...proposed, dependencies: { new: '*' } }),
     /changes published package metadata/,
