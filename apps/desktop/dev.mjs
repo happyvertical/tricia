@@ -32,7 +32,7 @@ const checkoutId = createHash('sha256').update(repo).digest('hex').slice(0, 16);
 const instance = process.env.TRICIA_DEV_INSTANCE ?? '';
 if (instance && !/^[a-z0-9][a-z0-9-]{0,31}$/.test(instance))
   throw new Error('Invalid TRICIA_DEV_INSTANCE');
-const instanceRoot = (name) =>
+export const instanceRoot = (name) =>
   join(homedir(), '.local/state/tricia-dev', `${checkoutId}${name ? `-${name}` : ''}`);
 const root = instanceRoot(instance);
 const builds = join(root, 'builds');
@@ -69,6 +69,10 @@ const sourcePackage = (name) =>
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const readOptional = (path) => (existsSync(path) ? readJson(path) : undefined);
 const origin = (port) => `http://127.0.0.1:${port}`;
+const desktopModeLine =
+  'Mode: desktop (wrapper-equivalent sidecar environment, SMRT_DESKTOP_KEYCHAIN=1; browser only, not the native window)';
+// Launch mode is chosen per invocation and never inherited from a stored build record.
+export const withoutLaunchMode = ({ desktopMode, ...build }) => build;
 
 function writeJson(path, value) {
   const pending = `${path}.new`;
@@ -145,7 +149,34 @@ async function stop() {
   rmSync(statePath, { force: true });
 }
 
-function launchEnvironment(port, secret, build, marker) {
+// Data roots the desktop profile selector may choose (legacy `runtime`, cookbook `cookbook-runtime`).
+const desktopDataRoots = ['runtime', 'cookbook-runtime'];
+const entries = (directory) => (existsSync(directory) ? readdirSync(directory) : []);
+// SMRT treats a data root with any entry as existing, and a key store with a non-dot item as holding keys.
+const hasItems = (directory) => entries(directory).some((name) => !name.startsWith('.'));
+
+/**
+ * Desktop mode sets SMRT_DESKTOP_KEYCHAIN=1, which makes SMRT's vault key store use the OS
+ * keychain service `smrt-vault.tricia` (the real product's) unless the data root already has
+ * file custody: plain key items present and no sealed items. In that state SMRT resolves to
+ * file custody before any keychain call. Refuse any profile where that is not already true.
+ */
+export function assertFileKeyCustody(profileDirectory) {
+  const used = desktopDataRoots.filter((name) => entries(join(profileDirectory, name)).length);
+  const sealed = desktopDataRoots.filter(
+    (name) => entries(join(profileDirectory, `.smrt-sealed-keys-${name}`)).length,
+  );
+  const missing = used.filter((name) => !hasItems(join(profileDirectory, `.smrt-keys-${name}`)));
+  if (!used.length || sealed.length || missing.length) {
+    throw new Error(
+      'Desktop mode needs a profile whose secrets key is already in its private file store and ' +
+        'which has no keychain-sealed items, so the OS keychain is never used. Start this ' +
+        'instance once without --desktop, stop it, then start it with --desktop.',
+    );
+  }
+}
+
+export function launchEnvironment(port, secret, build, marker, { desktopMode = false } = {}) {
   // Do not inherit provider credentials, production SMRT settings, user keychain, or Node hooks.
   const env = {};
   for (const key of ['PATH', 'TMPDIR', 'LANG', 'LC_ALL', 'TZ']) {
@@ -168,7 +199,8 @@ function launchEnvironment(port, secret, build, marker) {
     SMRT_QA_VERSION: build.qaVersion ?? '',
     SMRT_QA_BUILD_FINGERPRINT: build.qaFingerprint ?? '',
     SMRT_DATA_DIR: join(profile, 'runtime'),
-    SMRT_DESKTOP_KEYCHAIN: '0',
+    // Desktop mode gives the sidecar the wrapper's privileged signal; see assertFileKeyCustody.
+    SMRT_DESKTOP_KEYCHAIN: desktopMode ? '1' : '0',
     SMRT_DESKTOP_OWNER_LINK_SECRET: secret,
     SMRT_APP_SHELL_NAME: 'Tricia',
     SMRT_APP_SHELL_THEME: 'native',
@@ -178,10 +210,11 @@ function launchEnvironment(port, secret, build, marker) {
   };
 }
 
-async function start(build, port) {
+async function start(build, port, desktopMode = false) {
   const previous = readOptional(statePath);
   if (ownsProcess(previous))
     throw new Error('Dev server is already running. Use status, refresh, or stop.');
+  if (desktopMode) assertFileKeyCustody(profile);
   // A successful bind probe is exclusive to our address and does not kill unrelated listeners.
   const { createServer } = await import('node:net');
   await new Promise((accept, reject) => {
@@ -197,11 +230,20 @@ async function start(build, port) {
       detached: true,
       stdio: ['ignore', log, log],
       cwd: build.cwd ?? build.desktop,
-      env: launchEnvironment(port, secret, build, marker),
+      env: launchEnvironment(port, secret, build, marker, { desktopMode }),
     });
     await once(child, 'spawn');
     child.unref();
-    writeJson(statePath, { ...build, pid: child.pid, marker, port, secret, instanceHealth: true });
+    // The mode belongs to this launch only; it is never part of a reusable build record.
+    writeJson(statePath, {
+      ...build,
+      pid: child.pid,
+      marker,
+      port,
+      secret,
+      instanceHealth: true,
+      ...(desktopMode && { desktopMode: true }),
+    });
   } finally {
     closeSync(log);
   }
@@ -209,7 +251,9 @@ async function start(build, port) {
     if (!ownsProcess(readOptional(statePath)))
       throw new Error(`Development host exited. See ${logPath}`);
     if (await health(port, marker)) {
-      console.log(`Tricia dev ready at ${origin(port)}\nData: ${profile}\nPrivate log: ${logPath}`);
+      console.log(
+        `Tricia dev ready at ${origin(port)}${desktopMode ? `\n${desktopModeLine}` : ''}\nData: ${profile}\nPrivate log: ${logPath}`,
+      );
       return;
     }
     await delay(500);
@@ -760,7 +804,7 @@ async function promoteFrom(sourceInstance) {
   }
   let stage;
   try {
-    const build = readJson(join(sourceRoot, 'current.json'));
+    const build = withoutLaunchMode(readJson(join(sourceRoot, 'current.json')));
     const server = readJson(join(sourceRoot, 'server.json'));
     const sourceStage = resolve(build.desktop, '../..');
     if (
@@ -805,7 +849,29 @@ function prune(build) {
   }
 }
 
-export function parseArgs(args) {
+export function statusLines({ server, running, healthy, current, data = profile, log = logPath }) {
+  const lines = [
+    running
+      ? `PID ${server.pid} ${origin(server.port)} (${healthy ? 'healthy' : 'unhealthy'})`
+      : 'Stopped',
+  ];
+  if (running && server.desktopMode) lines.push(desktopModeLine);
+  const build = running ? server : current;
+  if (build)
+    lines.push(
+      `Build: ${build.commit}${build.smrtCommit ? `, SMRT overlay ${build.smrtCommit} (${build.packages.join(', ')})` : ', published SMRT packages'}${build.prepared ? `, prepared source ${build.prepared.source.revision}${build.prepared.source.dirty ? ' (uncommitted changes)' : ''}` : ''}`,
+    );
+  if (build?.qaFingerprint)
+    lines.push(
+      `Build fingerprint: ${build.qaFingerprint}`,
+      `Prepared overlay: ${build.preparedFingerprint ?? build.qaFingerprint}`,
+      `Published artifact base: ${build.qaRevision}`,
+    );
+  lines.push(`Data: ${data}`, `Private log: ${log}`);
+  return lines;
+}
+
+export function parseArgs(args, currentInstance = instance) {
   const [action = 'status', ...options] = args;
   if (action === 'approve-access') {
     if (options.length !== 1 || !/^[0-9a-f]{12}$/i.test(options[0]))
@@ -832,6 +898,8 @@ export function parseArgs(args) {
   let prepared;
   let preview = false;
   let fromInstance;
+  let desktopMode = false;
+  let allowDefaultInstance = false;
   const names = [];
   let port;
   for (let index = 0; index < options.length; index++) {
@@ -840,6 +908,8 @@ export function parseArgs(args) {
     else if (option === '--prepared') prepared = realpathSync(options[++index]);
     else if (option === '--dev-preview') preview = true;
     else if (option === '--from-instance') fromInstance = options[++index];
+    else if (option === '--desktop') desktopMode = true;
+    else if (option === '--allow-default-instance') allowDefaultInstance = true;
     else if (option === '--package') names.push(options[++index]);
     else if (option === '--port') {
       port = Number(options[++index]);
@@ -847,8 +917,25 @@ export function parseArgs(args) {
         throw new Error('Port must be 1024–65535');
     } else throw new Error(`Unknown option: ${option}`);
   }
-  if (action === 'access' && !overlay && !prepared && !preview && !fromInstance && !names.length)
+  if (
+    action === 'access' &&
+    !overlay &&
+    !prepared &&
+    !preview &&
+    !fromInstance &&
+    !names.length &&
+    !desktopMode &&
+    !allowDefaultInstance
+  )
     return { action, port };
+  if (allowDefaultInstance && !desktopMode)
+    throw new Error('--allow-default-instance only applies to --desktop');
+  if (desktopMode && !['start', 'refresh'].includes(action))
+    throw new Error('--desktop requires start or refresh');
+  if (desktopMode && !currentInstance && !allowDefaultInstance)
+    throw new Error(
+      'Desktop mode is for a named TRICIA_DEV_INSTANCE; the default owner instance also needs --allow-default-instance',
+    );
   if (!!overlay !== !!names.length)
     throw new Error('Use --overlay with one or more --package options');
   if (
@@ -868,17 +955,25 @@ export function parseArgs(args) {
     if (
       !fromInstance ||
       !/^[a-z0-9][a-z0-9-]{0,31}$/.test(fromInstance) ||
-      fromInstance === instance
+      fromInstance === currentInstance
     )
       throw new Error('Promotion requires a different named --from-instance');
   } else if (fromInstance) throw new Error('--from-instance requires promote');
-  return { action, overlay, names, port, prepared, preview, fromInstance };
+  return {
+    action,
+    overlay,
+    names,
+    port,
+    prepared,
+    preview,
+    fromInstance,
+    ...(desktopMode && { desktopMode }),
+  };
 }
 
 async function main() {
-  const { action, overlay, names, port, prepared, preview, fromInstance, accessCode } = parseArgs(
-    process.argv.slice(2),
-  );
+  const { action, overlay, names, port, prepared, preview, fromInstance, accessCode, desktopMode } =
+    parseArgs(process.argv.slice(2));
   if (action === 'seal-overlay') {
     const metadata = sealPrepared(overlay, prepared, names);
     console.log(
@@ -903,21 +998,11 @@ async function main() {
   if (action === 'status') {
     const server = readOptional(statePath);
     const running = ownsProcess(server);
+    const healthy =
+      running && (await health(server.port, server.instanceHealth ? server.marker : undefined));
     console.log(
-      running
-        ? `PID ${server.pid} ${origin(server.port)} (${(await health(server.port, server.instanceHealth ? server.marker : undefined)) ? 'healthy' : 'unhealthy'})`
-        : 'Stopped',
+      statusLines({ server, running, healthy, current: readOptional(currentPath) }).join('\n'),
     );
-    const build = running ? server : readOptional(currentPath);
-    if (build)
-      console.log(
-        `Build: ${build.commit}${build.smrtCommit ? `, SMRT overlay ${build.smrtCommit} (${build.packages.join(', ')})` : ', published SMRT packages'}${build.prepared ? `, prepared source ${build.prepared.source.revision}${build.prepared.source.dirty ? ' (uncommitted changes)' : ''}` : ''}`,
-      );
-    if (build?.qaFingerprint)
-      console.log(
-        `Build fingerprint: ${build.qaFingerprint}\nPrepared overlay: ${build.preparedFingerprint ?? build.qaFingerprint}\nPublished artifact base: ${build.qaRevision}`,
-      );
-    console.log(`Data: ${profile}\nPrivate log: ${logPath}`);
     return;
   }
   if (action === 'open') {
@@ -941,7 +1026,10 @@ async function main() {
   }
   try {
     if (action === 'stop') return await stop();
-    const previous = readOptional(currentPath);
+    // Refuse before any build so an unsuitable profile costs nothing.
+    if (desktopMode) assertFileKeyCustody(profile);
+    const stored = readOptional(currentPath);
+    const previous = stored && withoutLaunchMode(stored);
     const running = readOptional(statePath);
     const chosenPort = port ?? running?.port ?? previous?.port ?? defaultPort;
     if (action === 'start' && ownsProcess(running)) throw new Error('Dev server already running');
@@ -954,7 +1042,7 @@ async function main() {
     const candidate = fingerprintBuild(selected);
     await stop();
     const startCandidate = async () => {
-      await start(candidate, chosenPort);
+      await start(candidate, chosenPort, desktopMode);
       writeJson(currentPath, { ...candidate, port: chosenPort });
     };
     const restartPrevious =

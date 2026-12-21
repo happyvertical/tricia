@@ -149,6 +149,39 @@ qualification. The published SMRT 0.79.8 build predates the managed model export
 launch both profiles. With the compatible SMRT export, browser development displays the planned
 candidate without registering native controls or loading the downloader.
 
+### Desktop mode for development
+
+`--desktop` on `start` or `refresh` is a development aid that runs the Node host with the same
+privileged signal the native wrapper gives its sidecar (`SMRT_DESKTOP_KEYCHAIN=1`, alongside the
+owner-link secret, loopback `HOST`/`ORIGIN` and absolute `SMRT_DATA_DIR` the runner always sets).
+The managed model control then registers and passes SMRT's own desktop-origin check. It is still
+viewed in a browser. It is not the native window, the signed app, or the wrapper's supervisor.
+
+```sh
+# First launch without the mode creates the profile and its private file key store.
+TRICIA_DEV_INSTANCE=desk node apps/desktop/dev.mjs refresh --port 4802 --dev-preview \
+  --overlay /absolute/path/to/smrt --prepared /absolute/path/to/artifacts \
+  --package core --package template-sveltekit --package cli --package svelte --package chat \
+  --package app-shell --package desktop
+TRICIA_DEV_INSTANCE=desk node apps/desktop/dev.mjs stop
+TRICIA_DEV_INSTANCE=desk node apps/desktop/dev.mjs start --desktop
+```
+
+Limits:
+
+- Named instances only. The default owner instance also needs `--allow-default-instance`. The mode
+  applies to that launch only; `status` reports it, and plain `start`, `refresh` and `promote`
+  always start without it.
+- The OS keychain is never used. With the signal set, SMRT would keep the secrets key under the
+  real `smrt-vault.tricia` keychain service. The runner therefore refuses any profile whose data
+  root lacks an existing private file key store or has keychain-sealed items, which keeps SMRT on
+  file custody. A plain file copy of another profile is refused by SMRT installation custody;
+  start a fresh instance once without the mode instead.
+- The published SMRT 0.79.8 has no managed model export, so the mode needs a compatible overlay.
+- Nothing installs the llama.cpp runtime. Place the pinned, verified release files in
+  `<profile>/cookbook-runtime/llama-runtime`. The model stays unavailable on hosts that SMRT has
+  not qualified.
+
 ## Pin and build the release
 
 Use the published SMRT release that contains both the runtime-composed Stock and orders template

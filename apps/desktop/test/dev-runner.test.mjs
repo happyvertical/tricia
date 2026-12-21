@@ -16,17 +16,22 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import {
   applyOverlay,
+  assertFileKeyCustody,
   copyBuildSnapshot,
   fingerprintBuild,
+  instanceRoot,
+  launchEnvironment,
   parseArgs,
   runPromotion,
   sealPrepared,
+  statusLines,
   verifyPrepared,
+  withoutLaunchMode,
 } from '../dev.mjs';
 
 const version = '0.79.8';
@@ -482,4 +487,174 @@ test('sealed additive overlay rejects modified published exports or metadata and
   rmSync(join(source, 'dist/pure.js'));
   symlinkSync('../package.json', join(source, 'dist/pure.js'));
   assert.throws(() => apply(proposed), /missing, escaping, or not sealed/);
+});
+
+const launchBuild = {
+  qaRevision: 'a'.repeat(40),
+  qaVersion: '0.2.0',
+  qaFingerprint: 'f'.repeat(64),
+};
+
+function baselineEnvironment() {
+  // The environment the runner gave every host before desktop mode existed.
+  const root = instanceRoot(process.env.TRICIA_DEV_INSTANCE ?? '');
+  const home = join(root, 'home');
+  const inherited = {};
+  for (const key of ['PATH', 'TMPDIR', 'LANG', 'LC_ALL', 'TZ']) {
+    if (process.env[key]) inherited[key] = process.env[key];
+  }
+  return {
+    ...inherited,
+    HOME: home,
+    XDG_STATE_HOME: join(home, 'state'),
+    XDG_DATA_HOME: join(home, 'data'),
+    XDG_CONFIG_HOME: join(home, 'config'),
+    XDG_CACHE_HOME: join(home, 'cache'),
+    NODE_ENV: 'production',
+    HOST: '127.0.0.1',
+    PORT: '4801',
+    ORIGIN: 'http://127.0.0.1:4801',
+    SMRT_APP_ID: 'tricia',
+    SMRT_PROCESS_INSTANCE: '--tricia-dev-marker',
+    SMRT_QA_REVISION: 'a'.repeat(40),
+    SMRT_QA_VERSION: '0.2.0',
+    SMRT_QA_BUILD_FINGERPRINT: 'f'.repeat(64),
+    SMRT_DATA_DIR: join(root, 'profile/runtime'),
+    SMRT_DESKTOP_KEYCHAIN: '0',
+    SMRT_DESKTOP_OWNER_LINK_SECRET: 'secret',
+    SMRT_APP_SHELL_NAME: 'Tricia',
+    SMRT_APP_SHELL_THEME: 'native',
+    SMRT_APP_SHELL_ACCENT: '#1a1a1a',
+    SMRT_APP_SHELL_ACCENT_DARK: '#e6e6e6',
+    SMRT_APP_SHELL_MANUAL_DIR: 'help',
+  };
+}
+
+test('without --desktop the host environment and parsed options are unchanged', () => {
+  assert.ok(instanceRoot('').startsWith(join(homedir(), '.local/state/tricia-dev/')));
+  const expected = baselineEnvironment();
+  assert.deepEqual(launchEnvironment(4801, 'secret', launchBuild, '--tricia-dev-marker'), expected);
+  assert.deepEqual(
+    launchEnvironment(4801, 'secret', launchBuild, '--tricia-dev-marker', { desktopMode: false }),
+    expected,
+  );
+  assert.deepEqual(parseArgs(['start', '--port', '4801'], 'desk'), {
+    action: 'start',
+    overlay: undefined,
+    names: [],
+    port: 4801,
+    prepared: undefined,
+    preview: false,
+    fromInstance: undefined,
+  });
+});
+
+test('desktop mode is refused for the default owner instance without a second explicit flag', () => {
+  assert.throws(() => parseArgs(['start', '--desktop'], ''), /default owner instance/);
+  assert.throws(() => parseArgs(['refresh', '--desktop'], ''), /default owner instance/);
+  assert.equal(parseArgs(['start', '--desktop', '--allow-default-instance'], '').desktopMode, true);
+  assert.throws(() => parseArgs(['start', '--allow-default-instance'], 'desk'), /only applies/);
+  for (const action of ['stop', 'status', 'open', 'promote', 'access', 'seal-overlay']) {
+    assert.throws(() => parseArgs([action, '--desktop'], 'desk'), /requires start or refresh/);
+  }
+  assert.equal(parseArgs(['start', '--desktop', '--port', '4801'], 'desk').desktopMode, true);
+});
+
+test('desktop mode on a named instance changes only the wrapper keychain signal', () => {
+  const desktop = launchEnvironment(4801, 'secret', launchBuild, '--tricia-dev-marker', {
+    desktopMode: true,
+  });
+  assert.deepEqual(desktop, { ...baselineEnvironment(), SMRT_DESKTOP_KEYCHAIN: '1' });
+  // The same inputs app-shell's privilegedDesktopOrigin() and the product registration read.
+  assert.equal(desktop.HOST, '127.0.0.1');
+  assert.equal(desktop.ORIGIN, `http://127.0.0.1:${desktop.PORT}`);
+  assert.ok(desktop.SMRT_DESKTOP_OWNER_LINK_SECRET);
+  assert.ok(desktop.SMRT_DATA_DIR.startsWith('/'));
+});
+
+test('desktop mode requires existing file key custody so the OS keychain is never used', (t) => {
+  const profile = mkdtempSync(join(tmpdir(), 'tricia-dev-custody-'));
+  t.after(() => rmSync(profile, { recursive: true, force: true }));
+  const item = (directory) => {
+    mkdirSync(join(profile, directory), { recursive: true });
+    writeFileSync(join(profile, directory, 'item'), 'x');
+  };
+  assert.throws(() => assertFileKeyCustody(profile), /OS keychain is never used/);
+  writeFileSync(join(profile, '.runtime-profile-v1.json'), '{}');
+  mkdirSync(join(profile, 'runtime'));
+  writeFileSync(join(profile, 'runtime/.marker'), 'x');
+  assert.throws(() => assertFileKeyCustody(profile), /OS keychain is never used/);
+  rmSync(join(profile, 'runtime'), { recursive: true });
+  item('cookbook-runtime');
+  mkdirSync(join(profile, '.smrt-keys-cookbook-runtime'));
+  writeFileSync(join(profile, '.smrt-keys-cookbook-runtime/.pending'), 'x');
+  assert.throws(() => assertFileKeyCustody(profile), /OS keychain is never used/);
+  item('.smrt-keys-cookbook-runtime');
+  assertFileKeyCustody(profile);
+  mkdirSync(join(profile, '.smrt-sealed-keys-runtime'));
+  writeFileSync(join(profile, '.smrt-sealed-keys-runtime/.pending'), 'x');
+  assert.throws(() => assertFileKeyCustody(profile), /OS keychain is never used/);
+  rmSync(join(profile, '.smrt-sealed-keys-runtime'), { recursive: true });
+  item('runtime');
+  assert.throws(() => assertFileKeyCustody(profile), /OS keychain is never used/);
+  item('.smrt-keys-runtime');
+  assertFileKeyCustody(profile);
+});
+
+test('status reports desktop mode and stored builds never carry it to another launch', () => {
+  const build = { desktop: '/tmp/build/apps/desktop', commit: 'c'.repeat(40) };
+  const server = { ...build, pid: 42, port: 4801, desktopMode: true };
+  const options = { data: '/data', log: '/log' };
+  assert.deepEqual(statusLines({ server, running: true, healthy: true, ...options }), [
+    'PID 42 http://127.0.0.1:4801 (healthy)',
+    'Mode: desktop (wrapper-equivalent sidecar environment, SMRT_DESKTOP_KEYCHAIN=1; browser only, not the native window)',
+    `Build: ${'c'.repeat(40)}, published SMRT packages`,
+    'Data: /data',
+    'Private log: /log',
+  ]);
+  const { desktopMode, ...ordinary } = server;
+  assert.equal(desktopMode, true);
+  assert.deepEqual(statusLines({ server: ordinary, running: true, healthy: false, ...options }), [
+    'PID 42 http://127.0.0.1:4801 (unhealthy)',
+    `Build: ${'c'.repeat(40)}, published SMRT packages`,
+    'Data: /data',
+    'Private log: /log',
+  ]);
+  assert.deepEqual(
+    statusLines({ server, running: false, current: { ...build, desktopMode: true }, ...options }),
+    [
+      'Stopped',
+      `Build: ${'c'.repeat(40)}, published SMRT packages`,
+      'Data: /data',
+      'Private log: /log',
+    ],
+  );
+  assert.deepEqual(withoutLaunchMode({ ...build, desktopMode: true }), build);
+  assert.equal(withoutLaunchMode(build).desktop, build.desktop);
+});
+
+test('desktop mode refuses an unsuitable profile before building anything', (t) => {
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'tricia-dev-home-')));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  let failure;
+  try {
+    execFileSync(
+      process.execPath,
+      [join(import.meta.dirname, '../dev.mjs'), 'start', '--desktop'],
+      {
+        env: { PATH: process.env.PATH, HOME: home, TRICIA_DEV_INSTANCE: 'desk' },
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      },
+    );
+  } catch (error) {
+    failure = error;
+  }
+  assert.match(failure?.stderr ?? '', /OS keychain is never used/);
+  const [state] = readdirSync(join(home, '.local/state/tricia-dev'));
+  assert.match(state, /-desk$/);
+  const root = join(home, '.local/state/tricia-dev', state);
+  assert.deepEqual(readdirSync(join(root, 'builds')), []);
+  assert.equal(existsSync(join(root, 'operation')), false);
+  assert.equal(existsSync(join(root, 'server.json')), false);
 });
