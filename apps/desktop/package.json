@@ -36,6 +36,7 @@
     "@happyvertical/smrt-fields": "0.79.8",
     "@happyvertical/smrt-images": "0.79.8",
     "@happyvertical/smrt-inference": "0.79.8",
+    "@happyvertical/smrt-ingestion": "0.79.8",
     "@happyvertical/smrt-inventory": "0.79.8",
     "@happyvertical/smrt-jobs": "0.79.8",
     "@happyvertical/smrt-languages": "0.79.8",
