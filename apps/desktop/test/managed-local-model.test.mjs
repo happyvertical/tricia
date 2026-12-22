@@ -121,7 +121,9 @@ test('native registration receives the real pinned SDK adapter and informational
   assert.deepEqual(result.stdout.trim().split(/\r?\n/), ['registered', 'stopped']);
 });
 
-test('Ask Help blocks Qwen4 only when this build has no managed model control', (t) => {
+// Enough of the shell, SMRT Desktop and inference to run the real legacy host in one process.
+// Like SMRT's runtime, only one model runs at a time, and nothing else may start meanwhile.
+function legacyHost(t) {
   const root = mkdtempSync(join(tmpdir(), 'tricia-legacy-host-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const stub = (name, exports) => {
@@ -138,14 +140,30 @@ test('Ask Help blocks Qwen4 only when this build has no managed model control', 
     );
   };
   stub('smrt-app-shell', {
-    'local-help': `export const installLocalHelpProviders = (providers, options = {}) =>
-      console.log(JSON.stringify([providers.map(({ target }) => target.id), options]));`,
-    embed: 'export const handler = () => {};',
+    'local-help': `export const installed = {};
+      export const installLocalHelpProviders = (providers, options = {}) =>
+        Object.assign(installed, { providers, options });`,
+    embed: 'export const handler = () => {}; export const drain = async () => ({ code: 0 });',
   });
   stub('smrt-desktop', {
-    'local-llama': `export const QWEN4_MODEL_PACK = {};
+    'local-llama': `let active;
+      export const QWEN4_MODEL_PACK = { target: { id: 'qwen4' }, revision: 'r1' };
       export const checkManagedLlamaRuntime = () => {};
-      export const createOnDemandLlamaProvider = () => ({ target: { id: 'qwen4' } });`,
+      export const createOnDemandLlamaProvider = ({ modelId = 'qwen4' } = {}) => {
+        const provider = {
+          target: { id: modelId },
+          status: async () => ({ target: { id: modelId }, readiness: { state: 'ready' } }),
+          async complete() {
+            if (active && active !== provider) throw new Error('Local inference is unavailable.');
+            active = provider;
+            return { text: 'answer from ' + modelId };
+          },
+          async stop() {
+            if (active === provider) active = undefined;
+          },
+        };
+        return provider;
+      };`,
     'model-bank': 'export const createModelBank = () => {};',
   });
   stub('smrt-inference', {
@@ -154,20 +172,86 @@ test('Ask Help blocks Qwen4 only when this build has no managed model control', 
   });
   writeFileSync(join(root, 'package.json'), '{"type":"module"}');
   copyFileSync(new URL('../src/legacy-host.js', import.meta.url), join(root, 'legacy-host.js'));
-  const installed = (control) => {
-    writeFileSync(
-      join(root, 'managed-local-model.js'),
-      `export const registerManagedLocalModel = async () => (${control});`,
-    );
+  return (control, body) => {
+    writeFileSync(join(root, 'managed-local-model.js'), control);
     const result = spawnSync(
       process.execPath,
-      ['--input-type=module', '-e', "await (await import('./legacy-host.js')).createLegacyHost();"],
+      [
+        '--input-type=module',
+        '-e',
+        `import { installed } from '@happyvertical/smrt-app-shell/local-help';
+        import { createLegacyHost } from './legacy-host.js';
+        import * as managed from './managed-local-model.js';
+        const host = await createLegacyHost();
+        ${body}`,
+      ],
       { cwd: root, env: sidecarEnv, encoding: 'utf8' },
     );
     assert.equal(result.status, 0, result.stderr);
     return JSON.parse(result.stdout);
   };
+}
+
+test('Ask Help blocks Qwen4 only when this build has no managed model control', (t) => {
+  const run = legacyHost(t);
+  const listed = `console.log(JSON.stringify([
+    installed.providers.map(({ target }) => target.id), installed.options]));`;
+  const register = (control) =>
+    `export const registerManagedLocalModel = async () => (${control});`;
   const blocked = { blockedTargets: { qwen4: 'qualification-required' } };
-  assert.deepEqual(installed('null'), [['apple', 'qwen4'], blocked]);
-  assert.deepEqual(installed('{}'), [['apple', 'qwen4'], {}]);
+  assert.deepEqual(run(register('null'), listed), [['apple', 'qwen4'], blocked]);
+  assert.deepEqual(run(register('{}'), listed), [['apple', 'qwen4'], {}]);
+});
+
+test('Ask Help and the assistant take turns on the one local model', (t) => {
+  const run = legacyHost(t);
+  // The control's own rule: moving to another model stops the one that is running.
+  const control = `import { createOnDemandLlamaProvider } from '@happyvertical/smrt-desktop/local-llama';
+    const models = new Map(['qwen4', 'larger'].map((modelId) =>
+      [modelId, createOnDemandLlamaProvider({ modelId })]));
+    let running;
+    export const log = [];
+    export const control = {
+      async activate(id, revision) {
+        log.push('check ' + id + ' ' + revision);
+        return models.get(id).status();
+      },
+      async selected(id) {
+        return {
+          target: { id },
+          async complete(input) {
+            if (running && running !== id) await models.get(running).stop();
+            running = id;
+            return models.get(id).complete(input);
+          },
+        };
+      },
+      async stop() { log.push('stopped'); },
+    };
+    export const registerManagedLocalModel = async () => control;`;
+  const body = (order) => `
+    const help = installed.providers.find(({ target }) => target.id === 'qwen4');
+    const ask = {
+      help: async () => {
+        const { readiness } = await help.status();
+        return readiness.state + ': ' + (await help.complete({ prompt: 'q' })).text;
+      },
+      assistant: async (id) => (await (await managed.control.selected(id)).complete({})).text,
+    };
+    const answers = [];
+    for (const [who, id] of ${JSON.stringify(order)}) answers.push(await ask[who](id));
+    process.exit = () => console.log(JSON.stringify([answers, managed.log]));
+    await host.shutdown('test', () => {});`;
+  const help = 'ready: answer from qwen4';
+  for (const id of ['qwen4', 'larger']) {
+    const assistant = `answer from ${id}`;
+    assert.deepEqual(run(control, body([['help'], ['assistant', id], ['help']])), [
+      [help, assistant, help],
+      ['check qwen4 r1', 'check qwen4 r1', 'stopped'],
+    ]);
+    assert.deepEqual(run(control, body([['assistant', id], ['help'], ['assistant', id]])), [
+      [assistant, help, assistant],
+      ['check qwen4 r1', 'stopped'],
+    ]);
+  }
 });

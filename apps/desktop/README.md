@@ -148,7 +148,8 @@ implementation. The published SMRT 0.79.8 build predates the managed model expor
 launch both profiles. With the compatible SMRT export, browser development displays the planned
 candidate without registering native controls or loading the downloader. There is no hardware
 allowlist: SMRT offers a model on any supported platform where it is estimated to fit. The App
-Shell's Ask Help chooser enables Qwen4 only when the native control is registered.
+Shell's Ask Help chooser enables Qwen4 only when the native control is registered. It answers through
+that control, so Ask Help and the assistant take turns on the one local model that can run.
 
 ### Desktop mode for development
 
