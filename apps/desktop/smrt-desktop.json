@@ -23,7 +23,7 @@
     "help/04-approving-and-undoing-changes.md",
     "help/05-connecting-an-ai-account.md"
   ],
-  "features": { "default": ["ai-providers"] },
+  "features": { "default": ["ai-providers", "images", "pdf"] },
   "workerBundle": true,
   "acknowledgedDynamicImports": [
     { "from": "@happyvertical/sql", "specifier": "@duckdb/node-api" },
