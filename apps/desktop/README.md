@@ -191,6 +191,13 @@ Limits:
   file custody. A plain file copy of another profile is refused by SMRT installation custody;
   start a fresh instance once without the mode instead.
 - The published SMRT 0.79.8 has no managed model export, so the mode needs a compatible overlay.
+- The Mac's built-in AI needs the helper the packaged app compiles. On an Apple silicon Mac with a
+  Swift toolchain, desktop mode compiles the build's own smrt-desktop source with the packaged
+  flags into `<instance>/apple-bridge`, verifies it and passes `SMRT_DESKTOP_APPLE_BRIDGE`. It
+  recompiles only when the source or flags change. Otherwise the host starts without that choice
+  and says why in one line. `status` shows the helper's SHA-256. The first compile can add a
+  little time to the start. The overlay does not replace that Swift source, so an unpublished
+  change to it is not picked up.
 - Nothing installs the llama.cpp runtime. The runner sets `SMRT_DATA_DIR=<profile>/runtime`, but
   `cookbook-server.js` then calls `selectDesktopProfile`, which re-points `SMRT_DATA_DIR` at
   `<profile>/cookbook-runtime` before the cookbook host registers the managed model. SMRT reads the

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
+  chmodSync,
   cpSync,
   existsSync,
   linkSync,
@@ -20,16 +21,20 @@ import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import {
+  appleBridgeArguments,
   applyOverlay,
   assertFileKeyCustody,
+  buildAppleBridge,
   copyBuildSnapshot,
   fingerprintBuild,
   instanceRoot,
   launchEnvironment,
+  optionalAppleBridge,
   parseArgs,
   runPromotion,
   sealPrepared,
   statusLines,
+  verifyAppleBridge,
   verifyPrepared,
   withoutLaunchMode,
 } from '../dev.mjs';
@@ -660,4 +665,134 @@ test('desktop mode refuses an unsuitable profile before building anything', (t) 
   assert.deepEqual(readdirSync(join(root, 'builds')), []);
   assert.equal(existsSync(join(root, 'operation')), false);
   assert.equal(existsSync(join(root, 'server.json')), false);
+});
+
+function bridgeFixture(t) {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'tricia-dev-bridge-')));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const desktop = join(root, 'candidate/apps/desktop');
+  const native = join(desktop, 'node_modules/@happyvertical/smrt-desktop/wrapper/native');
+  mkdirSync(native, { recursive: true });
+  writeFileSync(join(desktop, 'smrt-desktop.json'), '{"appleFoundationModels":true}');
+  const source = join(native, 'apple-foundation-models.swift');
+  writeFileSync(source, 'first source');
+  const calls = [];
+  const execute = (command, args, { cwd }) => {
+    calls.push([command, args]);
+    if (command !== '/usr/bin/xcrun') return '';
+    const input = readFileSync(join(cwd, 'native/apple-foundation-models.swift'), 'utf8');
+    writeFileSync(join(cwd, args.at(-1)), `compiled ${input}`);
+    return '';
+  };
+  const directory = join(root, 'apple-bridge');
+  const options = { desktop, directory, platform: 'darwin', arch: 'arm64', execute };
+  const compiles = () => calls.filter(([command]) => command === '/usr/bin/xcrun').length;
+  return { root, desktop, source, directory, options, calls, compiles };
+}
+
+test('the Mac AI helper compiles from the build with the packaged flags and only when changed', (t) => {
+  const { source, directory, options, calls, compiles } = bridgeFixture(t);
+  const first = buildAppleBridge(options);
+  assert.deepEqual(calls, [
+    ['/usr/bin/xcode-select', ['-p']],
+    ['/usr/bin/xcrun', appleBridgeArguments],
+  ]);
+  assert.equal(readFileSync(first.executable, 'utf8'), 'compiled first source');
+  assert.equal(first.sha256, createHash('sha256').update('compiled first source').digest('hex'));
+  assert.deepEqual(readdirSync(directory), ['current']);
+  assert.deepEqual(buildAppleBridge(options), first);
+  assert.equal(compiles(), 1);
+
+  writeFileSync(source, 'second source');
+  const second = buildAppleBridge(options);
+  assert.equal(compiles(), 2);
+  assert.equal(readFileSync(second.executable, 'utf8'), 'compiled second source');
+  assert.notEqual(second.sourceSha256, first.sourceSha256);
+});
+
+test('an altered or replaced Mac AI helper is refused at launch and rebuilt', (t) => {
+  const { root, options, compiles } = bridgeFixture(t);
+  const bridge = buildAppleBridge(options);
+  verifyAppleBridge(bridge);
+  chmodSync(bridge.executable, 0o700);
+  writeFileSync(bridge.executable, 'altered');
+  assert.throws(() => verifyAppleBridge(bridge), /not the one that was built/);
+  assert.deepEqual(buildAppleBridge(options), bridge);
+  assert.equal(compiles(), 2);
+  const elsewhere = join(root, 'elsewhere');
+  cpSync(bridge.executable, elsewhere);
+  rmSync(bridge.executable);
+  symlinkSync(elsewhere, bridge.executable);
+  assert.throws(() => verifyAppleBridge(bridge), /not the one that was built/);
+  assert.deepEqual(buildAppleBridge(options), bridge);
+  assert.equal(compiles(), 3);
+});
+
+test('without a usable Mac AI helper the runner says so in one line and builds nothing', (t) => {
+  const { root, desktop, source, directory, options, calls } = bridgeFixture(t);
+  const log = join(root, 'server.log');
+  const attempt = (changes) => {
+    const lines = [];
+    const report = (line) => lines.push(line);
+    assert.equal(optionalAppleBridge({ ...options, ...changes }, { log, report }), undefined);
+    assert.equal(lines.length, 1);
+    assert.doesNotMatch(lines[0], /\n/);
+    return lines[0];
+  };
+  assert.match(attempt({ platform: 'linux' }), /not offered: it needs an Apple silicon Mac\.$/);
+  assert.match(attempt({ arch: 'x64' }), /Apple silicon/);
+  assert.equal(existsSync(directory), false);
+  const failing = (failed) => (command) => {
+    calls.push([command]);
+    if (command === failed)
+      throw Object.assign(new Error('exit 1'), { stderr: 'error: one\nerror: two' });
+  };
+  calls.length = 0;
+  assert.match(attempt({ execute: failing('/usr/bin/xcode-select') }), /no Swift toolchain/);
+  assert.deepEqual(calls, [['/usr/bin/xcode-select']]);
+  assert.match(attempt({ execute: failing('/usr/bin/xcrun') }), /did not compile. See the private/);
+  assert.match(readFileSync(log, 'utf8'), /error: one\nerror: two/);
+  assert.match(attempt({ execute: () => '' }), /did not compile/);
+  assert.deepEqual(readdirSync(directory), []);
+  const outside = join(root, 'outside.swift');
+  writeFileSync(outside, 'outside source');
+  rmSync(source);
+  symlinkSync(outside, source);
+  assert.match(attempt({}), /outside this build/);
+  writeFileSync(join(desktop, 'smrt-desktop.json'), '{}');
+  assert.match(attempt({}), /does not enable it/);
+});
+
+test('only a desktop launch receives the Mac AI helper, and stored builds never keep it', () => {
+  const appleBridge = { executable: '/state/apple-bridge/current/helper', sha256: 'd'.repeat(64) };
+  const environment = (desktopMode) =>
+    launchEnvironment(4801, 'secret', launchBuild, '--tricia-dev-marker', {
+      desktopMode,
+      appleBridge,
+    });
+  assert.deepEqual(environment(false), baselineEnvironment());
+  assert.deepEqual(environment(true), {
+    ...baselineEnvironment(),
+    SMRT_DESKTOP_KEYCHAIN: '1',
+    SMRT_DESKTOP_APPLE_BRIDGE: appleBridge.executable,
+  });
+  const build = { desktop: '/tmp/build/apps/desktop', commit: 'c'.repeat(40) };
+  assert.deepEqual(withoutLaunchMode({ ...build, desktopMode: true, appleBridge }), build);
+  const server = { ...build, pid: 42, port: 4801, desktopMode: true, appleBridge };
+  assert.ok(
+    statusLines({ server, running: true, healthy: true }).includes(
+      `Mac built-in AI helper: ${appleBridge.sha256}`,
+    ),
+  );
+});
+
+test('the Mac AI helper flags match the installed smrt-desktop builder', () => {
+  const builder = readFileSync(
+    join(import.meta.dirname, '../node_modules/@happyvertical/smrt-desktop/dist/builder.js'),
+    'utf8',
+  );
+  const call = builder.match(/command: ["']xcrun["'],\s*args: \[([^\]]+)\]/)?.[1] ?? '';
+  const packaged = [...call.matchAll(/["']([^"']+)["']/g)].map(([, argument]) => argument);
+  // The packaged output name carries the target triple and is a variable in the builder.
+  assert.deepEqual(packaged, appleBridgeArguments.slice(0, -1));
 });

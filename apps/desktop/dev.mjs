@@ -3,6 +3,8 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import {
+  appendFileSync,
+  chmodSync,
   closeSync,
   constants,
   cpSync,
@@ -42,6 +44,8 @@ const lockPath = join(root, 'operation');
 const logPath = join(root, 'server.log');
 const profile = join(root, 'profile');
 const environmentHome = join(root, 'home');
+// Outside builds/, profile/ and home/, which snapshot and rollback digests cover.
+const appleBridgeDirectory = join(root, 'apple-bridge');
 const healthRoute = '/api/_runtime/health';
 const defaultPort = 4797;
 const copyMode = { recursive: true, verbatimSymlinks: true, mode: constants.COPYFILE_FICLONE };
@@ -72,7 +76,7 @@ const origin = (port) => `http://127.0.0.1:${port}`;
 const desktopModeLine =
   'Mode: desktop (wrapper-equivalent sidecar environment, SMRT_DESKTOP_KEYCHAIN=1; browser only, not the native window)';
 // Launch mode is chosen per invocation and never inherited from a stored build record.
-export const withoutLaunchMode = ({ desktopMode, ...build }) => build;
+export const withoutLaunchMode = ({ desktopMode, appleBridge, ...build }) => build;
 
 function writeJson(path, value) {
   const pending = `${path}.new`;
@@ -178,7 +182,131 @@ export function assertFileKeyCustody(profileDirectory) {
   }
 }
 
-export function launchEnvironment(port, secret, build, marker, { desktopMode = false } = {}) {
+const sha256 = (contents) => createHash('sha256').update(contents).digest('hex');
+const appleBridgeSource = 'native/apple-foundation-models.swift';
+const appleBridgeName = 'smrt-apple-foundation-models';
+// Exactly what smrt-desktop's builder passes for the packaged helper.
+export const appleBridgeArguments = [
+  ...['--sdk', 'macosx', 'swiftc', '-parse-as-library', '-target', 'arm64-apple-macosx26.0'],
+  ...['-O', appleBridgeSource, '-o', appleBridgeName],
+];
+
+/** The recorded helper is a private regular file with exactly the bytes that were built. */
+export function verifyAppleBridge({ executable, sha256: expected }) {
+  if (
+    realpathSync(executable) !== executable ||
+    !lstatSync(executable).isFile() ||
+    sha256(readFileSync(executable)) !== expected
+  ) {
+    throw new Error('the compiled helper is not the one that was built');
+  }
+}
+
+/**
+ * Compile the packaged app's Apple Foundation Models helper from the build's own smrt-desktop
+ * package. An unchanged source reuses the verified previous helper. Throws when unavailable.
+ */
+export function buildAppleBridge({
+  desktop: app,
+  directory,
+  platform = process.platform,
+  arch = process.arch,
+  execute = execFileSync,
+}) {
+  if (platform !== 'darwin' || arch !== 'arm64') throw new Error('it needs an Apple silicon Mac');
+  if (readJson(join(app, 'smrt-desktop.json')).appleFoundationModels !== true)
+    throw new Error('this build does not enable it');
+  const snapshot = realpathSync(resolve(app, '../..'));
+  const source = realpathSync(
+    join(app, 'node_modules/@happyvertical/smrt-desktop/wrapper', appleBridgeSource),
+  );
+  if (!source.startsWith(`${snapshot}${sep}`) || !lstatSync(source).isFile())
+    throw new Error('its source is outside this build');
+  // Hash and compile the same bytes.
+  const contents = readFileSync(source);
+  const sourceSha256 = sha256(contents);
+  safeDirectory(directory);
+  const current = join(directory, 'current');
+  try {
+    const record = readJson(join(current, 'record.json'));
+    if (
+      record.sourceSha256 === sourceSha256 &&
+      isDeepStrictEqual(record.arguments, appleBridgeArguments)
+    ) {
+      const bridge = {
+        executable: join(current, appleBridgeName),
+        sha256: record.sha256,
+        sourceSha256,
+      };
+      verifyAppleBridge(bridge);
+      return bridge;
+    }
+  } catch {
+    // Missing, damaged or altered: build it again.
+  }
+  const stage = mkdtempSync(join(directory, 'stage-'));
+  try {
+    const env = { HOME: stage };
+    for (const key of ['PATH', 'TMPDIR', 'DEVELOPER_DIR'])
+      if (process.env[key]) env[key] = process.env[key];
+    const options = { cwd: stage, env, stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' };
+    try {
+      // Without developer tools, xcrun itself would open an install dialog. This only reports.
+      execute('/usr/bin/xcode-select', ['-p'], { ...options, timeout: 10_000 });
+    } catch {
+      throw new Error('no Swift toolchain is installed');
+    }
+    mkdirSync(join(stage, dirname(appleBridgeSource)));
+    writeFileSync(join(stage, appleBridgeSource), contents, { mode: 0o600 });
+    try {
+      execute('/usr/bin/xcrun', appleBridgeArguments, { ...options, timeout: 180_000 });
+    } catch (cause) {
+      throw new Error('its Swift helper did not compile', { cause });
+    }
+    const output = join(stage, appleBridgeName);
+    if (!existsSync(output) || !lstatSync(output).isFile())
+      throw new Error('its Swift helper did not compile');
+    const built = sha256(readFileSync(output));
+    chmodSync(output, 0o500);
+    const result = join(stage, 'result');
+    mkdirSync(result, { mode: 0o700 });
+    renameSync(output, join(result, appleBridgeName));
+    writeJson(join(result, 'record.json'), {
+      sourceSha256,
+      arguments: appleBridgeArguments,
+      sha256: built,
+    });
+    rmSync(current, { recursive: true, force: true });
+    renameSync(result, current);
+    const bridge = { executable: join(current, appleBridgeName), sha256: built, sourceSha256 };
+    verifyAppleBridge(bridge);
+    return bridge;
+  } finally {
+    rmSync(stage, { recursive: true, force: true });
+  }
+}
+
+/** The Mac's built-in AI is optional: any failure is one line and an ordinary start. */
+export function optionalAppleBridge(options, { log, report = console.log } = {}) {
+  try {
+    return buildAppleBridge(options);
+  } catch (error) {
+    const detail = error.cause?.stderr || error.cause?.message;
+    if (log && detail) appendFileSync(log, `Mac built-in AI helper: ${detail}\n`, { mode: 0o600 });
+    report(
+      `Mac built-in AI not offered: ${String(error.message).split('\n')[0]}${log && detail ? '. See the private log' : ''}.`,
+    );
+    return undefined;
+  }
+}
+
+export function launchEnvironment(
+  port,
+  secret,
+  build,
+  marker,
+  { desktopMode = false, appleBridge } = {},
+) {
   // Do not inherit provider credentials, production SMRT settings, user keychain, or Node hooks.
   const env = {};
   for (const key of ['PATH', 'TMPDIR', 'LANG', 'LC_ALL', 'TZ']) {
@@ -203,6 +331,7 @@ export function launchEnvironment(port, secret, build, marker, { desktopMode = f
     SMRT_DATA_DIR: join(profile, 'runtime'),
     // Desktop mode gives the sidecar the wrapper's privileged signal; see assertFileKeyCustody.
     SMRT_DESKTOP_KEYCHAIN: desktopMode ? '1' : '0',
+    ...(desktopMode && appleBridge && { SMRT_DESKTOP_APPLE_BRIDGE: appleBridge.executable }),
     SMRT_DESKTOP_OWNER_LINK_SECRET: secret,
     SMRT_APP_SHELL_NAME: 'Tricia',
     SMRT_APP_SHELL_THEME: 'native',
@@ -223,16 +352,24 @@ async function start(build, port, desktopMode = false) {
     const probe = createServer().once('error', reject);
     probe.listen(port, '127.0.0.1', () => probe.close(accept));
   });
+  const appleBridge = desktopMode
+    ? optionalAppleBridge(
+        { desktop: build.desktop, directory: appleBridgeDirectory },
+        { log: logPath },
+      )
+    : undefined;
   const secret = randomBytes(32).toString('hex');
   const marker = `--tricia-dev-${randomBytes(16).toString('hex')}`;
   const path = join(build.desktop, 'build/index.js');
   const log = openSync(logPath, 'a', 0o600);
   try {
+    // Launch only the exact helper that was built.
+    if (appleBridge) verifyAppleBridge(appleBridge);
     const child = spawn(build.runtime ?? process.execPath, [path, marker], {
       detached: true,
       stdio: ['ignore', log, log],
       cwd: build.cwd ?? build.desktop,
-      env: launchEnvironment(port, secret, build, marker, { desktopMode }),
+      env: launchEnvironment(port, secret, build, marker, { desktopMode, appleBridge }),
     });
     await once(child, 'spawn');
     child.unref();
@@ -245,6 +382,7 @@ async function start(build, port, desktopMode = false) {
       secret,
       instanceHealth: true,
       ...(desktopMode && { desktopMode: true }),
+      ...(appleBridge && { appleBridge }),
     });
   } finally {
     closeSync(log);
@@ -858,6 +996,8 @@ export function statusLines({ server, running, healthy, current, data = profile,
       : 'Stopped',
   ];
   if (running && server.desktopMode) lines.push(desktopModeLine);
+  if (running && server.appleBridge)
+    lines.push(`Mac built-in AI helper: ${server.appleBridge.sha256}`);
   const build = running ? server : current;
   if (build)
     lines.push(
