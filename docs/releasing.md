@@ -56,9 +56,9 @@ and the test profile's data before upgrading.
    to verify a failed response leaves Help readable and returns no partial answer.
    Confirm the chooser leaves Apple Intelligence selected. Qwen4 is disabled in a build without
    the managed model control. In a build with it, Qwen4 can be chosen, and asking before it is
-   downloaded gives setup guidance instead of an answer. Opening the chooser must leave the model
-   files and download state untouched. Before releasing a build with it, verify offline Qwen4
-   answers and sustained memory headroom during startup, repeated requests and idle time.
+   downloaded says the model is unavailable and returns no answer. Opening the chooser must leave
+   the model files and download state untouched. Before releasing a build with it, verify offline
+   Qwen4 answers and sustained memory headroom during startup, repeated requests and idle time.
 5. Launch the installer on Linux and Windows. Verify it can open the same Help chapters and
    that Ask Help reports the model is unavailable. Compare startup and the AI account
    connection screens with the previous release.
