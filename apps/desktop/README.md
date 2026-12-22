@@ -89,7 +89,7 @@ TRICIA_DEV_INSTANCE=qa node apps/desktop/dev.mjs refresh --port 4799 \
 ```
 
 Supported overlay packages are `core`, `template-sveltekit`, `cli`, `chat`, `app-shell`,
-`desktop`, `ui`, and `svelte`. Build CLI after cookbook template changes because CLI embeds the generated template.
+`desktop`, `ui`, `svelte`, and `secrets` (it bundles a copy of the UI messages). Build CLI after cookbook template changes because CLI embeds the generated template.
 The overlay must match the published version and export map. A sealed prepared overlay may add
 explicit `dist/` subpath exports only when the ledger verifies the package manifest and every new
 target. Published export entries, dependencies, scripts and other package fields remain unchanged.
@@ -159,7 +159,7 @@ owner-link secret, loopback `HOST`/`ORIGIN` and absolute `SMRT_DATA_DIR` the run
 The managed model control then registers and passes SMRT's own desktop-origin check. It is still
 viewed in a browser. It is not the native window, the signed app, or the wrapper's supervisor.
 
-The overlay must be sealed first, and all eight packages are overlaid. A plain boot does not
+The overlay must be sealed first, and all nine packages are overlaid. A plain boot does not
 create the file key store (`.smrt-keys-cookbook-runtime`); SMRT creates the key lazily when the
 first browser session is established, so `start --desktop` straight after `refresh` is refused.
 Establish a session once in plain mode, then stop and relaunch:

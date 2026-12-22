@@ -65,6 +65,8 @@ const overlayPackages = {
   core: ['dist'],
   // The Mac helper's Swift source: desktop mode compiles it from the overlaid build.
   desktop: ['dist', 'wrapper/native'],
+  // Bundles its own copy of the UI messages, which must match the overlaid ones.
+  secrets: ['dist'],
   ui: ['dist'],
   svelte: ['dist'],
   'app-shell': ['build', 'dist', 'bin'],
