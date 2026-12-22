@@ -63,7 +63,8 @@ const overlayPackages = {
   cli: ['dist', 'bin', 'scripts', 'cookbooks'],
   chat: ['dist'],
   core: ['dist'],
-  desktop: ['dist'],
+  // The Mac helper's Swift source: desktop mode compiles it from the overlaid build.
+  desktop: ['dist', 'wrapper/native'],
   ui: ['dist'],
   svelte: ['dist'],
   'app-shell': ['build', 'dist', 'bin'],
