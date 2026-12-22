@@ -54,10 +54,11 @@ and the test profile's data before upgrading.
    indication that the manual lacks an answer. Start a new question and cancel it. Confirm
    you can ask again and open chapters throughout. Use upstream provider failure coverage
    to verify a failed response leaves Help readable and returns no partial answer.
-   Confirm the chooser disables Qwen4 and leaves Apple Intelligence selected. Opening the
-   chooser must leave the model files and download state untouched. Qualify a Qwen4 host
-   profile only after verifying offline answers and measuring sustained memory headroom
-   during startup, repeated requests and idle time with the worker loaded.
+   Confirm the chooser leaves Apple Intelligence selected. Qwen4 is disabled in a build without
+   the managed model control. In a build with it, Qwen4 can be chosen, and asking before it is
+   downloaded gives setup guidance instead of an answer. Opening the chooser must leave the model
+   files and download state untouched. Before releasing a build with it, verify offline Qwen4
+   answers and sustained memory headroom during startup, repeated requests and idle time.
 5. Launch the installer on Linux and Windows. Verify it can open the same Help chapters and
    that Ask Help reports the model is unavailable. Compare startup and the AI account
    connection screens with the previous release.

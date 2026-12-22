@@ -28,8 +28,9 @@ Before going offline, open System Settings → Apple Intelligence & Siri. Turn o
 Intelligence and leave the Mac connected while it downloads its model. Availability depends
 on your device, language, and region. See [Apple's setup guide](https://support.apple.com/121115).
 
-The model chooser lists Qwen4 as unavailable while hardware and memory qualification are
-underway. Apple Intelligence is the default for Ask Help.
+Apple Intelligence is the default for Ask Help. The model chooser also lists Qwen4, a large
+model that runs on your computer. You can use it after you download it in Connect AI, if your
+version offers the download and your computer has enough memory.
 
 If the model is unavailable, you can still read every Help chapter. Ask Help needs no AI
 account. Workbook import and the assistant that changes your app still need a connected AI

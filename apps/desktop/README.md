@@ -143,11 +143,12 @@ Tricia version for local markers.
 
 The native desktop sidecar registers the managed model surface after choosing the application's
 profile and before loading either host. The SMRT Desktop package owns the model catalog,
-platform qualification, runtime paths, and lifecycle. Tricia supplies the pinned SDK verified
-transfer implementation. The planned Qwen3.5-4B candidate is informational and requires separate
-qualification. The published SMRT 0.79.8 build predates the managed model export and continues to
+fit estimates, runtime paths, and lifecycle. Tricia supplies the pinned SDK verified transfer
+implementation. The published SMRT 0.79.8 build predates the managed model export and continues to
 launch both profiles. With the compatible SMRT export, browser development displays the planned
-candidate without registering native controls or loading the downloader.
+candidate without registering native controls or loading the downloader. There is no hardware
+allowlist: SMRT offers a model on any supported platform where it is estimated to fit. The App
+Shell's Ask Help chooser enables Qwen4 only when the native control is registered.
 
 ### Desktop mode for development
 
@@ -198,15 +199,17 @@ Limits:
   and says why in one line. `status` shows the helper's SHA-256. The first compile can add a
   little time to the start. The overlay does not replace that Swift source, so an unpublished
   change to it is not picked up.
-- Nothing installs the llama.cpp runtime. The runner sets `SMRT_DATA_DIR=<profile>/runtime`, but
-  `cookbook-server.js` then calls `selectDesktopProfile`, which re-points `SMRT_DATA_DIR` at
-  `<profile>/cookbook-runtime` before the cookbook host registers the managed model. SMRT reads the
-  binaries from `<SMRT_DATA_DIR>/llama-runtime` (`smrt-desktop/src/managed-local-model/control.ts`
-  L348), so place the pinned, verified release files in `<profile>/cookbook-runtime/llama-runtime`.
-  Do not place anything under `<profile>/runtime`: once the profile marker says `new`, a non-empty
-  legacy root makes the selector throw `selection-conflict` and the host will not start. Files
-  under `cookbook-runtime` do not affect profile selection, which is decided by the marker and the
-  legacy root. The model stays unavailable on hosts that SMRT has not qualified.
+- The runner never installs the llama.cpp runtime or a model. With a compatible overlay, the
+  owner's download in Connect AI fetches both after licence acceptance. The runner sets
+  `SMRT_DATA_DIR=<profile>/runtime`, but `cookbook-server.js` then calls `selectDesktopProfile`,
+  which re-points `SMRT_DATA_DIR` at `<profile>/cookbook-runtime` before the cookbook host
+  registers the managed model. The runtime therefore lands in
+  `<profile>/cookbook-runtime/llama-runtime`, and models in `model-bank-v1` beside it. Do not place
+  anything under `<profile>/runtime`: once the profile marker says `new`, a non-empty legacy root
+  makes the selector throw `selection-conflict` and the host will not start. Files under
+  `cookbook-runtime` do not affect profile selection, which is decided by the marker and the legacy
+  root. A model is refused only when its platform is unsupported or it does not fit the computer's
+  memory or disk.
 
 ## Pin and build the release
 

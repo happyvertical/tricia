@@ -30,10 +30,13 @@ export async function createLegacyHost() {
       },
     },
   });
-  installLocalHelpProviders([createAppleFoundationModelsProvider(), qwen], {
-    blockedTargets: { [qwen.target.id]: 'qualification-required' },
-  });
   const managedModel = await registerManagedLocalModel();
+  // Ask Help can use Qwen4 only where this app can download it. Without that control the choice
+  // stays listed but blocked; with it, SMRT checks the platform, memory and files on each question.
+  installLocalHelpProviders(
+    [createAppleFoundationModelsProvider(), qwen],
+    managedModel ? {} : { blockedTargets: { [qwen.target.id]: 'qualification-required' } },
+  );
   const shell = await import('@happyvertical/smrt-app-shell/embed');
   const hasDesktopSupportMenu = typeof shell.enableDesktopSupportMenu === 'function';
   if (hasDesktopSupportMenu) {

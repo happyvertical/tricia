@@ -120,3 +120,54 @@ test('native registration receives the real pinned SDK adapter and informational
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(result.stdout.trim().split(/\r?\n/), ['registered', 'stopped']);
 });
+
+test('Ask Help blocks Qwen4 only when this build has no managed model control', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'tricia-legacy-host-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const stub = (name, exports) => {
+    const directory = join(root, 'node_modules/@happyvertical', name);
+    mkdirSync(directory, { recursive: true });
+    const map = {};
+    for (const [subpath, source] of Object.entries(exports)) {
+      map[`./${subpath}`] = `./${subpath}.js`;
+      writeFileSync(join(directory, `${subpath}.js`), source);
+    }
+    writeFileSync(
+      join(directory, 'package.json'),
+      JSON.stringify({ type: 'module', exports: map }),
+    );
+  };
+  stub('smrt-app-shell', {
+    'local-help': `export const installLocalHelpProviders = (providers, options = {}) =>
+      console.log(JSON.stringify([providers.map(({ target }) => target.id), options]));`,
+    embed: 'export const handler = () => {};',
+  });
+  stub('smrt-desktop', {
+    'local-llama': `export const QWEN4_MODEL_PACK = {};
+      export const checkManagedLlamaRuntime = () => {};
+      export const createOnDemandLlamaProvider = () => ({ target: { id: 'qwen4' } });`,
+    'model-bank': 'export const createModelBank = () => {};',
+  });
+  stub('smrt-inference', {
+    'local-apple': `export const createAppleFoundationModelsProvider = () =>
+      ({ target: { id: 'apple' } });`,
+  });
+  writeFileSync(join(root, 'package.json'), '{"type":"module"}');
+  copyFileSync(new URL('../src/legacy-host.js', import.meta.url), join(root, 'legacy-host.js'));
+  const installed = (control) => {
+    writeFileSync(
+      join(root, 'managed-local-model.js'),
+      `export const registerManagedLocalModel = async () => (${control});`,
+    );
+    const result = spawnSync(
+      process.execPath,
+      ['--input-type=module', '-e', "await (await import('./legacy-host.js')).createLegacyHost();"],
+      { cwd: root, env: sidecarEnv, encoding: 'utf8' },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  const blocked = { blockedTargets: { qwen4: 'qualification-required' } };
+  assert.deepEqual(installed('null'), [['apple', 'qwen4'], blocked]);
+  assert.deepEqual(installed('{}'), [['apple', 'qwen4'], {}]);
+});
