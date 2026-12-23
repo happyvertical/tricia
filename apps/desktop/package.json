@@ -41,6 +41,7 @@
     "@happyvertical/smrt-jobs": "0.80.4",
     "@happyvertical/smrt-languages": "0.80.4",
     "@happyvertical/smrt-ledgers": "0.80.4",
+    "@happyvertical/smrt-manual": "0.80.4",
     "@happyvertical/smrt-mcp-apps": "0.80.4",
     "@happyvertical/smrt-messages": "0.80.4",
     "@happyvertical/smrt-mobile-contract": "0.80.4",

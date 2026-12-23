@@ -77,6 +77,7 @@ const overlayPackages = {
   commerce: ['dist'],
   ingestion: ['dist'],
   'app-runtime': ['dist'],
+  approvals: ['dist'],
 };
 const sourcePackage = (name) =>
   ['desktop', 'ui', 'svelte'].includes(name) ? `smrt-${name}` : name;

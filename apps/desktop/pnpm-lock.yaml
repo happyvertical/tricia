@@ -89,6 +89,9 @@ importers:
       '@happyvertical/smrt-ledgers':
         specifier: 0.80.4
         version: 0.80.4(@happyvertical/speech@0.126.3)(pdfjs-dist@6.1.200)(svelte@5.59.2)(ws@8.23.0)(zod@4.6.7)
+      '@happyvertical/smrt-manual':
+        specifier: 0.80.4
+        version: 0.80.4(svelte@5.59.2)
       '@happyvertical/smrt-mcp-apps':
         specifier: 0.80.4
         version: 0.80.4

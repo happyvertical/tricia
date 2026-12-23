@@ -21,7 +21,13 @@
     "help/02-importing-a-workbook.md",
     "help/03-asking-the-assistant.md",
     "help/04-approving-and-undoing-changes.md",
-    "help/05-connecting-an-ai-account.md"
+    "help/05-connecting-an-ai-account.md",
+    "help/stock-and-orders/01-getting-started.md",
+    "help/stock-and-orders/02-importing-a-workbook.md",
+    "help/stock-and-orders/03-asking-the-assistant.md",
+    "help/stock-and-orders/04-approving-changes.md",
+    "help/stock-and-orders/05-documents.md",
+    "help/stock-and-orders/06-connecting-an-ai.md"
   ],
   "features": { "default": ["ai-providers", "images", "pdf"] },
   "workerBundle": true,
