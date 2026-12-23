@@ -136,16 +136,15 @@
 
   <h2 id="install">Install, update and uninstall</h2>
   <p>
-    Signed installers are listed on
-    <a href="https://github.com/happyvertical/tricia/releases">GitHub Releases</a> and on the
-    <a href="/download/">download page</a>. If nothing is listed yet, the first release has not been
-    cut, and you can run the app shell from source by following the
-    <a href="/download/#run">download page</a>.
+    Installers are on the <a href="/download/">download page</a> and on
+    <a href="https://github.com/happyvertical/tricia/releases">GitHub Releases</a>. The macOS and
+    Windows installers are signed. You can also
+    <a href="/download/#run">run the app shell from source</a>.
   </p>
   <ul>
     <li>
       <strong>System requirements:</strong> to run from source you need Node 26, pnpm 11 and git.
-      Installers are for macOS (Apple silicon) and Linux (x64).
+      Installers are for macOS (Apple silicon), Windows (x64) and Linux (x64).
     </li>
     <li>
       <strong>Update:</strong> from source, check out a newer smrt release, rebuild, and start it
@@ -153,7 +152,7 @@
     </li>
     <li>
       <strong>Uninstall:</strong> stop the app and delete it (the smrt checkout you built, or the
-      installed app once there is one). Your data is not inside the app. To remove it too, delete
+      installed app). Your data is not inside the app. To remove it too, delete
       the app's data folder (see <a href="#data">Your data</a>).
     </li>
   </ul>
@@ -215,7 +214,6 @@
   <ul>
     <li>Re-importing a workbook into existing tables is not built. Importing builds new tables.</li>
     <li>Exporting your whole app as an <code>.xlsx</code> file is not built. Reports download as CSV.</li>
-    <li>There are no Windows builds yet.</li>
     <li>
       The screenshots in the README were taken before workbook import was added, so they do not show it.
     </li>
@@ -256,16 +254,16 @@
   <h2 id="faq">FAQ</h2>
   <h3>Can I download Tricia?</h3>
   <p>
-    Yes, once a release is published: signed installers for macOS (Apple silicon) and Linux (x64)
-    are on <a href="/download/">GitHub Releases and the download page</a>. If none is listed yet,
-    the first release has not been cut and you can run from source.
+    Yes. Installers for macOS (Apple silicon), Windows (x64) and Linux (x64) are on the
+    <a href="/download/">download page</a>.
   </p>
   <h3>Where is my data?</h3>
   <p>In a local database on your own computer, in the app's own data folder.</p>
   <h3>Whose AI account does the assistant use?</h3>
   <p>
     Yours. Tricia does not supply one. What the assistant needs to answer you, including your data,
-    goes to the AI provider you chose.
+    goes to the AI provider you chose. A model that runs on your own computer, with no AI account, is
+    being tested and is not in the download yet.
   </p>
   <h3>Do I need an AI account to use the app?</h3>
   <p>
@@ -273,7 +271,10 @@
     still use your lists, forms and reports.
   </p>
   <h3>Which systems does it run on?</h3>
-  <p>macOS (Apple silicon) and Linux (x64) so far.</p>
+  <p>
+    macOS (Apple silicon), Windows (x64) and Linux (x64). An Android version is in testing and is not
+    available to download.
+  </p>
   <h3>Are there cloud services?</h3>
   <p>Optional cloud services are planned. None are built.</p>
 </main>

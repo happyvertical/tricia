@@ -39,6 +39,16 @@ recipes. The workbook setup runs on your computer and needs no AI account.
 3. Approve the reviewed import to save it, then use Stock and orders to manage day-to-day stock
    and sales.
 
+The assistant is a separate choice during setup, and 0.2.0 can run it without a cloud account:
+
+- **On an Apple silicon Mac**, download the model inside Tricia (about 3.4 GB, once). After that
+  it needs no account and no internet.
+- **On any computer with [Ollama](https://ollama.com)**, install a model there and Tricia finds it.
+- **Or connect an online AI** with a ChatGPT plan or an API key. Your question, the conversation
+  and the app data needed to answer it then go to that provider.
+
+A model that runs on your computer asks before every change it makes.
+
 Open the account menu to reach **Support & Privacy**. Crash and error reporting is off by default.
 
 ## App Shell and existing profiles
