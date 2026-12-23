@@ -66,8 +66,8 @@
             {formatDate(buildDate(latest))}{/if}. Installers are on
           <a href={latest.url}>GitHub Releases</a>.
         {:else}
-          Signed installers for macOS (Apple silicon) and Linux (x64) are published on GitHub
-          Releases. If it lists no installers yet, the first signed build has not been published.
+          Installers for macOS (Apple silicon), Windows (x64) and Linux (x64) are on GitHub
+          Releases.
         {/if}
       </p>
       <p class="cta">
@@ -195,6 +195,11 @@
         <div>
           <h3>Next for Tricia</h3>
           <ul>
+            <li>
+              An AI model that runs on your own computer, so the assistant needs no AI account (in
+              testing on Mac)
+            </li>
+            <li>Tricia on Android, working on its own on the phone (test builds only)</li>
             <li>Updating inside the app</li>
             <li>Re-importing into existing tables and exporting back to <code>.xlsx</code></li>
           </ul>
@@ -202,7 +207,6 @@
         <div>
           <h3>Not there yet</h3>
           <ul>
-                        <li>Windows builds</li>
             <li>Optional cloud services are planned</li>
           </ul>
         </div>

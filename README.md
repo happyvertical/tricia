@@ -22,17 +22,18 @@ packaged as a desktop app.
 
 ## Status
 
-Tricia is in **desktop beta**. Signed installers for macOS (Apple silicon) and Linux (x64) are
-published on [GitHub Releases](https://github.com/happyvertical/tricia/releases); if that page
-lists nothing yet, the first release has not been cut. Release notes are on the same page and on the
+Tricia is in **desktop beta**. Installers for macOS (Apple silicon), Windows (x64) and
+Linux (x64) are on [GitHub Releases](https://github.com/happyvertical/tricia/releases); the macOS and
+Windows ones are signed. Release notes are on the same page and on the
 [changelog](https://tricia.happyvertical.com/changelog).
 
 - **Works in the app shell today:** importing an `.xlsx` workbook (checked against the workbook before
   anything goes live), building and changing lists and fields,
   calculated fields, reports with a CSV download, changes that wait for you to press Apply, approval for
   risky changes, and a history with undo.
-- **Next for Tricia:** updating inside the app, re-importing into existing tables, and Windows
-  builds.
+- **Next for Tricia:** updating inside the app, and re-importing into existing tables.
+- **In testing, not in the download:** an AI model that runs on your own computer with no AI account
+  (tested on Mac), and Tricia on Android.
 - **Planned:** optional cloud services.
 
 The [download page](https://tricia.happyvertical.com/download) lists the latest installers and

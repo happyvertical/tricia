@@ -16,7 +16,7 @@
   <title>Download Tricia</title>
   <meta
     name="description"
-    content="Download Tricia for macOS (Apple silicon) or Linux (x64), or build it from source."
+    content="Download Tricia for macOS (Apple silicon), Windows (x64) or Linux (x64), or build it from source."
   />
 </svelte:head>
 
