@@ -70,6 +70,13 @@ const overlayPackages = {
   ui: ['dist'],
   svelte: ['dist'],
   'app-shell': ['build', 'dist', 'bin'],
+  // Every package a release branch changes belongs here, or the build quietly
+  // uses its published version.
+  inference: ['dist'],
+  preferences: ['dist'],
+  commerce: ['dist'],
+  ingestion: ['dist'],
+  'app-runtime': ['dist'],
 };
 const sourcePackage = (name) =>
   ['desktop', 'ui', 'svelte'].includes(name) ? `smrt-${name}` : name;
