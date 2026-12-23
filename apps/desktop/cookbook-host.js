@@ -9,7 +9,7 @@ export async function createCookbookHost() {
     throw new Error('The cookbook requires its assigned desktop loopback origin');
   }
 
-  process.env.BODY_SIZE_LIMIT = String(9 * 1024 * 1024);
+  process.env.BODY_SIZE_LIMIT = String(64 * 1024 * 1024);
   process.env.SMRT_DESKTOP_SUPPORT_MENU = '1';
   const managedModel = await registerManagedLocalModel();
   const { handler } = await import('./cookbook/handler.js');

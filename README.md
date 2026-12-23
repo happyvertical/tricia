@@ -41,13 +41,15 @@ recipes. The workbook setup runs on your computer and needs no AI account.
 
 The assistant is a separate choice during setup, and 0.2.0 can run it without a cloud account:
 
-- **On an Apple silicon Mac**, download the model inside Tricia (about 3.4 GB, once). After that
-  it needs no account and no internet.
+- **On an Apple silicon Mac**, download a model inside Tricia, once (from about 3.4 GB; larger ones
+  for Macs with more memory). After that it needs no account and no internet.
 - **On any computer with [Ollama](https://ollama.com)** 0.40.22 or newer, install a model there and Tricia finds it.
 - **Or connect an online AI** with a ChatGPT plan or an API key. Your question, the conversation
   and the app data needed to answer it then go to that provider.
 
-A model that runs on your computer asks before every change it makes.
+A model that runs on your computer can use all of the assistant's tools. Tricia grades models by
+how well they did in its own test, and a model with a low grade or none asks before every change.
+**Settings → All AI settings** lets you give it more or less freedom.
 
 Open the account menu to reach **Support & Privacy**. Crash and error reporting is off by default.
 
