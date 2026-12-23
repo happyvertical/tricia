@@ -2,7 +2,7 @@
   <title>Tricia terms of use</title>
   <meta
     name="description"
-    content="Terms of use for the Tricia software and website: MIT license, provided as is, your own AI account, and no service-level promise."
+    content="Terms of use for the Tricia software and website: MIT license, provided as is, your choice of AI, and no service-level promise."
   />
 </svelte:head>
 
@@ -18,10 +18,11 @@
     provided &ldquo;as is&rdquo;, without warranty of any kind, express or implied.
   </p>
 
-  <h2 id="ai">Your AI account</h2>
+  <h2 id="ai">Your AI</h2>
   <p>
-    The assistant and workbook import use your own AI account. You are responsible for its costs
-    and for following its provider's terms. Read the <a href="/privacy/">privacy policy</a> to see
+    The assistant runs on a model on your own computer, or on your own AI account. You are
+    responsible for following the licence of a model you download, and for an online provider's
+    costs and terms. Read the <a href="/privacy/">privacy policy</a> to see
     what is sent to it.
   </p>
 

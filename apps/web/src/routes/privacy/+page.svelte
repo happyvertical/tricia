@@ -28,13 +28,16 @@
     the app shell from source, in the folder you chose at setup). HappyVertical does not receive it.
   </p>
 
-  <h2 id="ai">Your AI account</h2>
+  <h2 id="ai">Your AI</h2>
   <p>
-    The assistant and workbook import run on your own AI account or provider. What the assistant
-    needs to answer you, including your data, goes to the provider you chose, under that provider's
-    terms and privacy policy. Workbook import sends only the structure, formulas and a handful of
-    sample rows to your provider, never the whole file. Without a connected AI account these
-    features stay off.
+    You choose where the assistant runs. With a model on your own computer, your questions and your
+    data stay on it. Downloading that model once contacts the site that hosts it, and sends none of
+    your data.
+  </p>
+  <p>
+    If you connect an online AI instead, what the assistant needs to answer you, including your
+    data, goes to the provider you chose, under that provider's terms and privacy policy. Tricia
+    does not switch from a model on your computer to an online one by herself.
   </p>
 
   <h2 id="reports">Problem reports</h2>

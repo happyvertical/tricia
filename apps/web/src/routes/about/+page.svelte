@@ -11,8 +11,8 @@
 
   <p>
     Tricia is a desktop app for one person that turns the spreadsheets a business runs on into an
-    app, with lists, forms and reports. A built-in assistant changes the app when you ask, using
-    your own AI account.
+    app, with lists, forms and reports. A built-in assistant changes the app when you ask. It
+    runs on your own computer, or on your own AI account if you prefer.
   </p>
 
   <h2 id="who">Who builds it</h2>
@@ -26,8 +26,9 @@
   <p>
     Tricia is free and open source under the
     <a href="https://github.com/happyvertical/tricia/blob/main/LICENSE">MIT License</a>. The
-    <a href="https://github.com/happyvertical/tricia">source is on GitHub</a>. You pay your own AI
-    provider for the assistant and workbook import; Tricia does not supply an AI account.
+    <a href="https://github.com/happyvertical/tricia">source is on GitHub</a>. The
+    assistant costs nothing to run on your own computer. If you connect an online AI instead, you
+    pay that provider; Tricia does not supply an AI account.
   </p>
 
   <h2 id="stage">Where it stands</h2>

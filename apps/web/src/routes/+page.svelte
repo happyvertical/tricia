@@ -163,16 +163,18 @@
   </section>
 
   <section class="wrap prose" aria-labelledby="yours-h">
-    <h2 id="yours-h">Your data, your AI account</h2>
+    <h2 id="yours-h">Your data, your AI</h2>
     <ul>
       <li>Your data is stored in a local database on your own machine.</li>
       <li>
-        The assistant runs on your own AI account: your Claude Code or ChatGPT plan, or an API
-        key from Anthropic, OpenAI or Gemini. Tricia does not supply one.
+        The assistant can run on your own computer. On a Mac with Apple silicon, Tricia downloads
+        the model for you once, about 3.4 GB. On any computer she can use a model you run with
+        <a href="https://ollama.com/download">Ollama</a>. After that you need no AI account and no
+        internet to use it.
       </li>
       <li>
-        What the assistant needs to answer you, including your data, goes to the AI provider you
-        chose.
+        Prefer an online AI? Connect your own account. Then your question, the conversation so far
+        and the app data needed to answer it go to that provider.
       </li>
     </ul>
   </section>
@@ -190,15 +192,13 @@
             <li>Versioned changes, and undo</li>
             <li>Calculated fields</li>
             <li>Reports, as a chart or a table, with a CSV download</li>
+            <li>An assistant that runs on your own computer, with no AI account</li>
           </ul>
         </div>
         <div>
           <h3>Next for Tricia</h3>
           <ul>
-            <li>
-              An AI model that runs on your own computer, so the assistant needs no AI account (in
-              testing on Mac)
-            </li>
+            <li>Downloading a model inside the app on Windows, Linux and Intel Macs</li>
             <li>Tricia on Android, working on its own on the phone (test builds only)</li>
             <li>Updating inside the app</li>
             <li>Re-importing into existing tables and exporting back to <code>.xlsx</code></li>

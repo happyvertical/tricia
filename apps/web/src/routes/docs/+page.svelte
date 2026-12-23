@@ -17,6 +17,8 @@
   <nav aria-label="On this page">
     <ul class="toc">
       <li><a href="#start">Getting started</a></li>
+      <li><a href="#ai">Choosing your AI</a></li>
+      <li><a href="#app-shell">If you started with 0.1.0</a></li>
       <li><a href="#import">Importing a spreadsheet</a></li>
       <li><a href="#draft">Changes waiting and Apply</a></li>
       <li><a href="#assistant">Changing your app with the assistant</a></li>
@@ -35,33 +37,62 @@
 
   <h2 id="start">Getting started</h2>
   <p>
-    There is no published installer yet. To run the app shell yourself, follow the steps on the
-    <a href="/download/#run">download page</a>. Then:
+    Install Tricia from the <a href="/download/">download page</a>. A new installation opens
+    <strong>Stock and orders</strong>, an app for products, stock, customers, purchase orders and
+    sales. Setup has three steps:
   </p>
   <ol>
-    <li>Open the one-time setup link and enter your name and email to create the owner. You are the only user.</li>
+    <li>Choose a look. You can change it later in Settings.</li>
     <li>
-      The welcome page asks you to connect an AI: Claude Code, a ChatGPT sign-in, Codex, or an API
-      key under Advanced. You can skip it. Without one the assistant and workbook import stay off,
-      and the rest of the app works.
+      Choose the AI that helps you, or skip it. See <a href="#ai">Choosing your AI</a>. You can
+      change this later in Settings too.
     </li>
     <li>
-      Import an existing <code>.xlsx</code> workbook, or ask the assistant to build what you need.
-      Both use the AI connection from the previous step.
+      Choose how to start: from an Excel (<code>.xlsx</code>) workbook of stock or past sales, up to
+      8 MB, or blank. For a workbook, check the proposed app, answer the open questions about its
+      columns, and look over the rows. Nothing is added until you press Import.
     </li>
   </ol>
+  <p>Your data is stored in a local database in the app's own data folder.</p>
+
+  <h2 id="ai">Choosing your AI</h2>
+  <p>The assistant can run on your own computer, with no AI account and no cloud service.</p>
+  <ul>
+    <li>
+      <strong>On a Mac with Apple silicon:</strong> choose <em>Run a model on this computer</em>.
+      Tricia shows the model's size and licence, and downloads it once, about 3.4 GB, when you agree.
+    </li>
+    <li>
+      <strong>On Windows, Linux or an Intel Mac:</strong> install
+      <a href="https://ollama.com/download">Ollama</a> 0.40.22 or newer, download a model in it that
+      supports tools,
+      and Tricia finds it. This works on Apple silicon too.
+    </li>
+    <li>
+      <strong>Online:</strong> sign in with ChatGPT, or use an API key. Your question, the
+      conversation so far and the app data needed to answer it then go to that provider.
+    </li>
+  </ul>
   <p>
-    Your data is stored in a local database in the app's own data folder (the folder you chose at setup when you run from source).
+    In Stock and orders, a model on your computer asks before every change it makes. It is slower and less accurate than
+    a large online one, so check its answers. So far we have tested this on one Mac (M4 Max, 64 GB).
+    We have not tested it on Windows, Linux, Intel Macs or Macs with less memory.
+  </p>
+
+  <h2 id="app-shell">If you started with 0.1.0</h2>
+  <p>
+    Your app opens as before, with its records. It keeps the import, Changes waiting and History
+    pages described below. You can connect a model on your computer there too, through Ollama.
   </p>
 
   <h2 id="import">Importing a spreadsheet</h2>
   <p>
     Open <strong>Import</strong> (<code>/import</code>) and choose an <code>.xlsx</code> workbook.
-    Importing needs a connected AI account and no unapplied changes already waiting.
+    Importing needs a connected AI and no unapplied changes already waiting.
   </p>
   <p>
     Tricia profiles the workbook and sends only its structure, formulas and a handful of sample
-    rows to your AI provider — never the whole file — to propose tables, typed fields, links between
+    rows to the AI you connected, never the whole file, to propose tables, typed fields, links between
     tables, and calculated fields. She then loads the rows into a held copy and checks row counts,
     numeric totals and values against the workbook.
   </p>
@@ -101,8 +132,7 @@
   <h2 id="assistant">Changing your app with the assistant</h2>
   <p>
     The assistant sits beside your app. You ask in plain words, for example for a new list or a new
-    field, and it makes the change. It runs on your own AI account, so it needs the connection from
-    the welcome page. Its changes collect on the Changes waiting page until you press Apply.
+    field, and it makes the change. It runs on <a href="#ai">the AI you chose</a>. Its changes collect on the Changes waiting page until you press Apply.
   </p>
 
   <h2 id="approvals">Approvals and undo</h2>
@@ -188,8 +218,8 @@
   <dl>
     <dt>The assistant is off, or Import is unavailable</dt>
     <dd>
-      No AI account is connected. Connect one from the welcome page (Claude Code, a ChatGPT
-      sign-in, Codex, or an API key under Advanced). The rest of the app works without one.
+      No AI is connected. <a href="#ai">Choose one</a>. If you use Ollama, check that it is open.
+      The rest of the app works without one.
     </dd>
     <dt>An import is refused</dt>
     <dd>
@@ -259,16 +289,15 @@
   </p>
   <h3>Where is my data?</h3>
   <p>In a local database on your own computer, in the app's own data folder.</p>
-  <h3>Whose AI account does the assistant use?</h3>
+  <h3>Do I need an AI account?</h3>
   <p>
-    Yours. Tricia does not supply one. What the assistant needs to answer you, including your data,
-    goes to the AI provider you chose. A model that runs on your own computer, with no AI account, is
-    being tested and is not in the download yet.
+    No. The assistant can run on <a href="#ai">your own computer</a>. You need the internet once, to
+    download the model.
   </p>
-  <h3>Do I need an AI account to use the app?</h3>
+  <h3>Does my data go to an AI company?</h3>
   <p>
-    Not to use an existing app. Without one the assistant and workbook import are off, and you can
-    still use your lists, forms and reports.
+    Not with a model on your own computer. If you connect an online AI, what it needs to answer you,
+    including your data, goes to that provider. Tricia does not switch to one by herself.
   </p>
   <h3>Which systems does it run on?</h3>
   <p>
