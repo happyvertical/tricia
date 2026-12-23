@@ -4,7 +4,7 @@ The assistant and workbook import run on the AI you choose. It can run on this c
 
 ## Run a model on this computer
 
-1. Install Ollama from https://ollama.com/download and open it.
+1. Install Ollama 0.40.22 or newer from https://ollama.com/download and open it.
 2. In Ollama, download a model that supports tools. This is the only step that needs the internet.
 3. In Tricia, open Connect your AI and choose Run a model on this computer. Tricia finds Ollama by itself.
 4. Choose Use Ollama.
