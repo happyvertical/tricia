@@ -74,7 +74,8 @@
     </li>
   </ul>
   <p>
-    In Stock and orders, a model on your computer asks before every change it makes. It is slower and less accurate than
+    In Stock and orders, a model on your computer has the same tools as an online one. Until it has
+    earned a good grade in our test, it asks before every change; you can change that in Settings. It is slower and less accurate than
     a large online one, so check its answers. So far we have tested this on one Mac (M4 Max, 64 GB).
     We have not tested it on Windows, Linux, Intel Macs or Macs with less memory.
   </p>
