@@ -50,8 +50,11 @@ and the test profile's data before upgrading.
    change?” and confirm the answer describes Attention. Then import a workbook, ask for a sales
    total, add a customer and approve it. Record the network isolation and whether a non-loopback
    connection attempt was observed.
-4. Open a copy of a 0.1.0 profile, which keeps the App Shell and its own chapters. Confirm Help
-   opens with Apple Intelligence off. With it on, ask “Where do I review changes before applying
+4. Use a second disposable account that has never run Tricia. Install the released 0.1.0, skip the
+   AI, add a test record and quit. Install the new version over it on the same account; a profile
+   opens only at the path where it was created, so a copy elsewhere is refused. Confirm the record
+   is still there and the app keeps the App Shell and its own chapters. Confirm Help opens with
+   Apple Intelligence off. With it on, ask “Where do I review changes before applying
    them?” in Ask Help and confirm the answer describes Changes waiting and links to the manual. Ask
    a question outside the manual, such as “What is tomorrow's weather?”, and expect to be told that
    the manual lacks an answer.
@@ -88,8 +91,9 @@ check ran on.
 6. On a fresh install (Stock and orders), confirm Settings shows neither screen.
 
 If a signed qualification fails, record the artifact and failing step before continuing with
-release notes. Recover the test profile with the saved copy and the previous signed
-installer. Any change to the rolling release follows the protected release workflow.
+release notes. Recover the test profile by putting the saved copy back at its original path and
+reinstalling the previous signed installer. Any change to the rolling release follows the
+protected release workflow.
 
 ## 2. Write the notes (versioned release)
 
