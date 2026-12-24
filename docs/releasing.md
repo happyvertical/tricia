@@ -30,7 +30,7 @@ and the update feed `latest.json`, and each new build replaces its files. It is 
 release, creates no notes and fires no `release` event. The download page lists its installers and
 the in-app update notice reads its feed.
 
-### Qualify Ask Help
+### Qualify Help and offline use
 
 Use a disposable macOS user profile on an Apple silicon Mac with macOS 26 or later. Record
 the Tricia and macOS versions, SMRT package cohort, artifact SHA-256, and workflow run.
@@ -42,25 +42,21 @@ and the test profile's data before upgrading.
    `spctl --assess --type execute --verbose=2`. Confirm the bundle identifier is
    `com.happyvertical.tricia` and the workflow verified the updater signature with key
    `9100CCAB173F4804`.
-2. Install and launch Tricia in the new profile. Skip the AI account connection. Confirm
-   Help chapters open with Apple Intelligence off. When Ask Help reports the model is
-   unavailable, follow the setup instructions in Help.
-3. Enable Apple Intelligence and wait until its model is ready. Disconnect the Mac from
-   external networks and leave loopback available. In Help, ask “Where do I review changes before
-   applying them?” Confirm the answer describes Changes waiting and that its links open the
-   corresponding sections in the bundled manual. Record the network isolation and whether
-   a non-loopback connection attempt was observed during the question.
-4. Ask a question outside the manual, such as “What is tomorrow's weather?” Expect an
-   indication that the manual lacks an answer. Start a new question and cancel it. Confirm
-   you can ask again and open chapters throughout. Use upstream provider failure coverage
-   to verify a failed response leaves Help readable and returns no partial answer.
-   Confirm the chooser disables Qwen4 and leaves Apple Intelligence selected. Opening the
-   chooser must leave the model files and download state untouched. Qualify a Qwen4 host
-   profile only after verifying offline answers and measuring sustained memory headroom
-   during startup, repeated requests and idle time with the worker loaded.
-5. Launch the installer on Linux and Windows. Verify it can open the same Help chapters and
-   that Ask Help reports the model is unavailable. Compare startup and the AI account
-   connection screens with the previous release.
+2. Install and launch Tricia in the new profile and skip the AI. A new profile opens Stock and
+   orders. Confirm Help is in the menu under your name, every chapter opens and its search finds
+   “approve”.
+3. Under Settings, choose a model on this computer: download the smallest one, or use Ollama.
+   Disconnect the Mac from external networks and leave loopback available. Ask “How do I approve a
+   change?” and confirm the answer describes Attention. Then import a workbook, ask for a sales
+   total, add a customer and approve it. Record the network isolation and whether a non-loopback
+   connection attempt was observed.
+4. Open a copy of a 0.1.0 profile, which keeps the App Shell and its own chapters. Confirm Help
+   opens with Apple Intelligence off. With it on, ask “Where do I review changes before applying
+   them?” in Ask Help and confirm the answer describes Changes waiting and links to the manual. Ask
+   a question outside the manual, such as “What is tomorrow's weather?”, and expect to be told that
+   the manual lacks an answer.
+5. Launch the installer on Linux and Windows. Verify it can open the same Help chapters.
+   Compare startup and the AI account connection screens with the previous release.
 6. Upgrade an existing signed installation with a test record and a connected AI account.
    Verify the records, account connection and Help links are still present. Check that the
    previous version sees the new version in the update feed, then install over the old app.

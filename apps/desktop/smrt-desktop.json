@@ -16,17 +16,27 @@
   "manual": "help",
   "appleFoundationModels": true,
   "runtimeFiles": [
+    "smrt.cookbook.json",
     "help/01-getting-started.md",
     "help/02-importing-a-workbook.md",
     "help/03-asking-the-assistant.md",
     "help/04-approving-and-undoing-changes.md",
-    "help/05-connecting-an-ai-account.md"
+    "help/05-connecting-an-ai-account.md",
+    "help/stock-and-orders/01-getting-started.md",
+    "help/stock-and-orders/02-importing-a-workbook.md",
+    "help/stock-and-orders/03-asking-the-assistant.md",
+    "help/stock-and-orders/04-approving-changes.md",
+    "help/stock-and-orders/05-documents.md",
+    "help/stock-and-orders/06-connecting-an-ai.md"
   ],
-  "features": { "default": ["ai-providers"] },
+  "features": { "default": ["ai-providers", "images", "pdf"] },
+  "workerBundle": true,
   "acknowledgedDynamicImports": [
     { "from": "@happyvertical/sql", "specifier": "@duckdb/node-api" },
     { "from": "@happyvertical/smrt-core", "specifier": "tsx" },
-    { "from": "@happyvertical/smrt-core", "specifier": "oxc-transform" }
+    { "from": "@happyvertical/smrt-core", "specifier": "oxc-transform" },
+    { "from": "@happyvertical/smrt-scanner", "specifier": "oxc-parser" },
+    { "from": "@googleapis/drive", "specifier": "googleapis-common" }
   ],
   "icons": [
     "icons/32x32.png",
