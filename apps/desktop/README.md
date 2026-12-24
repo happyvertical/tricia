@@ -248,6 +248,46 @@ App Shell profiles keep their records in `runtime`. Fresh Stock and orders profi
 `runtime`. Profile conflicts stop startup. The bundled product keeps the same `tricia` product
 ID, `com.happyvertical.tricia` bundle ID and update signing key. [Migration tracking](https://github.com/happyvertical/tricia/issues/56)
 
+## Backup, phone access and optional hosted services
+
+Tricia needs no cloud. Backup and phone access come from the App Shell in the pinned SMRT release,
+and Tricia adds no screens or code for them. `smrt-desktop.json` names no hosted service:
+
+- No `vault`. The Backup screen offers **Nowhere** (the default) or **A folder**; the hosted vault
+  is not listed. Nothing is backed up until the person picks a folder and confirms a recovery code.
+- No `relay`. Phone access is off until the person turns it on, then works on the home network or
+  the person's own tailnet. The relay ("away from home") block is not shown.
+
+`test/optional-services.test.mjs` holds both defaults. To offer a hosted service once one exists,
+add `"vault": { "url": "https://…" }` or `"relay": { "url": "wss://…/" }` to `smrt-desktop.json`
+(the bundler passes them to the app as `SMRT_APP_SHELL_VAULT_URL` and `SMRT_APP_SHELL_RELAY_URL`)
+and update that test. An address alone offers nothing: the vault also needs
+`installVaultBackupHost` from `@happyvertical/smrt-app-shell/vault-backup` called before the shell
+starts, and each service needs its feature (`backup.vault`, `remote.access`) granted by a
+registered entitlement source. A service that is configured but unreachable must never block
+writes, sign the person out or stop the app from starting.
+
+Limits in the pinned release:
+
+- Both screens exist only in App Shell profiles (`runtime`). A fresh install selects Stock and
+  orders (`cookbook-runtime`), whose host has no Backup or Phone access screen and answers 404 at
+  `/settings/backup`, `/settings/phone-access` and `/api/mobile/`. A backup therefore cannot be
+  restored onto a fresh install
+  ([smrt#6480](https://github.com/happyvertical/smrt/issues/6480)).
+- A paired phone gets a session and nothing else: there are no `/api/mobile/*` data routes
+  ([smrt#6455](https://github.com/happyvertical/smrt/issues/6455)).
+- The hosted relay package does not load under Node in SMRT 0.80.5 to 0.80.8
+  ([smrt#6481](https://github.com/happyvertical/smrt/issues/6481)), so phone access through a
+  relay is untested. Do not add `relay` before the pinned release carries the fix.
+- Backup has no Google Drive target and no restore from another enrolled device
+  ([smrt#6445](https://github.com/happyvertical/smrt/issues/6445)).
+
+The App Shell reaches `@happyvertical/smrt-cli` at run time for the backup engine, so the product
+file acknowledges two lazy imports that a desktop app never loads (`oxc-parser` from
+`smrt-scanner`, `googleapis-common` from `@googleapis/drive`); drop them when
+[smrt#6461](https://github.com/happyvertical/smrt/issues/6461) removes the dependency. The cookbook
+template requires `@happyvertical/smrt-access-relay` as a direct pin in the same cohort.
+
 ## Release
 
 Before merging, verify CI and the unsigned Desktop jobs on the PR head. Merging triggers another
