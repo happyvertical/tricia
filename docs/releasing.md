@@ -64,8 +64,10 @@ and the test profile's data before upgrading.
 
 ### Qualify backup and phone access
 
-Both screens are in App Shell profiles only, so use a copy of a populated App Shell profile (step
-4 above), never a fresh install. Record which profile each check ran on.
+Both screens are in App Shell profiles only, so use the populated App Shell profile from step 4
+above, never a fresh install. The profile must sit at the path where it was created: one copied
+to a different path is refused at start with `custody-not-recoverable`. Record which profile each
+check ran on.
 
 1. Open Settings. Confirm Backup lists **Nowhere** and **A folder** and no hosted vault, and that
    first run asked for nothing about backup.
