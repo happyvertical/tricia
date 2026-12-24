@@ -18,7 +18,7 @@ pnpm --dir apps/desktop install --frozen-lockfile --ignore-scripts
 pnpm --dir apps/desktop build
 pnpm --package=@happyvertical/smrt-android-host@<smrt version> dlx \
   smrt-android build --config apps/android
-adb install -r apps/android/dist/com.happyvertical.tricia.dev-0.1.0.apk
+adb install -r apps/android/dist/com.happyvertical.tricia.dev-*.apk
 ```
 
 Test builds install as `com.happyvertical.tricia.dev`, beside any future release.
