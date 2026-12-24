@@ -198,7 +198,7 @@ const appleBridgeSource = 'native/apple-foundation-models.swift';
 const appleBridgeName = 'smrt-apple-foundation-models';
 // Exactly what smrt-desktop's builder passes for the packaged helper.
 export const appleBridgeArguments = [
-  ...['--sdk', 'macosx', 'swiftc', '-parse-as-library', '-target', 'arm64-apple-macosx26.0'],
+  ...['--sdk', 'macosx', 'swiftc', '-parse-as-library', '-target', 'arm64-apple-macosx13.0'],
   ...['-O', appleBridgeSource, '-o', appleBridgeName],
 ];
 
