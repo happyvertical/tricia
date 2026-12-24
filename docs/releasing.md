@@ -62,6 +62,31 @@ and the test profile's data before upgrading.
    previous version sees the new version in the update feed, then install over the old app.
    Confirm that general assistant actions and workbook import still use the connected account.
 
+### Qualify backup and phone access
+
+Both screens are in App Shell profiles only, so use the populated App Shell profile from step 4
+above, never a fresh install. The profile must sit at the path where it was created: one copied
+to a different path is refused at start with `custody-not-recoverable`. Record which profile each
+check ran on.
+
+1. Open Settings. Confirm Backup lists **Nowhere** and **A folder** and no hosted vault, and that
+   first run asked for nothing about backup.
+2. Choose a folder outside the app's data, keep the recovery code, and back up. Confirm a
+   `smrt-backup-…` folder with a `.hvsnap` file appears. Change a record, restore the backup from
+   the same screen, let the app start again, and confirm the record is back and the replaced data
+   is kept beside the profile.
+3. Open Phone access. With it off, confirm only the loopback port listens
+   (`lsof -nP -a -p <pid> -iTCP -sTCP:LISTEN`). Turn it on and confirm one more listener, at
+   least one home-network address, and no "away from home" block. Tailnet addresses appear only
+   on a computer that is on a tailnet; check them there. Note any firewall prompt from macOS or
+   Windows.
+4. Pair a phone on the same network. Confirm the phone stays paired after the app restarts and is
+   refused after **Revoke**. From another device, confirm the phone port answers 404 outside
+   `/api/mobile/`. Turn phone access off and confirm the extra listener is gone.
+5. Back up again while the phone is paired. Revoke the phone, turn phone access off, then
+   restore that backup. Confirm phone access is still off and the revoked phone is still refused.
+6. On a fresh install (Stock and orders), confirm Settings shows neither screen.
+
 If a signed qualification fails, record the artifact and failing step before continuing with
 release notes. Recover the test profile with the saved copy and the previous signed
 installer. Any change to the rolling release follows the protected release workflow.
