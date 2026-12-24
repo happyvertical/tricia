@@ -20,4 +20,4 @@ Risky actions, such as deleting a record, wait for your approval. See Approving 
 
 ## When the assistant is off
 
-The assistant needs a connected AI account. See Connecting an AI account.
+The assistant needs an AI: a model on this computer or an online account. See Connecting an AI.

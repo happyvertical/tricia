@@ -4,7 +4,7 @@ Import turns an existing `.xlsx` workbook into lists, fields and reports. Nothin
 
 ## Before you start
 
-- Connect an AI account. Importing uses the assistant you chose in Settings.
+- Connect an AI. Importing uses the assistant you chose in Settings.
 - Apply or discard any changes that are already waiting.
 - Use a workbook of up to 25 MB. By default it can hold up to 250,000 cells. You can change the cell limit between 1,000 and 2,000,000 in Settings, under Import. A larger or very complex workbook is better split into smaller ones.
 

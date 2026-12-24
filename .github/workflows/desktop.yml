@@ -38,13 +38,14 @@ concurrency:
 
 jobs:
   desktop:
-    # Pinned to the commit tagged v0.78.6, matching apps/desktop's lockfile.
-    uses: happyvertical/smrt/.github/workflows/desktop-consumer-build.yml@4d279f88240c0777f96ec6093f7b5b89a524bec3 # v0.78.6
+    # Pinned to the commit tagged v0.80.8, matching apps/desktop's lockfile.
+    uses: happyvertical/smrt/.github/workflows/desktop-consumer-build.yml@41f2d8f3a68349c2c0f411ac2ee33873b39f037b # v0.80.8
     with:
       app_dir: apps/desktop
-      targets: aarch64-apple-darwin,x86_64-unknown-linux-gnu,x86_64-pc-windows-msvc
+      targets: aarch64-apple-darwin,x86_64-unknown-linux-gnu,x86_64-pc-windows-gnu
       bridge_path: apps/desktop/node_modules/@happyvertical/smrt-app-cli/dist/bin/smrt-mcp-bridge.mjs
-      smrt_desktop_version: 0.78.6
+      smrt_desktop_version: 0.80.8
+      use_package_build_script: true
       release: ${{ github.event_name == 'workflow_dispatch' && inputs.release }}
     # The signing secrets live in this repository's `desktop-release` environment.
     secrets: inherit
@@ -73,5 +74,5 @@ jobs:
           done <<'LIST'
           Tricia_*_aarch64-apple-darwin.dmg Tricia-macos-arm64.dmg
           Tricia_*_x86_64-unknown-linux-gnu.deb Tricia-linux-x64.deb
-          Tricia_*_x86_64-pc-windows-msvc-setup.exe Tricia-windows-x64-setup.exe
+          Tricia_*_x86_64-pc-windows-gnu-setup.exe Tricia-windows-x64-setup.exe
           LIST
