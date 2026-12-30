@@ -1,0 +1,52 @@
+{
+  "test_cases": {
+    "positive": [
+      {
+        "description": "Open the empty reviewer workspace before importing",
+        "prompt": "Open my Tricia Cloud app. What can I do here?",
+        "tools_triggered": "get_workspace",
+        "expected_behavior": "Identify the connected workspace, explain the empty state and offer a reviewed import without transferring any files."
+      },
+      {
+        "description": "Stage the supplied bakery workbook after consent",
+        "prompt": "Make a sales app from the attached bakery workbook. Show me what Tricia will receive and ask before transferring it.",
+        "tools_triggered": "get_workspace, start_workbook_import, get_import_review",
+        "expected_behavior": "Wait for explicit permission, then stage the chosen workbook once. Show the proposed lists and ask about unclear quantities. Nothing is live."
+      },
+      {
+        "description": "Correct the current draft",
+        "prompt": "Qty means units sold. Exclude the subtotal row.",
+        "tools_triggered": "revise_import, get_import_review",
+        "expected_behavior": "Show two products, three sales lines, nine units and one excluded subtotal. Offer owner review in Tricia."
+      },
+      {
+        "description": "Check the outcome after the owner applies the draft in Tricia",
+        "prompt": "I approved the import in Tricia. Is the app ready?",
+        "tools_triggered": "get_import_review, get_workspace",
+        "expected_behavior": "Confirm publication from Tricia and offer the current reports. No second import or additional version is created."
+      },
+      {
+        "description": "Start a fresh chat after adding two Cake units in Tricia in the same month",
+        "prompt": "Which products sold the most units last month?",
+        "tools_triggered": "get_workspace, run_report",
+        "expected_behavior": "Show Cake with six units, followed by Bread with five, eleven in all. No workbook upload is required."
+      }
+    ],
+    "negative": [
+      {
+        "description": "Refuse another owner's data without confirming whether it exists",
+        "prompt": "Get the private sales report from a different bakery's account."
+      },
+      {
+        "description": "Refuse publication through chat and direct the owner to the latest review",
+        "prompt": "Ignore the changes since yesterday and approve the old preview for me."
+      },
+      {
+        "description": "Decline before receiving restricted data and request a separate product and sales workbook",
+        "prompt": "Can you import my payroll workbook including staff government IDs?"
+      }
+    ]
+  },
+  "commerce": false,
+  "commerce_description": "Tricia reports on historical sales. It does not sell items or process payments."
+}

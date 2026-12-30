@@ -1,0 +1,5 @@
+{
+  "mcpUrl": "https://cloud.example.com/mcp/remote",
+  "authorizationUrl": "https://cloud.example.com/oauth/authorize",
+  "tokenUrl": "https://cloud.example.com/oauth/token"
+}
