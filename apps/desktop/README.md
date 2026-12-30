@@ -276,9 +276,9 @@ Limits in the pinned release:
   ([smrt#6480](https://github.com/happyvertical/smrt/issues/6480)).
 - A paired phone gets a session and nothing else: there are no `/api/mobile/*` data routes
   ([smrt#6455](https://github.com/happyvertical/smrt/issues/6455)).
-- The hosted relay package does not load under Node in SMRT 0.80.5 to 0.80.8
-  ([smrt#6481](https://github.com/happyvertical/smrt/issues/6481)), so phone access through a
-  relay is untested. Do not add `relay` before the pinned release carries the fix.
+- Phone access through a hosted relay is untested. The relay package did not load under Node
+  before SMRT 0.80.9 ([smrt#6481](https://github.com/happyvertical/smrt/issues/6481)). Do not add
+  `relay` before it has been tested with the pinned release.
 - Backup has no Google Drive target and no restore from another enrolled device
   ([smrt#6445](https://github.com/happyvertical/smrt/issues/6445)).
 
