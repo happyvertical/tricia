@@ -63,7 +63,7 @@ export function checkTools(response) {
       annotations?.readOnlyHint !== readOnly ||
       typeof annotations.destructiveHint !== 'boolean' ||
       (readOnly && annotations.destructiveHint) ||
-      annotations.openWorldHint !== false
+      annotations.openWorldHint !== (name === 'start_workbook_import')
     ) {
       throw new Error(`Check the declared effects for ${name}.`);
     }

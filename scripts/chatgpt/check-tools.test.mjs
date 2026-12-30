@@ -8,7 +8,11 @@ function tool(name, properties, write = false) {
     name,
     description: 'Synthetic tool for checking the plugin contract',
     inputSchema: { type: 'object', properties, required: Object.keys(properties) },
-    annotations: { readOnlyHint: !write, destructiveHint: false, openWorldHint: false },
+    annotations: {
+      readOnlyHint: !write,
+      destructiveHint: false,
+      openWorldHint: name === 'start_workbook_import',
+    },
   };
 }
 
@@ -57,6 +61,9 @@ test('rejects incomplete or expanded catalogs, drifted inputs and undisclosed ef
     },
     (t) => {
       delete t[1].annotations;
+    },
+    (t) => {
+      t[2].annotations.openWorldHint = false;
     },
     (t) => {
       delete t[2]._meta;

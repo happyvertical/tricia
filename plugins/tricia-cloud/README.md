@@ -52,7 +52,10 @@ node scripts/chatgpt/check-tools.mjs dist/chatgpt/tools-list.json
 | `get_import_review`     | `importId`                     | Read the draft, issues, review link or result. |
 | `revise_import`         | `importId`, `revision`, `note` | Revise the draft and recheck the source.       |
 
-Verify the server advertises the file parameter in
+The workbook tool is the only operation marked open-world because it fetches
+the owner-selected file from an approved external attachment service. The
+other four tools stay within the connected workspace. Verify the server
+advertises the file parameter in
 [`openai/fileParams`](https://developers.openai.com/plugins/reference).
 The operator must authorize the actual ChatGPT file delivery origin. Keep
 uploads unavailable if the origin is unknown. Record the client, release,
