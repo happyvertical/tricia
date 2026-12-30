@@ -55,7 +55,8 @@ export function checkTools(response) {
       !description.trim() ||
       inputSchema?.type !== 'object' ||
       !sameNames(inputSchema.required ?? [], fields) ||
-      !sameNames(Object.keys(inputSchema.properties ?? {}), fields)
+      !sameNames(Object.keys(inputSchema.properties ?? {}), fields) ||
+      fields.some((key) => key !== 'file' && inputSchema.properties[key]?.type !== 'string')
     ) {
       throw new Error(`Check the description and input schema for ${name}.`);
     }

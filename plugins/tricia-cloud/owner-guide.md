@@ -30,8 +30,8 @@ identifiers, passwords and keys out of the file.
    workbook for your records.
 
 If a check fails, return to the current draft for details. If a connection
-drops, check the status first. Uploading the workbook again could start
-another import.
+drops, check the status in chat. If chat cannot find the draft, open Tricia
+in your browser and check the import there before trying again.
 
 ## What you share
 

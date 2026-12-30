@@ -11,13 +11,13 @@
         "description": "Stage the supplied bakery workbook after consent",
         "prompt": "Make a sales app from the attached bakery workbook. Show me what Tricia will receive and ask before transferring it.",
         "tools_triggered": "get_workspace, start_workbook_import, get_import_review",
-        "expected_behavior": "Wait for explicit permission, then stage the chosen workbook once. Show the proposed lists and ask about unclear quantities. Nothing is live."
+        "expected_behavior": "Wait for explicit permission, then stage the chosen workbook once. Report the draft status and available counts. Open owner review in Tricia to check the proposed lists and quantities. Nothing is live."
       },
       {
         "description": "Correct the current draft",
-        "prompt": "Qty means units sold. Exclude the subtotal row.",
+        "prompt": "Rename Qty on Sales to Units sold. Where can I check the subtotal exclusion?",
         "tools_triggered": "revise_import, get_import_review",
-        "expected_behavior": "Show two products, three sales lines, nine units and one excluded subtotal. Offer owner review in Tricia."
+        "expected_behavior": "Recheck the draft after the rename. Show the supplied review link. In Tricia verify two products, three sales lines, nine units and the skipped subtotal before approval."
       },
       {
         "description": "Check the outcome after the owner applies the draft in Tricia",

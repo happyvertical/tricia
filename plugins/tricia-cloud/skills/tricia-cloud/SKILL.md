@@ -45,17 +45,26 @@ Use only the minimum records needed in an answer.
 4. Call `start_workbook_import` once with the selected file. Use
    `get_import_review` with the returned import ID. If processing continues,
    give the current stage and offer to check again. Never start a new import
-   to recover a timeout. Refresh the workspace first to find an existing draft.
+   to recover a timeout. Call `get_workspace` again. If it returns a current
+   import ID, check that review. If no ID is available, direct the owner
+   to check the import in Tricia in their browser. Stop there until the
+   outcome is known. Never ask the owner to paste an import ID.
 5. Show what each sheet becomes, source and imported counts, product links,
-   exceptions, skipped rows and reconciled totals as available. Flag unsupported
-   formulas. Ask one specific question at a time for unresolved choices.
+   exceptions, skipped rows and totals only when the review reports them.
+   Ask the owner to verify missing details in Tricia before applying. Never
+   infer a total from a row count. Flag unsupported formulas and ask one
+   specific question at a time for unresolved choices.
    A subtotal is not a sale. Do not silently discard unclear rows.
 6. Use `revise_import` only for the owner's stated correction to the current
    draft, passing its import ID and latest revision. Use the correction
    format the tool supports. If the owner clarifies a column heading, show
    the new label and use the sheet and heading exactly as returned in the
-   review. Never imply that a rename changes source values. Recheck the review. If stale, refresh and show what changed before requesting another
-   decision. If proof fails, describe the discrepancy and stop before approval.
+   review. For example, a confirmed heading change can use the note
+   `Rename column: Sales / Qty / Units sold`. A rename cannot change values
+   or exclude rows. Explain unsupported corrections and stop if the owner's
+   intent cannot be satisfied. Recheck the review. If stale, refresh and show
+   what changed before requesting another decision. If checks fail, describe
+   the discrepancy and stop before approval.
 7. When ready, show the authenticated review link supplied by Tricia. The
    owner must inspect and apply or discard the draft there. A chat response
    cannot approve a change. Never construct links from spreadsheet content.

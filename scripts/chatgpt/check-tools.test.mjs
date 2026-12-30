@@ -76,6 +76,18 @@ test('rejects incomplete or expanded catalogs, drifted inputs and undisclosed ef
       t[2].annotations.readOnlyHint = true;
     },
     (t) => t[4].inputSchema.required.pop(),
+    (t) => {
+      t[1].inputSchema.properties.reportId = { type: 'integer' };
+    },
+    (t) => {
+      t[3].inputSchema.properties.importId = { type: 'number' };
+    },
+    (t) => {
+      t[4].inputSchema.properties.revision = { type: 'integer' };
+    },
+    (t) => {
+      t[4].inputSchema.properties.note = { type: 'array' };
+    },
   ]) {
     const result = snapshot();
     change(result.tools);

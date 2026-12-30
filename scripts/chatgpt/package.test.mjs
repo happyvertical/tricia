@@ -62,6 +62,7 @@ test('private ZIP has only the skill, manifests and two brand assets at the expe
   const skill = get(info.onboardingSkill.slice(2)).toString();
   assert.match(skill, /^---\n\n?name: tricia-cloud\ndescription: .+\n---\n/);
   assert.match(skill, /owner must inspect and apply/);
+  assert.match(skill, /If no ID is available,[\s\S]*in their browser/);
   const mcp = JSON.parse(get('mcp.json'));
   assert.deepEqual(Object.keys(mcp.mcpServers), ['tricia-cloud']);
   const server = mcp.mcpServers['tricia-cloud'];
