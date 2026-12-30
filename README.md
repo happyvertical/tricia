@@ -97,6 +97,11 @@ _View a report as a chart or table and download it as CSV._
 
 _Review the history and undo the latest batch._
 
+## ChatGPT integration
+
+The [Tricia Cloud plugin](plugins/tricia-cloud/README.md) is in private development.
+Its packaging and synthetic workbook tests run separately from the desktop installer.
+
 ## Development
 
 [SMRT](https://github.com/happyvertical/smrt) provides the app shell, assistant, cookbook

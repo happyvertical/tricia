@@ -1,0 +1,40 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tricia-cloud",
+  "version": "0.1.0",
+  "description": "Turn product and sales spreadsheets into a Tricia Cloud app and answer questions from its live reports.",
+  "author": {
+    "name": "Happy Vertical Corporation",
+    "url": "https://tricia.happyvertical.com"
+  },
+  "homepage": "https://tricia.happyvertical.com",
+  "repository": "https://github.com/happyvertical/tricia",
+  "license": "MIT",
+  "keywords": ["spreadsheets", "sales", "reports"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Tricia Cloud",
+        "shortDescription": "Turn sales sheets into apps",
+        "longDescription": "Start with a product and sales workbook in an empty Tricia Cloud workspace. Review the proposed lists, check totals and resolve unclear columns in chat. Approve the import in Tricia, then ask about your sales in a new conversation without uploading the workbook again. Already use Tricia Cloud? Connect to run reports against your current records. Requires an eligible Tricia Cloud owner account.",
+        "developerName": "Happy Vertical Corporation",
+        "category": "Business & Operations",
+        "capabilities": ["Review a sales workbook", "Clarify import choices", "Read live reports"],
+        "websiteURL": "https://tricia.happyvertical.com",
+        "supportURL": "https://tricia.happyvertical.com/support/",
+        "privacyPolicyURL": "https://tricia.happyvertical.com/privacy/",
+        "termsOfServiceURL": "https://tricia.happyvertical.com/terms/",
+        "defaultPrompt": [
+          "Which reports can I run in my Tricia Cloud app?",
+          "Help me turn my Excel sales workbook into a Tricia app.",
+          "Which products sold the most units last month?"
+        ],
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/icon.png",
+        "logoDark": "./assets/icon-dark.png"
+      },
+      "onboardingSkill": "./skills/tricia-cloud/SKILL.md"
+    }
+  }
+}
