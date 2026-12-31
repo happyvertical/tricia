@@ -16,7 +16,7 @@ match the shipped version):
 ```sh
 pnpm --dir apps/desktop install --frozen-lockfile --ignore-scripts
 export SMRT_DATA_DIR=<a new, empty, private folder> PORT=4796 HOST=127.0.0.1 ORIGIN=http://127.0.0.1:4796
-node apps/desktop/node_modules/@happyvertical/smrt-app-shell/bin/smrt-app-shell.mjs
+node apps/desktop/builder/bin/smrt-app-shell.mjs
 ```
 
 In a second terminal with the same variables, `apps/desktop/node_modules/.bin/smrt app doctor`

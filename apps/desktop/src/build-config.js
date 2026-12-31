@@ -2,11 +2,6 @@ import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { extname, isAbsolute, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export function cookbookEnabled() {
-  const config = JSON.parse(readFileSync(new URL('../smrt-desktop.json', import.meta.url), 'utf8'));
-  return config.runtimeFiles.includes('smrt.cookbook.json');
-}
-
 export function resolveCookbookManifests(desktop, resolveExport) {
   const load = (file) => JSON.parse(readFileSync(file, 'utf8'));
   const { dependencies } = load(join(desktop, 'package.json'));

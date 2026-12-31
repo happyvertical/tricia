@@ -1,7 +1,6 @@
 <script lang="ts">
 import { type I18nStore, setI18nContext } from '@happyvertical/smrt-ui/i18n';
-import MyRequests from '../../../../smrt-product-kit/src/svelte/MyRequests.svelte';
-import ReportProblem from '../../../../smrt-product-kit/src/svelte/ReportProblem.svelte';
+import { MyRequests, ReportProblem } from '@happyvertical/smrt-product-kit/svelte';
 import ChangesPill from '../../lib/components/ChangesPill.svelte';
 
 let { store }: { store: I18nStore } = $props();

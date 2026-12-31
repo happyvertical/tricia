@@ -42,8 +42,7 @@ and the test profile's data before upgrading.
    `spctl --assess --type execute --verbose=2`. Confirm the bundle identifier is
    `com.happyvertical.tricia` and the workflow verified the updater signature with key
    `9100CCAB173F4804`.
-2. Install and launch Tricia in the new profile and skip the AI. A new profile opens Stock and
-   orders. Confirm Help is in the menu under your name, every chapter opens and its search finds
+2. Install and launch Tricia in the new profile and skip the AI. A new profile opens the Tricia builder. Confirm Help is in the menu under your name, every chapter opens and its search finds
    “approve”.
 3. Under Settings, choose a model on this computer: download the smallest one, or use Ollama.
    Disconnect the Mac from external networks and leave loopback available. Ask “How do I approve a
@@ -53,7 +52,7 @@ and the test profile's data before upgrading.
 4. Use a second disposable account that has never run Tricia. Install the released 0.1.0, skip the
    AI, add a test record and quit. Install the new version over it on the same account; a profile
    opens only at the path where it was created, so a copy elsewhere is refused. Confirm the record
-   is still there and the app keeps the App Shell and its own chapters. Confirm Help opens with
+   is still there and the builder opens the existing App Shell profile and its Help chapters. Confirm Help opens with
    Apple Intelligence off. With it on, ask “Where do I review changes before applying
    them?” in Ask Help and confirm the answer describes Changes waiting and links to the manual. Ask
    a question outside the manual, such as “What is tomorrow's weather?”, and expect to be told that
@@ -67,8 +66,7 @@ and the test profile's data before upgrading.
 
 ### Qualify backup and phone access
 
-Both screens are in App Shell profiles only, so use the populated App Shell profile from step 4
-above, never a fresh install. The profile must sit at the path where it was created: one copied
+Both screens are in the builder. Test with the populated App Shell profile from step 4 and a fresh builder profile. The profile must sit at the path where it was created: one copied
 to a different path is refused at start with `custody-not-recoverable`. Record which profile each
 check ran on.
 
@@ -88,7 +86,7 @@ check ran on.
    `/api/mobile/`. Turn phone access off and confirm the extra listener is gone.
 5. Back up again while the phone is paired. Revoke the phone, turn phone access off, then
    restore that backup. Confirm phone access is still off and the revoked phone is still refused.
-6. On a fresh install (Stock and orders), confirm Settings shows neither screen.
+6. On an existing Stock and orders Cookbook profile, confirm Settings shows neither screen.
 
 If a signed qualification fails, record the artifact and failing step before continuing with
 release notes. Recover the test profile by putting the saved copy back at its original path and
@@ -117,7 +115,7 @@ gh release edit vX.Y.Z -R happyvertical/tricia --draft=false
 ## 3. After the release
 
 - Check the download page lists the installers and the changelog shows the notes.
-- The installers carry Tricia's LICENSE and `THIRD_PARTY_NOTICES.md` in `app/build/licenses/` (emitted by `apps/desktop/vite.config.js`), next to each dependency's own LICENSE file and Node's `licenses/node-LICENSE`. When dependencies change, regenerate the notices with `node tools/licenses/generate.mjs` and format the result with `pnpm exec biome format --write apps/desktop/THIRD_PARTY_NOTICES.md`.
+- The installers carry Tricia's LICENSE, the imported builder's `SMRT-LICENSE`, and `THIRD_PARTY_NOTICES.md` in `app/build/licenses/` (emitted by `apps/desktop/vite.config.js`), next to each dependency's own LICENSE file and Node's `licenses/node-LICENSE`. When dependencies change, regenerate the notices with `node tools/licenses/generate.mjs` and format the result with `pnpm exec biome format --write apps/desktop/THIRD_PARTY_NOTICES.md`.
 - Installed apps tell their owners a newer version exists; updating is a manual download until the
   in-app updater client ships (smrt#5955).
 - Run `node tools/brand-assets/generate.mjs` and `tools/screenshots` only when the product's look

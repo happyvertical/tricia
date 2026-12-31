@@ -34,11 +34,11 @@ import {
 import {
   readTicketUnverified,
   ticketEndpoints,
-} from '../../../../smrt-connection-ticket/src/index.ts';
+} from '@happyvertical/smrt-connection-ticket';
 import {
   connectEndpoints,
   connectPinned,
-} from '../../../../smrt-connection-ticket/src/node.ts';
+} from '@happyvertical/smrt-connection-ticket/node';
 import {
   GET as stateGET,
   PUT as statePUT,

@@ -1,4 +1,3 @@
-import { installLocalHelpProviders } from '@happyvertical/smrt-app-shell/local-help';
 import { QWEN4_MODEL_PACK } from '@happyvertical/smrt-desktop/local-llama';
 import { createAppleFoundationModelsProvider } from '@happyvertical/smrt-inference/local-apple';
 import { registerManagedLocalModel } from './managed-local-model.js';
@@ -19,7 +18,8 @@ function askHelpModel(control, { target, revision }) {
   };
 }
 
-export async function createLegacyHost() {
+export async function createBuilderHost(loadLocalHelp, loadShell) {
+  const { installLocalHelpProviders } = await loadLocalHelp();
   const managedModel = await registerManagedLocalModel();
   const qwen = askHelpModel(managedModel, QWEN4_MODEL_PACK);
   // Ask Help can use Qwen4 only where this app can download it. Without that control the choice
@@ -28,7 +28,8 @@ export async function createLegacyHost() {
     [createAppleFoundationModelsProvider(), qwen],
     managedModel ? {} : { blockedTargets: { [qwen.target.id]: 'qualification-required' } },
   );
-  const shell = await import('@happyvertical/smrt-app-shell/embed');
+  process.env.SMRT_APP_SHELL_WORKER ??= 'bundle';
+  const shell = await loadShell();
   const hasDesktopSupportMenu = typeof shell.enableDesktopSupportMenu === 'function';
   if (hasDesktopSupportMenu) {
     shell.enableDesktopSupportMenu({ hideFooterByDefault: true });

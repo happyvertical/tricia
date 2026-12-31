@@ -26,7 +26,7 @@ rmSync(outdir, { recursive: true, force: true });
 const result = await build(workerBundleOptions({ entry, outdir }));
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const esbuildPkg = JSON.parse(
-  readFileSync(join(root, 'node_modules/esbuild/package.json'), 'utf8'),
+  readFileSync(new URL(import.meta.resolve('esbuild/package.json')), 'utf8'),
 );
 writeWorkerBundleManifest({
   metafile: result.metafile,

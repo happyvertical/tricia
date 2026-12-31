@@ -1086,18 +1086,8 @@ describe('approval gate invariants', () => {
       expect(handlers.length, f).toBeGreaterThan(0);
       expect(delegates.length, f).toBe(handlers.length);
     }
-    // The route itself is in smrt-cli's local services.
-    const sessions = readFileSync(
-      new URL(
-        '../../../../cli/src/local-services/phone-sessions.ts',
-        import.meta.url,
-      ),
-      'utf8',
-    );
-    expect(sessions).toMatch(
-      /if \(!\(await isPhoneRequest\(event\)\)\)\s*return serviceJson\([^)]*404\)/,
-    );
-    // and its session is refused as a cookie before any route runs
+    // The paired-phone service is covered through its published entry in phone-sessions.test.ts.
+    // A phone session cannot authenticate a normal route.
     expect(files.find(([f]) => f === 'hooks.server.ts')?.[1]).toMatch(
       /sequence\(\s*withPhoneSession\(runtime\.handle, \(\) => runtime\.sessionCookie\.name\),\s*refusePhoneSessionCookie,/,
     );

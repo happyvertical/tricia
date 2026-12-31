@@ -73,7 +73,7 @@ describe('generated routes that load a shell row by id', () => {
 describe('the generated approvals decide route', () => {
   it('still checks the update permission, loads the row through the request-scoped collection, then calls decide', async () => {
     const { generateSvelteKitRoutes } = await import(
-      '../../../../core/src/vite-plugin/sveltekit-generator.ts'
+      '@happyvertical/smrt-core/vite-plugin'
     );
     const entry = findManifestEntryByQualifiedName(
       '@happyvertical/smrt-app-shell:Approval',

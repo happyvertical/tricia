@@ -1,7 +1,7 @@
 import { createI18nContext } from '@happyvertical/smrt-ui/i18n';
 import { mount, tick, unmount } from 'svelte';
 import { expect, it } from 'vitest';
-import { messageCatalog as support } from '../../../smrt-product-kit/src/i18n/catalog.js';
+import { messageCatalog as support } from '@happyvertical/smrt-product-kit/i18n/catalog';
 import Harness from './__tests__/LocalizationHarness.svelte';
 import { messageCatalog as shell } from './catalog.js';
 

@@ -123,8 +123,8 @@ test('native registration receives the real pinned SDK adapter and informational
 
 // Enough of the shell, SMRT Desktop and inference to run the real legacy host in one process.
 // Like SMRT's runtime, only one model runs at a time, and nothing else may start meanwhile.
-function legacyHost(t) {
-  const root = mkdtempSync(join(tmpdir(), 'tricia-legacy-host-'));
+function builderHost(t) {
+  const root = mkdtempSync(join(tmpdir(), 'tricia-builder-host-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const stub = (name, exports) => {
     const directory = join(root, 'node_modules/@happyvertical', name);
@@ -171,7 +171,7 @@ function legacyHost(t) {
       ({ target: { id: 'apple' } });`,
   });
   writeFileSync(join(root, 'package.json'), '{"type":"module"}');
-  copyFileSync(new URL('../src/legacy-host.js', import.meta.url), join(root, 'legacy-host.js'));
+  copyFileSync(new URL('../src/builder-host.js', import.meta.url), join(root, 'builder-host.js'));
   return (control, body) => {
     writeFileSync(join(root, 'managed-local-model.js'), control);
     const result = spawnSync(
@@ -180,9 +180,12 @@ function legacyHost(t) {
         '--input-type=module',
         '-e',
         `import { installed } from '@happyvertical/smrt-app-shell/local-help';
-        import { createLegacyHost } from './legacy-host.js';
+        import { createBuilderHost } from './builder-host.js';
         import * as managed from './managed-local-model.js';
-        const host = await createLegacyHost();
+        const host = await createBuilderHost(
+          () => import('@happyvertical/smrt-app-shell/local-help'),
+          () => import('@happyvertical/smrt-app-shell/embed'),
+        );
         ${body}`,
       ],
       { cwd: root, env: sidecarEnv, encoding: 'utf8' },
@@ -193,7 +196,7 @@ function legacyHost(t) {
 }
 
 test('Ask Help blocks Qwen4 only when this build has no managed model control', (t) => {
-  const run = legacyHost(t);
+  const run = builderHost(t);
   const listed = `console.log(JSON.stringify([
     installed.providers.map(({ target }) => target.id), installed.options]));`;
   const register = (control) =>
@@ -204,7 +207,7 @@ test('Ask Help blocks Qwen4 only when this build has no managed model control', 
 });
 
 test('Ask Help and the assistant take turns on the one local model', (t) => {
-  const run = legacyHost(t);
+  const run = builderHost(t);
   // The control's own rule: moving to another model stops the one that is running.
   const control = `import { createOnDemandLlamaProvider } from '@happyvertical/smrt-desktop/local-llama';
     const models = new Map(['qwen4', 'larger'].map((modelId) =>

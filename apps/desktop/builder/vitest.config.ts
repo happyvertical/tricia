@@ -1,9 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
-import {
-  smrtVitestPlugin,
-  smrtVitestSetupPath,
-} from '../../vitest.workspace.js';
+import { smrtVitestPlugin } from '@happyvertical/smrt-vitest';
+
+const smrtVitestSetupPath = fileURLToPath(import.meta.resolve('@happyvertical/smrt-vitest/setup'));
 
 export const INTEGRATION_TESTS = 'src/**/*.integration.test.ts';
 

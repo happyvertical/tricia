@@ -1,4 +1,9 @@
-# @happyvertical/smrt-app-shell
+# Tricia application builder
+
+This product source is built by [Tricia desktop](../README.md). See the
+[provenance and compatibility notes](ORIGIN.md). The inherited runtime and
+operator reference below includes historic SMRT package instructions. The
+Tricia build does not require installing the registry App Shell package.
 
 A smrt app that builds and runs a person's own smrt app from definitions. One
 person (the owner) signs in, changes the app (models, fields, code methods,
@@ -45,7 +50,7 @@ server. Use the same `PORT` for setup and start, because the one-time link
 carries it. Keep the data folder outside the checkout.
 
 ```sh
-pnpm --filter @happyvertical/smrt-app-shell build
+pnpm --dir apps/desktop/builder build
 cd packages/app-shell
 export SMRT_DATA_DIR=<a new folder outside the checkout> PORT=4796 HOST=127.0.0.1 ORIGIN=http://127.0.0.1:4796
 
@@ -1125,9 +1130,9 @@ It migrates every package the shell uses (users, tenancy, profiles, features, su
 ## Develop
 
 ```
-pnpm --filter @happyvertical/smrt-app-shell test
-pnpm --filter @happyvertical/smrt-app-shell build
-pnpm --filter @happyvertical/smrt-app-shell typecheck
+pnpm --dir apps/desktop/builder test
+pnpm --dir apps/desktop/builder build
+pnpm --dir apps/desktop/builder typecheck
 ```
 
 See [AGENTS.md](AGENTS.md) for the invariants and [agents/engine.md](agents/engine.md) for the engine.

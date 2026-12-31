@@ -3,9 +3,9 @@ import {
   validateMessagePlaceholders,
 } from '@happyvertical/smrt-ui/i18n/catalog';
 import { describe, expect, it } from 'vitest';
-import { messageCatalog as productKit } from '../../../smrt-product-kit/src/i18n/catalog.js';
-import { messageCatalog as workbench } from '../../../smrt-workbench/src/i18n/catalog.js';
-import { messageCatalog as scaffold } from '../../../template-sveltekit/src/i18n/catalog.js';
+import { messageCatalog as productKit } from '@happyvertical/smrt-product-kit/i18n/catalog';
+import { messageCatalog as workbench } from '@happyvertical/smrt-workbench/i18n/catalog';
+import { messageCatalog as scaffold } from '@happyvertical/smrt-template-sveltekit/i18n/catalog';
 import { createLocalizedApprovals } from '../lib/ui/approvals.js';
 import { createLocalizedChanges } from '../lib/ui/changes.js';
 import { createLocalizedCommandSummary } from '../lib/ui/command-summary.js';

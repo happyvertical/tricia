@@ -41,8 +41,8 @@ import { basename, dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { readTicketUnverified } from '../../smrt-connection-ticket/src/index.ts';
-import { connectPinned } from '../../smrt-connection-ticket/src/node.ts';
+import { readTicketUnverified } from '@happyvertical/smrt-connection-ticket';
+import { connectPinned } from '@happyvertical/smrt-connection-ticket/node';
 
 const pkgRoot = fileURLToPath(new URL('..', import.meta.url));
 const remoteMcpInitialize = {
@@ -122,7 +122,7 @@ beforeAll(() => {
     '--strip-components=1',
   ]);
   // The workspace's dependencies, next to the tarball's package.
-  const own = join(pkgRoot, 'node_modules');
+  const own = join(pkgRoot, '../node_modules');
   for (const name of readdirSync(own)) {
     if (name.startsWith('.')) continue;
     if (name.startsWith('@')) {

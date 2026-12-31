@@ -35,8 +35,8 @@ import {
 } from '@happyvertical/smrt-users';
 import { grantInstallationOwner } from '@happyvertical/smrt-users/operator';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { readTicketUnverified } from '../../../../smrt-connection-ticket/src/index.ts';
-import { connectPinned } from '../../../../smrt-connection-ticket/src/node.ts';
+import { readTicketUnverified } from '@happyvertical/smrt-connection-ticket';
+import { connectPinned } from '@happyvertical/smrt-connection-ticket/node';
 import {
   DELETE as sessionDELETE,
   GET as sessionGET,
