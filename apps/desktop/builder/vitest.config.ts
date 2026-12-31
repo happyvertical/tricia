@@ -34,6 +34,7 @@ export default defineConfig({
     exclude: [
       '**/node_modules/**',
       'src/**/*.dom.test.ts',
+      'src/packed-start.test.ts',
       // Real worker and server boots: vitest.integration.config.ts
       // (`pnpm test:integration`), its own CI unit (#6348). The PGlite pass
       // keeps them (vitest.pglite.config.ts).

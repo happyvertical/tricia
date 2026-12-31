@@ -100,6 +100,7 @@ import { openShell, type ShellHarness } from './test-support.ts';
 const SEEDING_TEST_TIMEOUT_MS = 300_000;
 
 const providerSend = vi.hoisted(() => vi.fn());
+vi.mock('@happyvertical/smrt-spreadsheets/import', { spy: true });
 vi.mock('@happyvertical/ai', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@happyvertical/ai')>()),
   getAI: async (options: Record<string, unknown>) => ({

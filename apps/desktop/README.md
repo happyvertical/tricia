@@ -242,19 +242,16 @@ Tricia needs no cloud. Backup and phone access are available in the builder. `sm
 `test/optional-services.test.mjs` holds both defaults. To offer a hosted service once one exists,
 add `"vault": { "url": "https://…" }` or `"relay": { "url": "wss://…/" }` to `smrt-desktop.json`
 (the bundler passes them to the app as `SMRT_APP_SHELL_VAULT_URL` and `SMRT_APP_SHELL_RELAY_URL`)
-and update that test. An address alone offers nothing: the vault also needs
-`installVaultBackupHost` from `@happyvertical/smrt-app-shell/vault-backup` called before the shell
-starts, and each service needs its feature (`backup.vault`, `remote.access`) granted by a
+and update that test. The vault also needs the builder's
+`installVaultBackupHost` from `builder/src/lib/server/vault-backup-host.ts` called before startup.
+Each service needs its feature (`backup.vault`, `remote.access`) granted by a
 registered entitlement source. A service that is configured but unreachable must never block
 writes, sign the person out or stop the app from starting.
 
 Limits in the pinned release:
 
-- Both screens exist only in App Shell profiles (`runtime`). A fresh install selects Stock and
-  orders (`cookbook-runtime`), whose host has no Backup or Phone access screen and answers 404 at
-  `/settings/backup`, `/settings/phone-access` and `/api/mobile/`. A backup therefore cannot be
-  restored onto a fresh install
-  ([smrt#6480](https://github.com/happyvertical/smrt/issues/6480)).
+- The builder offers both screens to fresh and existing App Shell profiles in `runtime`.
+  Existing Stock and orders Cookbook profiles use their own host and settings.
 - A paired phone gets a session and nothing else: there are no `/api/mobile/*` data routes
   ([smrt#6455](https://github.com/happyvertical/smrt/issues/6455)).
 - Phone access through a hosted relay is untested. The relay package did not load under Node
@@ -263,7 +260,7 @@ Limits in the pinned release:
 - Backup has no Google Drive target and no restore from another enrolled device
   ([smrt#6445](https://github.com/happyvertical/smrt/issues/6445)).
 
-The App Shell reaches `@happyvertical/smrt-cli` at run time for the backup engine, so the product
+The builder reaches `@happyvertical/smrt-cli` at run time for the backup engine, so the product
 file acknowledges two lazy imports that a desktop app never loads (`oxc-parser` from
 `smrt-scanner`, `googleapis-common` from `@googleapis/drive`); drop them when
 [smrt#6461](https://github.com/happyvertical/smrt/issues/6461) removes the dependency. The cookbook
