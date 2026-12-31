@@ -1,0 +1,184 @@
+{
+  "name": "@happyvertical/smrt-app-shell",
+  "version": "0.81.7",
+  "description": "A smrt app that builds and runs a person's own smrt app from definitions",
+  "type": "module",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "bin": {
+    "smrt-app-shell": "./bin/smrt-app-shell.mjs",
+    "smrt-method-runner": "./bin/smrt-method-runner.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/lib/objects/index.d.ts",
+      "import": "./dist/lib/objects/index.js"
+    },
+    "./engine": {
+      "types": "./dist/engine/index.d.ts",
+      "import": "./dist/engine/index.js"
+    },
+    "./engine/worker": {
+      "import": "./dist/engine/app-worker.js"
+    },
+    "./worker-bundle-recipe": {
+      "types": "./dist/engine/worker-bundle-recipe.d.ts",
+      "import": "./dist/engine/worker-bundle-recipe.js"
+    },
+    "./runner": {
+      "types": "./dist/runner/wire.d.ts",
+      "import": "./dist/runner/wire.js"
+    },
+    "./shutdown": {
+      "types": "./dist/lib/server/shutdown.d.ts",
+      "import": "./dist/lib/server/shutdown.js"
+    },
+    "./embed": {
+      "types": "./dist/lib/server/embed.d.ts",
+      "import": "./build/embed.js"
+    },
+    "./start": {
+      "import": "./build/index.js"
+    },
+    "./local-help": {
+      "types": "./dist/lib/server/local-help-provider.d.ts",
+      "import": "./dist/lib/server/local-help-provider.js"
+    },
+    "./vault-backup": {
+      "types": "./dist/lib/server/vault-backup-host.d.ts",
+      "import": "./dist/lib/server/vault-backup-host.js"
+    },
+    "./manifest": "./dist/manifest.json",
+    "./smrt-knowledge.json": "./dist/smrt-knowledge.json",
+    "./i18n/catalog": {
+      "types": "./dist/i18n/catalog.d.ts",
+      "import": "./dist/i18n/catalog.js"
+    },
+    "./i18n/catalogs": {
+      "types": "./dist/i18n/catalogs.d.ts",
+      "import": "./dist/i18n/catalogs.js",
+      "default": "./dist/i18n/catalogs.js"
+    }
+  },
+  "files": [
+    "bin",
+    "build",
+    "dist",
+    "CLAUDE.md",
+    "AGENTS.md",
+    "agents"
+  ],
+  "scripts": {
+    "dev": "svelte-kit sync && vite dev",
+    "build": "tsc -p tsconfig.lib.json --emitDeclarationOnly && tsc -p tsconfig.lib.json --declaration false --removeComments && node tools/ascii-dist.mjs && node tools/bundle-worker.mjs && node tools/bundle-method-runner.ts && svelte-kit sync && vite build && node tools/publish-manifest.mjs",
+    "dev:method-runner": "node tools/dev-method-runner.ts",
+    "preview": "vite preview",
+    "start": "node build",
+    "clean": "rm -rf dist build .svelte-kit",
+    "test:packed": "vitest run -c vitest.packed.config.ts",
+    "test:bundled-worker": "svelte-kit sync && SMRT_APP_SHELL_WORKER=bundle SMRT_REQUIRE_WORKER_BUNDLE=1 vitest run src/engine && SMRT_APP_SHELL_WORKER=bundle SMRT_REQUIRE_WORKER_BUNDLE=1 vitest run -c vitest.integration.config.ts src/engine src/lib/server/import-workflow",
+    "test": "svelte-kit sync && vitest run && vitest run -c vitest.integration.config.ts && vitest run -c vitest.provider.config.ts && vitest run -c vitest.pglite.config.ts && vitest run -c vitest.dom.config.ts && vitest run -c vitest.packed.config.ts",
+    "sync:kit": "svelte-kit sync",
+    "test:unit:1of2": "svelte-kit sync && vitest run --shard=1/2",
+    "test:unit:2of2": "svelte-kit sync && vitest run --shard=2/2",
+    "test:integration": "svelte-kit sync && vitest run -c vitest.integration.config.ts",
+    "test:configs": "svelte-kit sync && vitest run -c vitest.provider.config.ts && vitest run -c vitest.pglite.config.ts && vitest run -c vitest.dom.config.ts && vitest run -c vitest.packed.config.ts",
+    "test:postgres": "vitest run -c vitest.postgres.config.ts",
+    "test:pglite": "vitest run -c vitest.pglite.config.ts",
+    "typecheck": "svelte-kit sync && svelte-check --config ./svelte.config.typecheck.js --tsconfig ./tsconfig.json",
+    "verify:exports": "node tools/verify-exports.mjs"
+  },
+  "dependencies": {
+    "@happyvertical/ai": "0.126.8",
+    "@happyvertical/smrt-app-mcp": "0.81.7",
+    "@happyvertical/smrt-app-runtime": "0.81.7",
+    "@happyvertical/smrt-attention": "0.81.7",
+    "@happyvertical/smrt-chat": "0.81.7",
+    "@happyvertical/smrt-cli": "0.81.7",
+    "@happyvertical/smrt-config": "0.81.7",
+    "@happyvertical/smrt-core": "0.81.7",
+    "@happyvertical/smrt-desktop": "0.81.7",
+    "@happyvertical/smrt-features": "0.81.7",
+    "@happyvertical/smrt-product-kit": "0.81.7",
+    "@happyvertical/smrt-prompts": "0.81.7",
+    "@happyvertical/smrt-inference": "0.81.7",
+    "@happyvertical/smrt-manual": "0.81.7",
+    "@happyvertical/smrt-preferences": "0.81.7",
+    "@happyvertical/smrt-profiles": "0.81.7",
+    "@happyvertical/smrt-reports": "0.81.7",
+    "@happyvertical/smrt-secrets": "0.81.7",
+    "@happyvertical/smrt-subscriptions": "0.81.7",
+    "@happyvertical/smrt-svelte": "0.81.7",
+    "@happyvertical/smrt-tenancy": "0.81.7",
+    "@happyvertical/smrt-ui": "0.81.7",
+    "@happyvertical/smrt-users": "0.81.7",
+    "@happyvertical/smrt-web": "0.81.7",
+    "@happyvertical/sql": "0.126.8",
+    "@modelcontextprotocol/server": "2.3.1",
+    "quickjs-emscripten": "0.31.0",
+    "@happyvertical/spreadsheets": "0.126.8",
+    "@happyvertical/smrt-spreadsheets": "0.81.7",
+    "@happyvertical/smrt-workflows": "0.81.7",
+    "@happyvertical/smrt-jobs": "0.81.7",
+    "ajv": "8.20.0",
+    "cookie": "2.0.2",
+    "libsql": "0.5.29"
+  },
+  "peerDependencies": {
+    "@electric-sql/pglite": ">=0.5.0 <1",
+    "@sentry/node": ">=10.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@electric-sql/pglite": {
+      "optional": true
+    },
+    "@sentry/node": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.16",
+    "@happyvertical/smrt-inventory": "0.81.7",
+    "@happyvertical/smrt-products": "0.81.7",
+    "@happyvertical/smrt-vitest": "0.81.7",
+    "@jitl/quickjs-wasmfile-release-sync": "0.31.0",
+    "@sentry/node": "^10.75.0",
+    "@sveltejs/adapter-node": "^6.0.6",
+    "@sveltejs/kit": "3.4.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.0",
+    "@types/node": "24.13.6",
+    "esbuild": "0.28.2",
+    "quickjs-emscripten-core": "0.31.0",
+    "svelte": "^5.57.1",
+    "svelte-check": "^4.7.6",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vite": "8.3.7",
+    "vitest": "4.1.12"
+  },
+  "keywords": [
+    "smrt",
+    "app-shell",
+    "local-first"
+  ],
+  "author": "HappyVertical",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/happyvertical/tricia.git",
+    "directory": "apps/desktop/builder"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "smrtDesktop": {
+    "lazyImports": [
+      "@duckdb/node-api",
+      "@mlc-ai/web-llm",
+      "oxc-transform",
+      "tsx"
+    ]
+  },
+  "private": true
+}

@@ -10,8 +10,7 @@ const DEFAULT_OUTPUT = fileURLToPath(new URL('../../dist/chatgpt/', import.meta.
 
 export async function loadSpreadsheets() {
   const desktop = createRequire(new URL('../../apps/desktop/package.json', import.meta.url));
-  const appShell = createRequire(desktop.resolve('@happyvertical/smrt-app-shell/manifest'));
-  const spreadsheetsPath = appShell.resolve('@happyvertical/spreadsheets');
+  const spreadsheetsPath = desktop.resolve('@happyvertical/spreadsheets');
   return {
     spreadsheets: await import(pathToFileURL(spreadsheetsPath).href),
     zip: createRequire(spreadsheetsPath)('fflate'),

@@ -22,7 +22,6 @@ describe('optional hosted services', () => {
   it('never sets a vault, relay or phone port address from its own entry files', () => {
     const sources = [
       'server.js',
-      'cookbook-server.js',
       'cookbook-host.js',
       ...readdirSync(join(desktopDir, 'src')).map((name) => join('src', name)),
     ];

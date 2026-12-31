@@ -1,13 +1,14 @@
 # Tricia desktop cookbook composition proof
 
-The production design packages App Shell and the Stock and orders cookbook in one desktop app. An
-existing App Shell profile keeps using `runtime`. A fresh cookbook profile uses `cookbook-runtime`
-under the same parent. The separate data roots keep an older Tricia binary confined to the legacy
-directory. Migration of legacy data is tracked separately in [#56](https://github.com/happyvertical/tricia/issues/56).
+Tricia opens fresh and existing App Shell installations in the application
+builder under `runtime`. A previously selected Stock and orders Cookbook
+profile continues to open through the compatibility adapter in its own
+`cookbook-runtime` under the same parent. Profile migration is tracked in
+[#56](https://github.com/happyvertical/tricia/issues/56).
 
 This directory exercises the layout of the combined output with fixture files. The test uses fresh
 temporary directories and does not start a runtime. The fixture emits build files and a cookbook
-document only. Regular desktop builds still use App Shell on the pinned 0.79.8 cohort.
+document only. The regular [desktop build](../README.md) stages both hosts.
 
 ```sh
 node --test apps/desktop/test/production-composition.test.mjs
@@ -19,15 +20,10 @@ node --test apps/desktop/test/production-composition.test.mjs
 | The app root contains the operator's cookbook document                              | `smrt.cookbook.json` is copied to the app root and no dependencies or desktop configuration are copied from the generated app. |
 | Invalid inputs cannot replace a valid stage                                         | Missing layout, symlinks, a collision with the legacy namespace, an output within an input and an existing output all fail.    |
 
-## Published cohort required
+## Compatibility adapter
 
-Public SMRT 0.79.0 includes the CLI's bundled cookbook template, but its template lacks the native
-recipe host and its `@happyvertical/smrt-products` package lacks the `./stock-setup` export. Its
-`@happyvertical/smrt-desktop` package also lacks the `./profile` API. Qualify the first published SMRT
-cohort containing both the native Stock and orders template and its package manifests from
-[SMRT #6272](https://github.com/happyvertical/smrt/issues/6272) and the desktop profile selector.
-Use the same published version across the Tricia desktop manifest, locks and the tagged reusable
-workflow. Refresh third-party notices from the combined production dependencies.
+Build from the versions pinned in the desktop manifest, lockfile and reusable
+workflow. The desktop build uses the following Cookbook composition command:
 
 Generate the cookbook app with the qualified cohort's bundled template:
 
@@ -56,15 +52,11 @@ desktop bundler copies the built tree recursively and installs production depend
 consumer's lockfile. Reconcile the QA wrapper's separately acknowledged dynamic imports against the
 actual packaged dependency closure when qualifying the combined build.
 
-The single desktop entry must call `selectDesktopProfile` from
-`@happyvertical/smrt-desktop/profile` before it imports either host. Use
-`resolveApplicationId({ sourceRoot, explicitId: process.env.SMRT_APP_ID })` from SMRT App Runtime to
-derive the same identity as both hosts. The bundled sidecar manifest already supplies the product
-ID as `SMRT_APP_ID`. Use the launcher working directory as `sourceRoot`, the supervisor's `SMRT_DATA_DIR` as
-`legacyDataDirectory`, and `newDirectoryName: 'cookbook-runtime'`. Assign the returned `dataDirectory` to
-`SMRT_DATA_DIR` before the selected import. Keep the existing launcher working directory for App Shell. The
-cookbook changes to the bundled app root before loading the generated handler. Selection or startup errors must stop the launch before it can open the other
-profile.
+The entry uses the wrapper's original `SMRT_DATA_DIR` when there is no
+Cookbook profile marker. An existing marker goes through the published profile
+selector and its custody checks. A Cookbook root without its marker fails
+closed. The launcher assigns the selected data directory before loading the
+host.
 
 The selected cookbook handler owns the existing desktop health, owner-link, and MCP routes.
 Use the desktop supervisor's port and loopback origin. Set the adapter origin and request-size limit
@@ -72,8 +64,8 @@ before loading the handler. Reuse the Tricia Support & Privacy integration and p
 The QA wrapper at Tricia commit `51788207d5` established this handler and lifecycle shape. Production
 uses its normal keychain, relay, updater feed, bundle identity and signing configuration.
 
-Before shipping a qualified artifact, verify disposable fresh and populated legacy profiles across
-first launch and restart. Exercise missing or ambiguous profile evidence, then run an older
+Before shipping a qualified artifact, verify fresh builder, populated App Shell,
+and established Cookbook profiles across first launch and restart. Exercise missing or ambiguous profile evidence, then run an older
 App Shell installer against the same profile parent and verify it cannot open cookbook data. Verify
 owner approval, stock receipt, sales and purchase flows, the support affordance, updater preflight,
 and valid release signatures with the normal desktop release workflow.

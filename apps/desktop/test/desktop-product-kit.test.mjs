@@ -41,19 +41,37 @@ describe('Tricia desktop bundle & secret hygiene', () => {
     assert.equal(config.accentDark, '#e6e6e6');
   });
 
+  it('uses one locked SMRT and SDK cohort for both the launcher and builder', () => {
+    const desktop = JSON.parse(readFileSync(join(desktopDir, 'package.json'), 'utf8'));
+    const builder = JSON.parse(readFileSync(join(desktopDir, 'builder/package.json'), 'utf8'));
+    const packages = { ...desktop.devDependencies, ...desktop.dependencies };
+    assert.equal(packages['@happyvertical/smrt-app-shell'], undefined);
+    for (const [name, version] of Object.entries({
+      ...builder.devDependencies,
+      ...builder.dependencies,
+    })) {
+      if (name.startsWith('@happyvertical/')) assert.equal(packages[name], version, name);
+    }
+  });
+
   it('ships the selected build entry and required adapter files', () => {
-    const config = JSON.parse(readFileSync(join(desktopDir, 'smrt-desktop.json'), 'utf8'));
     const output = join(desktopDir, 'build');
     const entry = readFileSync(join(output, 'index.js'), 'utf8');
-    if (config.runtimeFiles.includes('smrt.cookbook.json')) {
-      assert.match(entry, /@happyvertical\/smrt-desktop\/profile/);
-      for (const path of ['handler.js', 'client', 'server']) {
-        assert.equal(existsSync(join(output, 'cookbook', path)), true);
-      }
-    } else {
-      assert.match(entry, /@happyvertical\/smrt-app-shell\/embed/);
-      assert.doesNotMatch(entry, /@happyvertical\/smrt-desktop\/profile|cookbook\/handler\.js/);
-      assert.equal(existsSync(join(output, 'cookbook')), false);
+    assert.match(entry, /builder\/build\/embed\.js/);
+    assert.doesNotMatch(entry, /@happyvertical\/smrt-app-shell\/embed/);
+    for (const path of [
+      'build/handler.js',
+      'build/client',
+      'build/server',
+      'dist/engine/app-worker.js',
+      'worker-bundle/manifest.json',
+      'worker-bundle/app-worker.js',
+    ]) {
+      assert.equal(existsSync(join(output, 'builder', path)), true, path);
+    }
+    assert.match(entry, /@happyvertical\/smrt-desktop\/profile/);
+    for (const path of ['handler.js', 'client', 'server']) {
+      assert.equal(existsSync(join(output, 'cookbook', path)), true);
     }
   });
 

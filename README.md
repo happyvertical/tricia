@@ -16,8 +16,7 @@ import will change before you approve it.
 ## Download and install
 
 Tricia is in **desktop beta**. The [rolling desktop release](https://github.com/happyvertical/tricia/releases/tag/desktop-latest)
-currently offers **0.1.0** with App Shell. The Stock and orders setup below is planned
-for fresh installs of **0.2.0**.
+currently offers **0.1.0** with App Shell. The next desktop version opens Tricia's application builder on fresh installs.
 
 | Platform              | Installer                                                                                                                                 | How to install                                                                                                 |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -28,43 +27,22 @@ for fresh installs of **0.2.0**.
 To update manually, download and run the newer installer for your platform. The macOS and
 Windows releases also include signed update payloads.
 
-## Stock and orders in 0.2.0
+## Build and use your own app
 
-A fresh 0.2.0 profile will open **Stock and orders**, an app built from SMRT's stock and commerce
-recipes. The workbook setup runs on your computer and needs no AI account.
+Create a local owner profile and start with an Excel workbook or a blank app.
+The builder adds records, forms, lists and reports to your application. An AI
+connection is optional. Connect your own provider on the welcome screen or
+under **Settings → Assistant** to use the assistant and workbook import.
 
-1. Create your local owner profile and choose an Excel (`.xlsx`) workbook for stock or past sales.
-2. Choose the data to bring in and map the workbook columns. Review decisions such as product
-   codes and units, and check the proposed opening stock or sales history.
-3. Approve the reviewed import to save it, then use Stock and orders to manage day-to-day stock
-   and sales.
+The assistant sends your request and the app data it needs to your chosen
+provider. Workbook import sends the workbook's structure, formulas and a few
+sample rows to propose new tables. Review the staged changes before applying
+them. Choose **Report a problem** in the account menu when available, or use
+the link at the bottom of the page. [Read the privacy policy](https://tricia.happyvertical.com/privacy).
 
-The assistant is a separate choice during setup, and 0.2.0 can run it without a cloud account:
-
-- **On an Apple silicon Mac**, download a model inside Tricia, once (from about 3.4 GB; larger ones
-  for Macs with more memory). After that it needs no account and no internet.
-- **On any computer with [Ollama](https://ollama.com)** 0.40.22 or newer, install a model there and Tricia finds it.
-- **Or connect an online AI** with a ChatGPT plan or an API key. Your question, the conversation
-  and the app data needed to answer it then go to that provider.
-
-A model that runs on your computer can use all of the assistant's tools. Tricia grades models by
-how well they did in its own test, and a model with a low grade or none asks before every change.
-**Settings → All AI settings** lets you give it more or less freedom.
-
-Open the account menu to reach **Support & Privacy**. Crash and error reporting is off by default.
-
-## App Shell and existing profiles
-
-Tricia 0.1.0 opens App Shell. An upgrade to 0.2.0 will reopen your existing App Shell profile
-with its records still in place. App Shell and Stock and orders keep separate local data.
-
-In App Shell, you can use existing lists, forms and reports with the AI connection skipped.
-Connect your own provider on the welcome screen or under **Settings → Assistant** to use the
-assistant or **Import workbook**. The assistant sends your request and the app data it needs
-to your chosen provider. App Shell workbook import sends the workbook's structure, formulas
-and a few sample rows to propose new tables. You review the staged results before applying
-them. For help, choose **Report a problem** in the account menu when available, or use the
-link at the bottom of the App Shell page. [Read the privacy policy](https://tricia.happyvertical.com/privacy).
+Existing App Shell installations open in the Tricia builder at their original
+data path. Previously selected Stock and orders Cookbook profiles continue
+to use their own runtime and data. Each profile keeps its records at its original path.
 
 ## Screenshots
 

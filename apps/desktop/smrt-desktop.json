@@ -30,7 +30,6 @@
     "help/stock-and-orders/06-connecting-an-ai.md"
   ],
   "features": { "default": ["ai-providers", "images", "pdf"] },
-  "workerBundle": true,
   "acknowledgedDynamicImports": [
     { "from": "@happyvertical/sql", "specifier": "@duckdb/node-api" },
     { "from": "@happyvertical/smrt-core", "specifier": "tsx" },

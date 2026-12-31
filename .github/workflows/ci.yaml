@@ -43,7 +43,9 @@ jobs:
         run: pnpm --dir apps/desktop install --frozen-lockfile --ignore-scripts
 
       - name: Lint
-        run: pnpm lint
+        run: |
+          pnpm lint
+          pnpm --dir apps/desktop lint:builder
 
       - name: Typecheck
         run: pnpm typecheck
@@ -59,8 +61,13 @@ jobs:
       - name: Build desktop
         run: pnpm --dir apps/desktop build
 
+      - name: Typecheck builder
+        run: pnpm --dir apps/desktop typecheck:builder
+
       - name: Test
-        run: pnpm test
+        run: |
+          pnpm test
+          pnpm --dir apps/desktop test:builder
 
       - name: Test release scripts
         run: node --test scripts/

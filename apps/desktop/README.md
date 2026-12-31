@@ -1,11 +1,9 @@
 # Tricia desktop app
 
-Tricia is a standalone pnpm project with its own lockfile. This directory owns the product
-identity, launcher, build and support wiring. Published SMRT packages provide the hosts and
-[desktop wrapper](https://github.com/happyvertical/smrt/tree/main/packages/smrt-desktop). The
-0.2.0 release setup combines [App Shell](https://github.com/happyvertical/smrt/tree/main/packages/app-shell)
-and the package-owned Stock and orders cookbook in one installer. Until the cookbook build is
-enabled, the ordinary build packages App Shell.
+Tricia is a standalone pnpm project with its own lockfile. It builds its
+[database-defined application builder](builder/ORIGIN.md) and ships it through the
+[SMRT desktop wrapper](https://github.com/happyvertical/smrt/tree/main/packages/smrt-desktop).
+An adapter for existing Stock and orders Cookbook profiles is included for compatibility.
 
 ## Build
 
@@ -21,6 +19,10 @@ To bundle the runtime and build an installer, follow "Building an installer" in 
 README. The [Desktop workflow](../../.github/workflows/desktop.yml) does this on pull requests and
 `main` pushes that touch `apps/desktop` or the workflow. It builds unsigned macOS (Apple
 silicon), Linux (x64) and Windows (x64) installers and runs launch smoke tests.
+
+On macOS or Linux, run the builder approval and graceful restart test against
+a local runtime bundle by passing its output path as `TRICIA_TEST_BUNDLE` to
+`node --test apps/desktop/test/builder-launch.test.mjs` from the repository root.
 
 ## Persistent local development
 
@@ -64,8 +66,7 @@ apps/desktop/dev.mjs access-stop` cancels a pending pairing without stopping Tri
 occupied, select another loopback port with `access --port <port>`.
 
 Each checkout has its own private `~/.local/state/tricia-dev/<checkout-id>/profile` directory.
-The fresh cookbook selects `cookbook-runtime`; the legacy runtime, when present, stays in
-`runtime`. The runner uses an isolated home and disables desktop keychain access. It does not
+The builder uses `runtime`. A previously selected Stock and orders Cookbook profile keeps using `cookbook-runtime`. The runner uses an isolated home and disables desktop keychain access. It does not
 inherit provider credentials. `status` prints the URL, revision, data path and private log path.
 Never share the private log or server state file.
 
@@ -88,7 +89,7 @@ TRICIA_DEV_INSTANCE=qa node apps/desktop/dev.mjs refresh --port 4799 \
   --package core --package template-sveltekit --package cli
 ```
 
-Supported overlay packages are `core`, `template-sveltekit`, `cli`, `chat`, `app-shell`,
+Supported overlay packages are `core`, `template-sveltekit`, `cli`, `chat`,
 `desktop`, `ui`, `svelte`, and `secrets` (it bundles a copy of the UI messages). Build CLI after cookbook template changes because CLI embeds the generated template.
 The overlay must match the published version and export map. A sealed prepared overlay may add
 explicit `dist/` subpath exports only when the ledger verifies the package manifest and every new
@@ -200,58 +201,38 @@ Limits:
   and says why in one line. `status` shows the helper's SHA-256. The first compile can add a
   little time to the start. The overlay does not replace that Swift source, so an unpublished
   change to it is not picked up.
-- The runner never installs the llama.cpp runtime or a model. With a compatible overlay, the
-  owner's download in Connect AI fetches both after licence acceptance. The runner sets
-  `SMRT_DATA_DIR=<profile>/runtime`, but `cookbook-server.js` then calls `selectDesktopProfile`,
-  which re-points `SMRT_DATA_DIR` at `<profile>/cookbook-runtime` before the cookbook host
-  registers the managed model. The runtime therefore lands in
-  `<profile>/cookbook-runtime/llama-runtime`, and models in `model-bank-v1` beside it. Do not place
-  anything under `<profile>/runtime`: once the profile marker says `new`, a non-empty legacy root
-  makes the selector throw `selection-conflict` and the host will not start. Files under
-  `cookbook-runtime` do not affect profile selection, which is decided by the marker and the legacy
-  root. A model is refused only when its platform is unsupported or it does not fit the computer's
-  memory or disk.
+- The runner installs the managed runtime and model only after the owner chooses a download
+  in Connect AI and accepts its licence. The files are stored in `llama-runtime` and
+  `model-bank-v1` below the active data directory.
 
 ## Pin and build the release
 
-Use the published SMRT release that contains both the runtime-composed Stock and orders template
-and the desktop profile selector with consumer build support. The upstream qualification used SDK
-0.124.3. Install the dependency closure from Tricia's desktop lockfile.
+Keep the SMRT dependencies in `package.json`, `builder/package.json`, the Desktop
+workflow version, and the workflow's tagged commit in one published cohort. The
+desktop lockfile governs dependencies for the builder and the existing Cookbook
+host. Refresh the lockfile and third-party notices when changing these pins.
 
-1. Set the desktop package version for the release. Pin all direct `@happyvertical/smrt-*`
-   dependencies to the same published SMRT version, including the template's build and runtime
-   dependencies. Include the model-provider closure of every supported cookbook, including
-   indirect providers such as Places for Events. Refresh `pnpm-lock.yaml` and the third-party
-   notices. The build registers these providers in the generated cookbook project even when the
-   starter selects only Stock and orders. The `cookbook-provider-closure.test.mjs` test checks
-   the generated host’s installed manifests, recipe models and provider dependencies.
-2. Set `smrt_desktop_version` to that version and pin the reusable Desktop workflow to its tagged
-   commit. Set `use_package_build_script: true` so the packaging workflow runs the combined build.
-3. Include `smrt.cookbook.json` in the product configuration's `runtimeFiles` to enable the cookbook.
-   Run the frozen install and `pnpm build`. The build composes the cookbook from installed package
-   manifests and stages its adapter in `build/cookbook/` beside the App Shell build. Verify the
-   packaged runtime dependencies and acknowledged dynamic imports.
+The package build stages the builder adapter, worker and metadata under
+`build/builder/`. The launcher uses the worker that this build verifies. Existing
+Cookbook profiles use the adapter staged under `build/cookbook/`, built from the
+installed template and manifests. No product profile is used at build time.
 
-The [Renovate manager](../../renovate.json) tracks the desktop workflow version alongside
-`@happyvertical/smrt-desktop`.
-
-Before signing, qualify an unsigned installer with disposable fresh and populated App Shell
-profiles. Verify the fresh Stock and orders workbook review and explicit approval, restart and
-reopen both profiles, and check each support entry. Use the release guide and repeat the upgrade
-check with the prior public installer and the signed candidate. [Release guide](../../docs/releasing.md)
+Before signing, qualify an unsigned installer with fresh, populated App Shell,
+and existing Cookbook profiles. Verify workbook review, owner approval, restart,
+and the persisted application for each applicable flow. See the
+[release guide](../../docs/releasing.md).
 
 ## Profiles and storage
 
-The single desktop launcher selects the profile before loading either application host. Existing
-App Shell profiles keep their records in `runtime`. Fresh Stock and orders profiles use
-`cookbook-runtime` under the same app-data parent. Older installers continue to read only
-`runtime`. Profile conflicts stop startup. The bundled product keeps the same `tricia` product
-ID, `com.happyvertical.tricia` bundle ID and update signing key. [Migration tracking](https://github.com/happyvertical/tricia/issues/56)
+Fresh installations open the builder using `runtime`. Existing App Shell
+profiles already use that location and open in the builder. An existing
+Stock and orders Cookbook profile continues to open its original
+`cookbook-runtime` when its existing profile record selects it. A missing or
+conflicting Cookbook profile record stops startup. Each profile keeps its data in its own root. [Migration tracking](https://github.com/happyvertical/tricia/issues/56)
 
 ## Backup, phone access and optional hosted services
 
-Tricia needs no cloud. Backup and phone access come from the App Shell in the pinned SMRT release,
-and Tricia adds no screens or code for them. `smrt-desktop.json` names no hosted service:
+Tricia needs no cloud. Backup and phone access are available in the builder. `smrt-desktop.json` names no hosted service:
 
 - No `vault`. The Backup screen offers **Nowhere** (the default) or **A folder**; the hosted vault
   is not listed. Nothing is backed up until the person picks a folder and confirms a recovery code.
@@ -261,19 +242,16 @@ and Tricia adds no screens or code for them. `smrt-desktop.json` names no hosted
 `test/optional-services.test.mjs` holds both defaults. To offer a hosted service once one exists,
 add `"vault": { "url": "https://…" }` or `"relay": { "url": "wss://…/" }` to `smrt-desktop.json`
 (the bundler passes them to the app as `SMRT_APP_SHELL_VAULT_URL` and `SMRT_APP_SHELL_RELAY_URL`)
-and update that test. An address alone offers nothing: the vault also needs
-`installVaultBackupHost` from `@happyvertical/smrt-app-shell/vault-backup` called before the shell
-starts, and each service needs its feature (`backup.vault`, `remote.access`) granted by a
+and update that test. The vault also needs the builder's
+`installVaultBackupHost` from `builder/src/lib/server/vault-backup-host.ts` called before startup.
+Each service needs its feature (`backup.vault`, `remote.access`) granted by a
 registered entitlement source. A service that is configured but unreachable must never block
 writes, sign the person out or stop the app from starting.
 
 Limits in the pinned release:
 
-- Both screens exist only in App Shell profiles (`runtime`). A fresh install selects Stock and
-  orders (`cookbook-runtime`), whose host has no Backup or Phone access screen and answers 404 at
-  `/settings/backup`, `/settings/phone-access` and `/api/mobile/`. A backup therefore cannot be
-  restored onto a fresh install
-  ([smrt#6480](https://github.com/happyvertical/smrt/issues/6480)).
+- The builder offers both screens to fresh and existing App Shell profiles in `runtime`.
+  Existing Stock and orders Cookbook profiles use their own host and settings.
 - A paired phone gets a session and nothing else: there are no `/api/mobile/*` data routes
   ([smrt#6455](https://github.com/happyvertical/smrt/issues/6455)).
 - Phone access through a hosted relay is untested. The relay package did not load under Node
@@ -282,7 +260,7 @@ Limits in the pinned release:
 - Backup has no Google Drive target and no restore from another enrolled device
   ([smrt#6445](https://github.com/happyvertical/smrt/issues/6445)).
 
-The App Shell reaches `@happyvertical/smrt-cli` at run time for the backup engine, so the product
+The builder reaches `@happyvertical/smrt-cli` at run time for the backup engine, so the product
 file acknowledges two lazy imports that a desktop app never loads (`oxc-parser` from
 `smrt-scanner`, `googleapis-common` from `@googleapis/drive`); drop them when
 [smrt#6461](https://github.com/happyvertical/smrt/issues/6461) removes the dependency. The cookbook

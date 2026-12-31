@@ -22,7 +22,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -69,7 +69,6 @@ const overlayPackages = {
   secrets: ['dist'],
   ui: ['dist'],
   svelte: ['dist'],
-  'app-shell': ['build', 'dist', 'bin'],
   // Every package a release branch changes belongs here, or the build quietly
   // uses its published version.
   inference: ['dist'],
@@ -506,8 +505,7 @@ export function applyOverlay(modules, smrt, names, pinned, exportArtifacts) {
     if (manifest.name !== `@happyvertical/smrt-${name}` || manifest.version !== pinned) {
       throw new Error(`Overlay ${name} must be from the locked ${pinned} SMRT cohort`);
     }
-    const artifact = name === 'template-sveltekit' ? 'dist/host/generate.js' : 'dist/index.js';
-    const entry = name === 'app-shell' ? 'dist/lib/objects/index.js' : artifact;
+    const entry = name === 'template-sveltekit' ? 'dist/host/generate.js' : 'dist/index.js';
     if (!existsSync(join(source, entry)))
       throw new Error(`Build SMRT ${name} before overlaying (${entry} missing)`);
     if (name === 'cli' && !existsSync(join(source, 'dist/templates/cookbook'))) {
@@ -715,12 +713,24 @@ function build(overlay, names, prepared, preview) {
       'build.mjs',
       'vite.config.js',
       'server.js',
-      'cookbook-server.js',
       'cookbook-host.js',
       'src',
       'help',
     ])
       cpSync(join(desktop, file), join(app, file), copyMode);
+    const builder = join(desktop, 'builder');
+    const generated = new Set([
+      'build',
+      'dist',
+      'worker-bundle',
+      '.smrt',
+      '.svelte-kit',
+      'node_modules',
+    ]);
+    cpSync(builder, join(app, 'builder'), {
+      ...copyMode,
+      filter: (source) => !generated.has(basename(source)),
+    });
     if (gitOutput(repo, ['rev-parse', 'HEAD']).toString().trim() !== commit)
       throw new Error('Tricia HEAD changed during build snapshot creation');
     const execute = preview ? previewRun : heavy;
