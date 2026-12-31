@@ -52,22 +52,15 @@
   <h2 id="run">Build from source</h2>
   <details>
     <summary>Show the steps</summary>
-    <p>Needs Node 26, pnpm 11 and git.</p>
-    <pre><code>git clone https://github.com/happyvertical/smrt
-cd smrt && git checkout v0.76.1
-pnpm install
-pnpm turbo run build \
-  --filter='@happyvertical/smrt-app-shell...' \
-  --filter='@happyvertical/smrt-cli...' \
-  --filter='@happyvertical/smrt-app-cli...'
-cd packages/app-shell
-export SMRT_DATA_DIR=/path/to/private/empty/folder
-export PORT=4796 HOST=127.0.0.1 ORIGIN=http://127.0.0.1:4796
-node ../cli/bin/smrt.js app setup
-node build</code></pre>
+    <p>On macOS or Linux, use Node 26, pnpm 11 and Git.</p>
+    <pre><code>git clone https://github.com/happyvertical/tricia
+cd tricia
+node apps/desktop/dev.mjs start
+node apps/desktop/dev.mjs open</code></pre>
     <p>
-      Then run <code>node ../cli/bin/smrt.js app open</code> in a second terminal. Full guide:
-      <a href="https://github.com/happyvertical/smrt#readme">smrt README</a>.
+      Stop the development server with <code>node apps/desktop/dev.mjs stop</code>.
+      See the <a href="https://github.com/happyvertical/tricia/tree/main/apps/desktop">desktop guide</a>
+      for installer builds.
     </p>
   </details>
 </main>

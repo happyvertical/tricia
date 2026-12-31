@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { existsSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,20 +19,42 @@ async function freePort() {
   return port;
 }
 
+function launcher(bundle) {
+  if (!bundle) {
+    return {
+      command: process.execPath,
+      args: ['build/index.js'],
+      cwd: fileURLToPath(new URL('../', import.meta.url)),
+    };
+  }
+  const resources = join(bundle, 'resources');
+  const manifest = JSON.parse(readFileSync(join(resources, 'sidecar-manifest.json'), 'utf8'));
+  const binaries = readdirSync(join(bundle, 'binaries'));
+  const executable = binaries.find((name) => name.startsWith('tricia-node-'));
+  assert.ok(executable, 'Tricia sidecar executable missing from bundle');
+  return {
+    command: join(bundle, 'binaries', executable),
+    args: manifest.args,
+    cwd: manifest.workingDirectory === 'app' ? join(resources, 'app') : resources,
+    env: manifest.env,
+  };
+}
+
 test('the desktop builder applies owner-approved changes in its worker and reopens them', {
   timeout: 90_000,
 }, async (t) => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'tricia-builder-launch-')));
   t.after(() => rmSync(root, { force: true, recursive: true }));
   const data = join(root, 'runtime');
+  const start = launcher(process.env.TRICIA_TEST_BUNDLE);
   let appliedVersion;
   for (let launch = 0; launch < 2; launch += 1) {
     const port = await freePort();
     const origin = `http://127.0.0.1:${port}`;
     const launchSecret = randomBytes(32).toString('hex');
     const processLog = [];
-    const sidecar = spawn(process.execPath, ['build/index.js'], {
-      cwd: fileURLToPath(new URL('../', import.meta.url)),
+    const sidecar = spawn(start.command, start.args, {
+      cwd: start.cwd,
       stdio: ['ignore', 'ignore', 'pipe'],
       env: {
         PATH: process.env.PATH,
@@ -42,8 +64,10 @@ test('the desktop builder applies owner-approved changes in its worker and reope
         LOCALAPPDATA: join(root, 'localappdata'),
         APPDATA: join(root, 'appdata'),
         SMRT_APP_ID: 'tricia-builder-launch-test',
+        ...start.env,
         SMRT_RUNTIME_PROFILE: 'local',
         SMRT_DATA_DIR: data,
+        SMRT_DESKTOP_KEYCHAIN: '0',
         SMRT_DESKTOP_OWNER_LINK_SECRET: launchSecret,
         HOST: '127.0.0.1',
         ORIGIN: origin,
