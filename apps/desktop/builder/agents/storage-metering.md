@@ -118,7 +118,7 @@ spans only) and each then takes a storage sample through `sample()` (still one
 gauge row per bucket, so a wake right after a close adds none). The calls are
 `void`ed behind a lazy import (no import cycle) and swallow every error: a
 wake or close never waits on, or fails from, metering. A lost-claim drop and
-`closeOwnApp` are not samples. 
+`closeOwnApp` are not samples.
 
 ## Tests
 
