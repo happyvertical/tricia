@@ -5,6 +5,10 @@ import { smrtVitestPlugin } from '@happyvertical/smrt-vitest';
 const smrtVitestSetupPath = fileURLToPath(import.meta.resolve('@happyvertical/smrt-vitest/setup'));
 
 export const INTEGRATION_TESTS = 'src/**/*.integration.test.ts';
+export const PROVIDER_MOCK_TESTS = [
+  'src/lib/server/assistant/blank-setup.test.ts',
+  'src/lib/server/assistant/managed-fallback.test.ts',
+];
 
 export default defineConfig({
   plugins: [smrtVitestPlugin({ setupFile: smrtVitestSetupPath })],
@@ -15,6 +19,16 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
+    // Keep the installed packages that construct SDK clients in Vitest's
+    // module graph so the test provider mocks also apply to nested imports.
+    server: {
+      deps: {
+        inline: [
+          /@happyvertical\/smrt-(chat|inference)/,
+          /@happyvertical\/smrt-vitest\/dist\/minimal-row/,
+        ],
+      },
+    },
     include: ['src/**/*.test.ts', 'src/**/*.spec.ts'],
     // Component tests run under vitest.dom.config.ts (jsdom + Svelte).
     exclude: [
@@ -24,6 +38,7 @@ export default defineConfig({
       // (`pnpm test:integration`), its own CI unit (#6348). The PGlite pass
       // keeps them (vitest.pglite.config.ts).
       INTEGRATION_TESTS,
+      ...PROVIDER_MOCK_TESTS,
       // The engine on a database server: PGlite and, in CI, a real server,
       // from `pnpm test:postgres` (vitest.postgres.config.ts), once.
       'src/engine/postgres-server.test.ts',

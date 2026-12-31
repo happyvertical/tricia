@@ -228,8 +228,7 @@ Fresh installations open the builder using `runtime`. Existing App Shell
 profiles already use that location and open in the builder. An existing
 Stock and orders Cookbook profile continues to open its original
 `cookbook-runtime` when its existing profile record selects it. A missing or
-conflicting Cookbook profile record stops startup. The launcher never merges or
-moves data between those roots. [Migration tracking](https://github.com/happyvertical/tricia/issues/56)
+conflicting Cookbook profile record stops startup. Each profile keeps its data in its own root. [Migration tracking](https://github.com/happyvertical/tricia/issues/56)
 
 ## Backup, phone access and optional hosted services
 

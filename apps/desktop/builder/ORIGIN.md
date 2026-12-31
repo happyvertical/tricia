@@ -7,5 +7,5 @@ same commit. The [upstream MIT license](LICENSE) applies to the imported code.
 
 The private package name preserves the persisted SMRT model namespace, manifest
 keys, and runtime compatibility identifiers. Tricia builds from this directory
-and does not install the published App Shell package. Desktop assembles the
+against Tricia's frozen SDK dependencies. Desktop assembles the
 adapter, worker, and their runtime metadata under `build/builder`.

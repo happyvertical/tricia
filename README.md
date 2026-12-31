@@ -42,8 +42,7 @@ the link at the bottom of the page. [Read the privacy policy](https://tricia.hap
 
 Existing App Shell installations open in the Tricia builder at their original
 data path. Previously selected Stock and orders Cookbook profiles continue
-to use their own runtime and data. Tricia does not transfer records between
-the two profiles.
+to use their own runtime and data. Each profile keeps its records at its original path.
 
 ## Screenshots
 

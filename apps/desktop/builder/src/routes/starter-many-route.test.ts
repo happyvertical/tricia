@@ -2,7 +2,6 @@
 // order (#6694): the shell turns each on after what it builds on, in one
 // change. The packages are found from a product's folder, as a product that
 // installs them beside itself would say.
-import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { mountTemplateRoutes } from '../lib/server/template-routes.ts';
@@ -68,7 +67,6 @@ function request(path: string, body?: object) {
 }
 
 beforeAll(async () => {
-  if (!built) return;
   h = await openShell({
     packages: [
       '@happyvertical/smrt-profiles',
@@ -77,22 +75,15 @@ beforeAll(async () => {
       '@happyvertical/smrt-commerce',
       '@happyvertical/smrt-reports',
     ],
-    // A workspace package that has all five installed beside it.
+    // All of the starter's providers are in the locked desktop installation.
     packagesFrom: fileURLToPath(
-      new URL('../../../template-sveltekit/package.json', import.meta.url),
+      new URL('../../../package.json', import.meta.url),
     ),
   });
 }, 120_000);
 afterAll(async () => h?.close());
 
-// Commerce is not a dependency of this package, so a run that built only
-// App Shell's own dependencies has no commerce to load: the test then waits
-// for a run that built the workspace.
-const built = existsSync(
-  fileURLToPath(new URL('../../../commerce/dist/index.js', import.meta.url)),
-);
-
-it.skipIf(!built)(
+it(
   'turns all of them on from one pick',
   async () => {
     const added = await routes.add(

@@ -17,8 +17,7 @@ import {
   rm,
 } from 'node:fs/promises';
 import { platform, tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { initializeLocalApplicationRuntime } from '@happyvertical/smrt-app-runtime';
 import { ObjectRegistry } from '@happyvertical/smrt-core';
 import { getTestDatabase } from '@happyvertical/smrt-core/testing';
@@ -33,9 +32,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const TENANT = '11111111-1111-4111-8111-111111111111';
 const USER = '33333333-3333-4333-8333-333333333333';
-const here = dirname(fileURLToPath(import.meta.url));
 const secretsManifest = JSON.parse(
-  readFileSync(resolve(here, '../../../../secrets/dist/manifest.json'), 'utf8'),
+  readFileSync(new URL(import.meta.resolve('@happyvertical/smrt-secrets/manifest.json')), 'utf8'),
 );
 const registrationManifest = {
   ...secretsManifest,
@@ -101,6 +99,7 @@ describe('local-profile secrets master key', () => {
       appId: 'shell-amk',
       sourceRoot: join(root, 'source'),
       dataDirectory: join(root, 'data'),
+      createSchema: true,
     });
 
   it('seals a secret under a key the runtime keeps outside the data root, across a reopen', async () => {

@@ -103,6 +103,7 @@
     "quickjs-emscripten-core": "0.31.0",
     "svelte": "^5.57.1",
     "svelte-check": "^4.7.6",
+    "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vite": "8.3.7",
     "vitest": "4.1.12"

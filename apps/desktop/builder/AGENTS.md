@@ -215,6 +215,6 @@ Shared assistant adapters and legacy approval storage: [agents/shared-pieces.md]
 Install the desktop project's frozen dependencies in `apps/desktop`. From
 that directory run `pnpm build` to build both the desktop entry and the
 builder, `pnpm typecheck:builder` for Svelte/TypeScript checks, and
-`pnpm test:builder` for the unit, integration, PGlite, DOM, and packed suites.
+`pnpm test:builder` for the unit, integration, provider-mock, PGlite, DOM, and packed suites.
 The registered PostgreSQL suite runs via `pnpm --dir builder test:postgres`,
 with `SMRT_TEST_POSTGRES_URL` set for real PostgreSQL.

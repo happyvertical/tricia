@@ -3,7 +3,7 @@
 This product source is built by [Tricia desktop](../README.md). See the
 [provenance and compatibility notes](ORIGIN.md). The inherited runtime and
 operator reference below includes historic SMRT package instructions. The
-Tricia build does not require installing the registry App Shell package.
+Tricia build uses this source and the pinned SDK dependencies.
 
 A smrt app that builds and runs a person's own smrt app from definitions. One
 person (the owner) signs in, changes the app (models, fields, code methods,

@@ -2,6 +2,8 @@
 // prompt, its model calls go through core's tracked client on the shell
 // database, and each turn is a `turn` run with usage rows and events.
 
+import { once } from 'node:events';
+import { createServer } from 'node:http';
 import {
   createTrackedAiClient,
   getInferenceResolver,
@@ -180,9 +182,9 @@ describe('the production factory (#5005)', () => {
 
   it('honors a prompt-specific denial after preparing an unbound API base', async () => {
     const originalResolver = getInferenceResolver();
-    const resolve = vi.fn<InferenceResolver['resolve']>(({ promptKey }) => ({
+    const resolve = vi.fn<InferenceResolver['resolve']>(({ promptKey, tier }) => ({
       via: 'resolver',
-      tierResolved: 'good',
+      tierResolved: tier === 'auto' ? 'good' : tier,
       target: {},
       ...(promptKey === ASSISTANT_PROMPT_KEY
         ? { mode: 'off', unavailable: 'off' }
@@ -211,17 +213,48 @@ describe('the production factory (#5005)', () => {
   });
 
   it('routes a configured chain through its candidate instead of binding the base client', async () => {
+    const requests: Array<{ authorization?: string; model: string }> = [];
+    await using server = createServer(async (request, response) => {
+      request.setEncoding('utf8');
+      let body = '';
+      for await (const chunk of request) body += chunk;
+      requests.push({
+        authorization: request.headers.authorization,
+        model: JSON.parse(body).model,
+      });
+      response.writeHead(200, { 'content-type': 'application/json' });
+      response.end(
+        JSON.stringify({
+          id: 'test-response',
+          object: 'chat.completion',
+          created: 1,
+          model: 'chain-model',
+          choices: [
+            {
+              index: 0,
+              message: { role: 'assistant', content: 'test reply' },
+              finish_reason: 'stop',
+            },
+          ],
+          usage: { prompt_tokens: 2, completion_tokens: 1, total_tokens: 3 },
+        }),
+      );
+    }).listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('Expected a TCP address');
+
     const originalResolver = getInferenceResolver();
-    const resolve = vi.fn<InferenceResolver['resolve']>(() => ({
+    const resolve = vi.fn<InferenceResolver['resolve']>(({ tier }) => ({
       via: 'resolver',
-      tierResolved: 'good',
+      tierResolved: tier === 'auto' ? 'good' : tier,
       target: {
         candidates: [
           {
             provider: 'openai',
             model: 'chain-model',
             apiKey: 'test-chain-key',
-            baseUrl: 'https://api.openai.com/v1',
+            baseUrl: `http://127.0.0.1:${address.port}/v1`,
           },
         ],
       },
@@ -245,13 +278,9 @@ describe('the production factory (#5005)', () => {
         text: 'test reply',
       });
       expect(resolve).toHaveBeenCalledTimes(2);
-      expect(providerSend).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({
-          type: 'openai',
-          defaultModel: 'chain-model',
-          apiKey: 'test-chain-key',
-        }),
-      );
+      expect(requests).toEqual([
+        { authorization: 'Bearer test-chain-key', model: 'chain-model' },
+      ]);
     } finally {
       setInferenceResolver(originalResolver);
     }

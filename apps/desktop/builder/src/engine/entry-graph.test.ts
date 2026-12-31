@@ -13,7 +13,7 @@ function inspectGraph(
   resolveImport: (
     file: string,
     specifier: string,
-  ) => string | undefined = resolveWorkspaceImport,
+  ) => string | undefined = resolveRuntimeImport,
 ) {
   const seen = new Set<string>();
   const forbidden: string[] = [];
@@ -88,32 +88,22 @@ function inspectGraph(
             `${relative(src, file)} -> ${relative(src, resolved)}`,
           );
         else queue.push(resolved);
-      } else if (specifier.startsWith('.') || workspacePackage(specifier))
+      } else if (specifier.startsWith('.') || smrtPackage(specifier))
         forbidden.push(`${relative(src, file)}: unresolved ${specifier}`);
     }
   }
   return { seen, forbidden };
 }
 
-const packages = resolve(src, '../..');
-const workspaceNames = new Set(
-  readdirSync(packages).flatMap((name) => {
-    const manifest = resolve(packages, name, 'package.json');
-    return existsSync(manifest)
-      ? [JSON.parse(readFileSync(manifest, 'utf8')).name]
-      : [];
-  }),
-);
-function workspacePackage(specifier: string): boolean {
-  const name = specifier.startsWith('@')
-    ? specifier.split('/').slice(0, 2).join('/')
-    : specifier.split('/')[0];
-  return workspaceNames.has(name);
+function smrtPackage(specifier: string): boolean {
+  return specifier.startsWith('@happyvertical/smrt-');
 }
-function resolveWorkspaceImport(
+
+function resolveRuntimeImport(
   file: string,
   specifier: string,
 ): string | undefined {
+  if (!specifier.startsWith('.') && !smrtPackage(specifier)) return undefined;
   const resolved = ts.resolveModuleName(
     specifier,
     file,
@@ -126,19 +116,14 @@ function resolveWorkspaceImport(
     ts.sys,
   ).resolvedModule?.resolvedFileName;
   if (!resolved) return undefined;
-  // Follow workspace sources rather than terminating at package-name imports or
-  // declaration stubs. External dependencies remain outside this repo guard.
-  const canonical = realpathSync(resolved);
-  if (
-    !canonical.startsWith(`${packages}/`) ||
-    canonical.includes('/node_modules/')
-  )
-    return undefined;
-  const source = canonical
-    .replace('/dist/', '/src/')
-    .replace(/\.d\.ts$|\.js$/, '.ts');
-  return [source, canonical].find(existsSync);
+  // Inspect the shipped implementation behind a dependency's public types.
+  const implementation = resolved.replace(/\.d\.ts$/, '.js');
+  const entry = [implementation, resolved].find(existsSync);
+  return entry ? realpathSync(entry) : undefined;
 }
+
+const coreEntry = realpathSync(fileURLToPath(import.meta.resolve('@happyvertical/smrt-core')));
+const coreRuntimeModel = resolve(dirname(coreEntry), 'runtime-model.js');
 
 it('keeps both engine entry graphs independent of shell UI and SvelteKit', () => {
   const entries = [
@@ -156,15 +141,15 @@ it('keeps both engine entry graphs independent of shell UI and SvelteKit', () =>
     )
       entries.push(resolve(entry.parentPath, entry.name));
   const { seen, forbidden } = inspectGraph(entries);
-  expect(seen).toContain(resolve(packages, 'core/src/index.ts'));
-  expect(seen).toContain(resolve(packages, 'core/src/runtime-model.ts'));
+  expect(seen).toContain(coreEntry);
+  expect(seen).toContain(coreRuntimeModel);
   expect(forbidden).toEqual([]);
 });
 
 it('the package modules a worker loads for a recipe reach no shell UI or Svelte either (#6516)', () => {
   // What `package-import.ts` loads is outside the graph above. These are the
-  // packages this suite turns on: the same walk, from the modules the catalog
-  // names for them, as their sources.
+  // packages this suite turns on: walk the exact installed worker modules
+  // that the catalog names for each recipe.
   installRecipePackages([
     '@happyvertical/smrt-products',
     '@happyvertical/smrt-inventory',
@@ -178,23 +163,12 @@ it('the package modules a worker loads for a recipe reach no shell UI or Svelte 
   );
   const entries = [...urls]
     .filter((url) => url.startsWith('file:'))
-    .map((url) => {
-      const built = realpathSync(fileURLToPath(url));
-      const source = built.replace('/dist/', '/src/').replace(/\.js$/, '');
-      // Products builds `src/stock-setup.ts` to `dist/lib/stock-setup.js`.
-      const flat = source.replace('/src/lib/', '/src/');
-      return (
-        [`${source}.ts`, `${source}/index.ts`, `${flat}.ts`].find(existsSync) ??
-        built
-      );
-    });
+    .map((url) => realpathSync(fileURLToPath(url)));
   expect(entries.length).toBeGreaterThan(1);
-  expect(entries.every((file) => file.includes('/src/'))).toBe(true);
   const { seen, forbidden } = inspectGraph(entries);
-  expect(seen).toContain(resolve(packages, 'inventory/src/stock/surface.ts'));
-  expect(seen).toContain(
-    resolve(packages, 'products/src/lib/product-stock-setup.ts'),
-  );
+  for (const name of ['smrt-inventory', 'smrt-products']) {
+    expect([...seen].some((path) => path.includes(`/@happyvertical/${name}/dist/`))).toBe(true);
+  }
   expect(forbidden).toEqual([]);
 });
 
@@ -218,7 +192,7 @@ it.each([
   ).toHaveLength(1);
 });
 
-it('fails closed when a workspace import cannot resolve', () => {
+it('fails closed when an installed SDK import cannot resolve', () => {
   const { forbidden } = inspectGraph(
     ['/entry.ts'],
     () => "import '@happyvertical/smrt-core/missing-entry';",
@@ -231,8 +205,8 @@ it('fails closed when a workspace import cannot resolve', () => {
   ]);
 });
 
-it('detects forbidden imports introduced inside the actual core source graph', () => {
-  const core = resolve(packages, 'core/src/runtime-model.ts');
+it('detects forbidden imports introduced inside the actual installed core graph', () => {
+  const core = coreRuntimeModel;
   const { seen, forbidden } = inspectGraph(
     [resolve(src, 'engine/index.ts')],
     (file) =>
@@ -241,6 +215,6 @@ it('detects forbidden imports introduced inside the actual core source graph', (
   );
   expect(seen).toContain(core);
   expect(forbidden).toContainEqual(
-    expect.stringContaining('core/src/runtime-model.ts -> @sveltejs/kit'),
+    expect.stringContaining('smrt-core/dist/runtime-model.js -> @sveltejs/kit'),
   );
 });
