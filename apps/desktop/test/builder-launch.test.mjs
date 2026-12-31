@@ -42,6 +42,7 @@ function launcher(bundle) {
 
 test('the desktop builder applies owner-approved changes in its worker and reopens them', {
   timeout: 90_000,
+  skip: process.platform === 'win32' && 'This probe checks graceful POSIX shutdown',
 }, async (t) => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'tricia-builder-launch-')));
   t.after(() => rmSync(root, { force: true, recursive: true }));

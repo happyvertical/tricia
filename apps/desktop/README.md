@@ -20,8 +20,8 @@ README. The [Desktop workflow](../../.github/workflows/desktop.yml) does this on
 `main` pushes that touch `apps/desktop` or the workflow. It builds unsigned macOS (Apple
 silicon), Linux (x64) and Windows (x64) installers and runs launch smoke tests.
 
-To run the builder approval and restart test against a local runtime bundle,
-pass its output path as `TRICIA_TEST_BUNDLE` to
+On macOS or Linux, run the builder approval and graceful restart test against
+a local runtime bundle by passing its output path as `TRICIA_TEST_BUNDLE` to
 `node --test apps/desktop/test/builder-launch.test.mjs` from the repository root.
 
 ## Persistent local development
