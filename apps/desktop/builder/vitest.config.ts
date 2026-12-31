@@ -37,7 +37,7 @@ export default defineConfig({
       'src/lib/server/migrate-schema.postgres.test.ts',
       'src/engine/postgres-feed-stream.test.ts',
     ],
-    setupFiles: [smrtVitestSetupPath],
+    setupFiles: [smrtVitestSetupPath, 'test-support/installed-manifests.ts'],
     testTimeout: 60000,
     hookTimeout: 60000,
     fileParallelism: false,
