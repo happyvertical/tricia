@@ -94,8 +94,10 @@ function buildCookbook(project, env) {
   return adapter;
 }
 
+const { SMRT_ROOT: _sourceCheckout, ...buildEnv } = process.env;
 const build = spawnSync('pnpm', ['run', 'build'], {
   cwd: builder,
+  env: buildEnv,
   stdio: 'inherit',
   shell: process.platform === 'win32',
 });
@@ -107,7 +109,6 @@ if (build.status !== 0) throw new Error('The Tricia builder build failed');
 const scratch = realpathSync(tmpdir());
 const stageRoot = parse(scratch).root === parse(realpathSync(desktop)).root ? scratch : desktop;
 const temp = mkdtempSync(join(stageRoot, 'tricia-desktop-build-'));
-const { SMRT_ROOT: _sourceCheckout, ...buildEnv } = process.env;
 try {
   const adapter = buildCookbook(join(temp, 'cookbook'), buildEnv);
   runNode(cli, ['app', 'build'], desktop, { ...buildEnv, TRICIA_DESKTOP_BUILD: '1' });
