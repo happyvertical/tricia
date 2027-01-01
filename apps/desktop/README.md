@@ -24,6 +24,22 @@ On macOS or Linux, run the builder approval and graceful restart test against
 a local runtime bundle by passing its output path as `TRICIA_TEST_BUNDLE` to
 `node --test apps/desktop/test/builder-launch.test.mjs` from the repository root.
 
+## Desktop shell capabilities
+
+Both the builder and existing Stock and orders installations use SMRT's
+[standalone preset](https://github.com/happyvertical/smrt/blob/v0.83.4/packages/smrt-web/agents/shell-capabilities.md).
+The build checks it against each macOS, Linux and Windows package's installed
+shell. Each profile keeps its own data root and the existing owner sign-in.
+The app works without internet while the local Node sidecar is running.
+It cannot capture new work if that sidecar stops.
+
+The local tenant needs no cloud login or workspace picker. The desktop can
+serve a paired phone without becoming a paired client. Neither the hosted
+Android sign-in nor the separate Mac cloud window is part of this desktop
+build. The local connection test reopens a disposable installation, checks
+the owner and tenant across the three platform adapters, and verifies that
+an invalid session cannot reopen the connection.
+
 ## Persistent local development
 
 On macOS or Linux, start the real combined desktop host with Node 26 and pnpm 11 from the
@@ -144,7 +160,7 @@ Tricia version for local markers.
 
 After selecting the profile and before starting either host, the trusted macOS
 sidecar registers the packaged model control through
-[`@happyvertical/smrt-macos/managed-inference`](https://github.com/happyvertical/smrt/tree/v0.83.2/packages/smrt-macos).
+[`@happyvertical/smrt-macos/managed-inference`](https://github.com/happyvertical/smrt/tree/v0.83.4/packages/smrt-macos).
 SMRT verifies the runtime and model files. Tricia supplies the SDK transfer
 adapter. The packaged runtime targets Apple silicon. Linux, Windows and browser
 sessions display the planned model without loading the Mac installer.

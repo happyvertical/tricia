@@ -1,7 +1,9 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { resolveShellCapabilities } from '@happyvertical/smrt-web';
 
 const root = resolve(import.meta.dirname, '..');
 const android = join(root, 'apps/android');
@@ -10,13 +12,28 @@ const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 // Only the hosted endpoints come from the deployment. SMRT validates the
 // cloud object and its origins before Gradle sees any of the settings.
 export function cloudConfig(cloud) {
-  const product = readJson(join(android, 'smrt-android.json'));
+  // A packaged client alongside cloud now enables a different Android shell.
+  // Share branding only, even if standalone later acquires device permissions.
+  const { version, app, applicationId, icon, iconBackground } = readJson(
+    join(android, 'smrt-android.json'),
+  );
   return {
-    ...product,
-    app: resolve(android, product.app),
-    icon: resolve(android, product.icon),
+    version,
+    app: resolve(android, app),
+    applicationId,
+    icon: resolve(android, icon),
+    iconBackground,
     cloud,
   };
+}
+
+export function checkHostedShell(offer) {
+  const requested = resolveShellCapabilities({ preset: 'hosted' }, offer);
+  // The resolver checks that requested features exist. This build must also
+  // exclude extra surfaces, including an installed client with offline work.
+  if (!isDeepStrictEqual(requested, offer)) {
+    throw new Error('Expected a hosted-only Android shell');
+  }
 }
 
 if (import.meta.main) {
@@ -30,13 +47,25 @@ if (import.meta.main) {
   const stage = mkdtempSync(join(tmpdir(), 'tricia-android-cloud-'));
   try {
     writeFileSync(join(stage, 'smrt-android.json'), JSON.stringify(config), { mode: 0o600 });
-    const result = spawnSync(
-      process.execPath,
-      [cli, 'build', '--config', stage, '--out', join(android, 'dist/cloud')],
-      { stdio: 'inherit' },
-    );
+    const output = join(stage, 'dist');
+    const result = spawnSync(process.execPath, [cli, 'build', '--config', stage, '--out', output], {
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
     if (result.error) throw result.error;
-    process.exitCode = result.status ?? 1;
+    if (result.status !== 0) {
+      process.exitCode = result.status ?? 1;
+    } else {
+      const { version } = readJson(join(config.app, 'package.json'));
+      const apk = `${config.applicationId}.dev-${version}.apk`;
+      const report = `${apk}.capabilities.json`;
+      checkHostedShell(readJson(join(output, report)));
+      const destination = join(android, 'dist/cloud');
+      mkdirSync(destination, { recursive: true });
+      for (const file of [report, apk]) {
+        copyFileSync(join(output, file), join(destination, file));
+      }
+      console.log(join(destination, apk));
+    }
   } finally {
     rmSync(stage, { recursive: true, force: true });
   }

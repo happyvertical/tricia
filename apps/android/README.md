@@ -7,7 +7,7 @@ data. There is no signed Android release.
 
 ## Standalone test packaging
 
-[SMRT Android](https://github.com/happyvertical/smrt/tree/v0.83.2/packages/smrt-android)
+[SMRT Android](https://github.com/happyvertical/smrt/tree/v0.83.4/packages/smrt-android)
 now requires an explicit server bundle. Use Node 26, JDK 21, Android SDK 36
 (`ANDROID_HOME`) and the NDK (`ANDROID_NDK_HOME`). The device must run Android
 10 or newer on ARM64.
@@ -25,7 +25,7 @@ adb install -r apps/android/dist/com.happyvertical.tricia.dev-*.apk
 
 ## Hosted Android test build
 
-[SMRT Android 0.83.2](https://github.com/happyvertical/smrt/blob/v0.83.2/packages/smrt-android/CLOUD-SESSION.md)
+[SMRT Android 0.83.4](https://github.com/happyvertical/smrt/blob/v0.83.4/packages/smrt-android/CLOUD-SESSION.md)
 can open a hosted Tricia site and hand sign-in to the system browser. The
 hosted APK needs no local server bundle, native bridge or NDK. Keep the
 checked-in configuration standalone.
@@ -45,8 +45,17 @@ The following example is for packaging tests only.
 ```
 
 Run from the repository root with Node 26, pnpm 11, JDK 21 and Android SDK 36.
-The command uses a temporary configuration, runs the host tests and writes a
-debug APK to `apps/android/dist/cloud/`. It leaves the standalone APK untouched.
+The command stages a temporary configuration with just the product identity
+and cloud settings, then runs the host tests. It checks the generated
+`.apk.capabilities.json` against SMRT's `hosted` preset before copying the
+debug APK and report to `apps/android/dist/cloud/`. Only hosted UI and cloud
+access are allowed. The standalone APK stays untouched.
+
+SMRT also supports a packaged client for offline capture. This build has
+no such client, local server, paired view or native upload access. A browser
+callback can sign in to the hosted site only. It cannot open a desktop
+profile or resume its work. The standalone build uses its local server and
+can run without internet while that server is available.
 
 ```sh
 pnpm install --frozen-lockfile

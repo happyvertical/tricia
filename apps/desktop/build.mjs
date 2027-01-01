@@ -14,6 +14,9 @@ import { tmpdir } from 'node:os';
 import { join, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { includeCookbookProviders, resolveCookbookManifests } from './src/build-config.js';
+import { desktopShells } from './src/desktop-shell.js';
+
+desktopShells();
 
 const desktop = fileURLToPath(new URL('./', import.meta.url));
 const modules = join(desktop, 'node_modules');

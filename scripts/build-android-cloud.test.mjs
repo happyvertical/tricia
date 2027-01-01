@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
-import { cloudConfig } from './build-android-cloud.mjs';
+import { checkHostedShell, cloudConfig } from './build-android-cloud.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const read = (file) => JSON.parse(readFileSync(join(root, file), 'utf8'));
@@ -19,10 +19,39 @@ test('the hosted Android build shares the desktop identity and SMRT version', ()
   assert.equal(config.app, join(root, 'apps/desktop'));
   assert.equal(config.icon, resolve(root, 'apps/android', standalone.icon));
   assert.deepEqual(config.cloud, cloud);
+  assert.deepEqual(Object.keys(config).sort(), [
+    'app',
+    'applicationId',
+    'cloud',
+    'icon',
+    'iconBackground',
+    'version',
+  ]);
+  assert.equal(
+    read('package.json').devDependencies['@happyvertical/smrt-web'],
+    read('apps/desktop/package.json').dependencies['@happyvertical/smrt-web'],
+  );
   assert.equal(
     read('package.json').devDependencies['@happyvertical/smrt-android'],
     read('apps/desktop/package.json').dependencies['@happyvertical/smrt-desktop'],
   );
+});
+
+test('only the isolated hosted APK can pass the Android capability check', () => {
+  const hosted = {
+    packagedUI: false,
+    hostedUI: true,
+    local: false,
+    cloud: true,
+    paired: false,
+    offline: false,
+  };
+  checkHostedShell(hosted);
+  assert.throws(() => checkHostedShell({ ...hosted, cloud: false }));
+  assert.throws(() => checkHostedShell({ hostedUI: true, cloud: true }));
+  for (const extra of [{ packagedUI: true, offline: true }, { local: true }, { paired: true }]) {
+    assert.throws(() => checkHostedShell({ ...hosted, ...extra }), /hosted-only/);
+  }
 });
 
 function runBuild(...args) {
