@@ -1,0 +1,21 @@
+{
+  "extends": "$app/tsconfig",
+  "include": ["src", ".svelte-kit/types/**/*.ts", "smrt.config.ts", "vite.config.ts"],
+  "exclude": ["src/service-worker"],
+  "compilerOptions": {
+    "rootDirs": [".", "./.svelte-kit/types"],
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "checkJs": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "strict": true,
+    "noUncheckedSideEffectImports": false,
+    "moduleResolution": "bundler",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  }
+}
