@@ -16,7 +16,6 @@
   "manual": "help",
   "appleFoundationModels": true,
   "runtimeFiles": [
-    "smrt.cookbook.json",
     "help/01-getting-started.md",
     "help/02-importing-a-workbook.md",
     "help/03-asking-the-assistant.md",

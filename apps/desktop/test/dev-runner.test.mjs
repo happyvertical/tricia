@@ -17,8 +17,9 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import { homedir, tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
 import {
   appleBridgeArguments,
@@ -786,13 +787,19 @@ test('only a desktop launch receives the Mac AI helper, and stored builds never 
   );
 });
 
-test('the Mac AI helper flags match the installed smrt-desktop builder', () => {
+test('the Mac AI helper flags match the installed macOS target and desktop builder', () => {
+  // The CLI owns the platform dependencies, as in desktop-consumer-build.yml.
+  const fromCli = createRequire(
+    realpathSync(join(import.meta.dirname, '../node_modules/@happyvertical/smrt-cli/package.json')),
+  );
+  const mac = dirname(fromCli.resolve('@happyvertical/smrt-macos'));
+  const installer = readFileSync(join(mac, 'installers.js'), 'utf8');
+  const call = installer.match(/command: ["']xcrun["'],\s*args: \[([^\]]+)\]/)?.[1] ?? '';
+  const packaged = [...call.matchAll(/["']([^"']+)["']/g)].map(([, argument]) => argument);
   const builder = readFileSync(
-    join(import.meta.dirname, '../node_modules/@happyvertical/smrt-desktop/dist/builder.js'),
+    new URL(import.meta.resolve('@happyvertical/smrt-desktop/builder')),
     'utf8',
   );
-  const call = builder.match(/command: ["']xcrun["'],\s*args: \[([^\]]+)\]/)?.[1] ?? '';
-  const packaged = [...call.matchAll(/["']([^"']+)["']/g)].map(([, argument]) => argument);
-  // The packaged output name carries the target triple and is a variable in the builder.
-  assert.deepEqual(packaged, appleBridgeArguments.slice(0, -1));
+  assert.match(builder, /\.\.\.appleFoundationModels\.args,\s*["']-o["']/);
+  assert.deepEqual([...packaged, '-o'], appleBridgeArguments.slice(0, -1));
 });

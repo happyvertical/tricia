@@ -714,6 +714,7 @@ function build(overlay, names, prepared, preview) {
       'vite.config.js',
       'server.js',
       'cookbook-host.js',
+      'stock-orders',
       'src',
       'help',
     ])

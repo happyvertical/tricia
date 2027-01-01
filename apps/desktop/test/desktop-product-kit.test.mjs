@@ -41,6 +41,16 @@ describe('Tricia desktop bundle & secret hygiene', () => {
     assert.equal(config.accentDark, '#e6e6e6');
   });
 
+  it('keeps the Android label and app ID aligned with Tricia Desktop', () => {
+    // The hosted Android shell reads package.json directly, without a server bundle.
+    const androidDir = join(desktopDir, '../android');
+    const android = JSON.parse(readFileSync(join(androidDir, 'smrt-android.json'), 'utf8'));
+    const app = JSON.parse(readFileSync(join(androidDir, android.app, 'package.json'), 'utf8'));
+    const product = JSON.parse(readFileSync(join(desktopDir, 'smrt-desktop.json'), 'utf8'));
+    assert.equal(app.displayName, product.displayName);
+    assert.equal(android.applicationId, product.bundleId);
+  });
+
   it('uses one locked SMRT and SDK cohort for both the launcher and builder', () => {
     const desktop = JSON.parse(readFileSync(join(desktopDir, 'package.json'), 'utf8'));
     const builder = JSON.parse(readFileSync(join(desktopDir, 'builder/package.json'), 'utf8'));

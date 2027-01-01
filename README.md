@@ -82,10 +82,11 @@ Its packaging and synthetic workbook tests run separately from the desktop insta
 
 ## Development
 
-[SMRT](https://github.com/happyvertical/smrt) provides the app shell, assistant, cookbook
-recipes and desktop wrapper. This repository packages them as [Tricia Desktop](apps/desktop) and hosts the
-[SvelteKit website](apps/web). For a local app session in your browser, follow the
-[published app-shell setup](tools/screenshots#steps).
+[Tricia Desktop](apps/desktop) builds the [application builder](apps/desktop/builder/ORIGIN.md)
+and the [Stock and orders compatibility app](apps/desktop/stock-orders/ORIGIN.md)
+from this repository. [SMRT](https://github.com/happyvertical/smrt) supplies the SDK
+packages and desktop wrapper. For a local app session in your browser, follow the
+[desktop guide](apps/desktop/README.md). The [website](apps/web) uses SvelteKit.
 
 With Node 26 and pnpm 11, run these commands from the repository root to start the website.
 

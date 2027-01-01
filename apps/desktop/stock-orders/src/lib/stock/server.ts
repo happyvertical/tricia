@@ -184,10 +184,12 @@ import {
   createSqliteAppModelHistory,
 } from './editor/app-models.js';
 import {
+  COOKBOOK_TOOLS_MODEL,
   createCookbookRuntimeExposure,
   filterRuntimeCookbookSnapshot,
   filterRuntimeExposure,
   isRuntimeModelEnabled,
+  type RuntimeExposureGate,
   type RuntimeExposureModel,
   setRuntimeExposureGate,
 } from './editor/exposure.js';
@@ -556,6 +558,14 @@ function createHost(options: CookbookHostOptions, after?: Promise<void>) {
   const help = readProductHelp();
   const helpSearch = help && helpTool(help);
   registerPermissionDefinitions([
+    // SMRT preferences still owns recipes.configure. The other persisted
+    // tool slugs now belong to the app that implements them.
+    ...COOKBOOK_TOOL_NAMES.filter((slug) => slug !== 'recipes.configure').map((slug) => ({
+      slug,
+      category: 'cookbook',
+      name: slug,
+      description: 'Owner cookbook building-block tools',
+    })),
     ...(help
       ? [
           {
@@ -1315,8 +1325,15 @@ function createHost(options: CookbookHostOptions, after?: Promise<void>) {
         );
       },
     });
-    const gate = {
-      ...(options.activation ? options.activation().gate(cookbookGate) : cookbookGate),
+    const activated = options.activation?.().gate(cookbookGate) ?? cookbookGate;
+    const gate: RuntimeExposureGate & { dispose(): void } = {
+      ...activated,
+      // The recipe controls have no database model to activate. They still
+      // require the live tenant gate, owner, permission and enabled preference.
+      isEnabled: (model, context) =>
+        model.qualifiedName === COOKBOOK_TOOLS_MODEL
+          ? cookbookGate.isEnabled(model, context)
+          : activated.isEnabled(model, context),
       dispose: () => cookbookGate.dispose(),
     };
     setRuntimeExposureGate(gate);
