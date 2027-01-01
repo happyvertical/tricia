@@ -142,14 +142,17 @@ Tricia version for local markers.
 
 ## Managed local models
 
-The native desktop sidecar registers the managed model surface after choosing the application's
-profile and before loading either host. The SMRT Desktop package owns the model catalog,
-fit estimates, runtime paths, and lifecycle. Tricia supplies the pinned SDK verified transfer
-implementation. Browser development displays the planned
-candidate without registering native controls or loading the downloader. There is no hardware
-allowlist: SMRT offers a model on any supported platform where it is estimated to fit. The App
-Shell's Ask Help chooser enables Qwen4 only when the native control is registered. It answers through
-that control, so Ask Help and the assistant take turns on the one local model that can run.
+After selecting the profile and before starting either host, the trusted macOS
+sidecar registers the packaged model control through
+[`@happyvertical/smrt-macos/managed-inference`](https://github.com/happyvertical/smrt/tree/v0.83.2/packages/smrt-macos).
+SMRT verifies the runtime and model files. Tricia supplies the SDK transfer
+adapter. The packaged runtime targets Apple silicon. Linux, Windows and browser
+sessions display the planned model without loading the Mac installer.
+
+The upgrade keeps the active profile's `model-bank-v1` and `llama-runtime`
+directories, model IDs, revisions and licence acknowledgements. Ask Help keeps
+its Qwen4 binding and shares the assistant's control. Only one local model runs
+at a time. Downloading still requires the owner's choice and licence consent.
 
 ### Desktop mode for development
 
@@ -231,6 +234,10 @@ makes an encrypted folder backup and checks the record after upgrade and again
 after restore. It also reopens an existing Stock and orders profile and checks
 its saved preference, setup preview and separate storage root. Without the previous checkout, both
 sides use the current version.
+
+The SMRT desktop bundler verifies the Node archive, executable format and target
+architecture. Use `smrt desktop bundle --require-verified-pins` for a local
+rehearsal that also requires a verified Node release pin.
 
 Before signing, qualify an unsigned installer with fresh, populated App Shell,
 and existing Cookbook profiles. Verify workbook review, owner approval, restart,

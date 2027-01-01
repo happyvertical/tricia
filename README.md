@@ -102,7 +102,11 @@ pnpm --dir apps/desktop install --frozen-lockfile --ignore-scripts
 pnpm --dir apps/desktop build
 ```
 
-CI builds and smoke-tests unsigned installers for all three platforms. The release workflow
+For an [Android cloud debug build](apps/android/README.md#hosted-android-test-build),
+run `pnpm build:android:cloud /path/to/cloud-endpoints.json` from the repository
+root. The Android build uses the same product identity and SMRT version.
+
+CI builds and smoke-tests unsigned installers for all three desktop platforms. The release workflow
 signs the macOS and Windows installers and publishes the Linux DEB. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for validation commands and the [release guide](docs/releasing.md)
 for publishing steps.

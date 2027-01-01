@@ -4,6 +4,7 @@ import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -19,13 +20,13 @@ const sidecarEnv = {
   SMRT_DATA_DIR: tmpdir(),
 };
 
-function fixture(t, moduleSource, advertised = true, includeTransfer = true) {
+function fixture(t, moduleSource, native = true) {
   const root = mkdtempSync(join(tmpdir(), 'tricia-managed-model-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const scoped = join(root, 'node_modules/@happyvertical');
-  const desktop = join(scoped, 'smrt-desktop');
+  const desktop = join(scoped, native ? 'smrt-macos' : 'smrt-desktop');
   mkdirSync(desktop, { recursive: true });
-  if (includeTransfer) {
+  if (native) {
     symlinkSync(
       realpathSync(new URL('../node_modules/@happyvertical/files', import.meta.url)),
       join(scoped, 'files'),
@@ -37,12 +38,12 @@ function fixture(t, moduleSource, advertised = true, includeTransfer = true) {
     join(desktop, 'package.json'),
     JSON.stringify({
       type: 'module',
-      exports: advertised ? { './managed-local-model': './model.js' } : {},
+      exports: { [native ? './managed-inference' : './managed-local-model']: './model.js' },
     }),
   );
   if (moduleSource) writeFileSync(join(desktop, 'model.js'), moduleSource);
   copyFileSync(new URL('../src/managed-local-model.js', import.meta.url), join(root, 'host.js'));
-  return (env) =>
+  return (env, platform = 'darwin') =>
     spawnSync(
       process.execPath,
       [
@@ -50,6 +51,7 @@ function fixture(t, moduleSource, advertised = true, includeTransfer = true) {
         '-e',
         `
     import { registerManagedLocalModel } from './host.js';
+    Object.defineProperty(process, 'platform', { value: ${JSON.stringify(platform)} });
     const control = await registerManagedLocalModel();
     console.log(control ? 'registered' : 'unavailable');
     await control?.stop();
@@ -59,7 +61,7 @@ function fixture(t, moduleSource, advertised = true, includeTransfer = true) {
     );
 }
 
-test('browser and incomplete wrapper environments publish only planned info without SDK transfer', (t) => {
+test('browser, incomplete and non-Mac wrappers publish only planned info without SDK transfer', (t) => {
   const run = fixture(
     t,
     `
@@ -72,24 +74,22 @@ test('browser and incomplete wrapper environments publish only planned info with
       throw new Error('native registration should not run');
     }
   `,
-    true,
     false,
   );
-  for (const env of [
-    { SMRT_DESKTOP_KEYCHAIN: '0' },
-    { SMRT_DESKTOP_OWNER_LINK_SECRET: '' },
-    { SMRT_DATA_DIR: 'relative' },
+  for (const [env, platform] of [
+    [{ SMRT_DESKTOP_KEYCHAIN: '0' }, 'darwin'],
+    [{ SMRT_DESKTOP_OWNER_LINK_SECRET: '' }, 'darwin'],
+    [{ SMRT_DATA_DIR: 'relative' }, 'darwin'],
+    [sidecarEnv, 'linux'],
+    [sidecarEnv, 'win32'],
   ]) {
-    const result = run(env);
+    const result = run(env, platform);
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(result.stdout.trim().split(/\r?\n/), ['plan only', 'unavailable']);
   }
 });
 
-test('unsupported published Desktop export is optional but an advertised broken module is fatal', (t) => {
-  const unadvertised = fixture(t, undefined, false)(sidecarEnv);
-  assert.equal(unadvertised.status, 0, unadvertised.stderr);
-  assert.equal(unadvertised.stdout.trim(), 'unavailable');
+test('a broken macOS installer fails startup instead of silently dropping model controls', (t) => {
   for (const module of [undefined, "import 'unresolved-dependency'"]) {
     const unavailable = fixture(t, module)(sidecarEnv);
     assert.equal(unavailable.status, 1);
@@ -119,6 +119,36 @@ test('native registration receives the real pinned SDK adapter and informational
   const result = run(sidecarEnv);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(result.stdout.trim().split(/\r?\n/), ['registered', 'stopped']);
+});
+
+test('the installed Mac control is shared by both profiles and registration leaves files alone', {
+  skip: process.platform !== 'darwin',
+}, (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'tricia-mac-control-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const result = spawnSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      `
+    import assert from 'node:assert/strict';
+    import { registerManagedLocalModel } from './src/managed-local-model.js';
+    import { desktopManagedLocalModel } from '@happyvertical/smrt-desktop/managed-local-model';
+    const control = await registerManagedLocalModel();
+    assert.ok(control);
+    assert.equal(control, desktopManagedLocalModel());
+    await control.stop();
+  `,
+    ],
+    {
+      cwd: new URL('../', import.meta.url),
+      env: { ...sidecarEnv, HOME: root, SMRT_DATA_DIR: root },
+      encoding: 'utf8',
+    },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(readdirSync(root), []);
 });
 
 // Enough of the shell, SMRT Desktop and inference to run the real legacy host in one process.

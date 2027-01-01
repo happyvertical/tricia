@@ -33,10 +33,11 @@ export default {
     ssr: 'server.js',
     outDir: 'build',
     rollupOptions: {
-      // Node checks the optional Desktop subpath after profile selection. Published
-      // cohorts without this export still build. The cookbook adapter is staged separately.
+      // Resolve the installed runtime after profile selection. Only the trusted
+      // Mac sidecar loads the packaged model installer.
       external: [
         '@happyvertical/smrt-desktop/managed-local-model',
+        '@happyvertical/smrt-macos/managed-inference',
         './builder/build/embed.js',
         './builder/dist/lib/server/local-help-provider.js',
         './cookbook/handler.js',
