@@ -139,6 +139,76 @@ it('propagates an authorization refusal from the import status endpoint', async 
     } as unknown as Parameters<typeof load>[0]),
   ).rejects.toMatchObject({ status: 403 });
 });
+it('shows one picker, defaults to filling records and locks the mode during review', async () => {
+  const send = vi.fn(async (url: string, init?: RequestInit) => {
+    if (new URL(url, page.url).pathname === '/api/shell/import/packages')
+      return Response.json({ offered: true, stock: true });
+    if (url.endsWith('/stock'))
+      return Response.json({
+        mapping: { version: 1, tables: [] },
+        review: {
+          fingerprint: 'checked',
+          tables: [],
+          undo: 'none',
+          repeat: 'same_person',
+        },
+      });
+    if (init?.method === 'POST') return Response.json({ id: 'new' });
+    return Response.json({ import: null });
+  });
+  vi.stubGlobal('fetch', send);
+  const data = await load({
+    parent: async () => ({ description: {} }),
+    fetch: send,
+  } as unknown as Parameters<typeof load>[0]);
+  component = mount(Page, {
+    target: document.body,
+    props: { data: data as never, params: {}, form: null },
+  });
+  await tick();
+  const picker = () => {
+    const input = document.querySelector<HTMLInputElement>('input[type=file]');
+    if (!input) throw new Error('Workbook picker did not render');
+    return input;
+  };
+  const modes = document.querySelectorAll<HTMLInputElement>('input[type=radio]');
+  const button = (text: string) =>
+    [...document.querySelectorAll('button')].find((element) =>
+      element.textContent?.includes(text),
+    );
+  const selectFile = () => {
+    const file = new File(['x'], 'stock.xlsx');
+    Object.defineProperty(picker(), 'files', { value: [file] });
+    picker().dispatchEvent(new Event('change', { bubbles: true }));
+    return file;
+  };
+  expect(modes[0].checked).toBe(true);
+  expect(document.querySelectorAll('input[type=file]')).toHaveLength(1);
+  expect(picker().labels?.[0].textContent).toContain('Choose a workbook');
+  selectFile();
+  await tick();
+  button('Review stock offline')?.click();
+  await vi.waitFor(() => expect(button('Save to the app')).toBeDefined());
+  expect(modes[1].matches(':disabled')).toBe(true);
+  modes[1].click();
+  await tick();
+  expect(button('Save to the app')).toBeDefined();
+  button('Clear review')?.click();
+  await tick();
+  expect(modes[1].matches(':disabled')).toBe(false);
+  modes[1].click();
+  await tick();
+  expect(document.querySelectorAll('input[type=file]')).toHaveLength(1);
+  expect(document.querySelector('textarea')).toBeNull();
+  const file = selectFile();
+  await vi.waitFor(() =>
+    expect(send).toHaveBeenCalledWith(
+      '/api/shell/import',
+      expect.objectContaining({ method: 'POST', body: file }),
+    ),
+  );
+});
+
 function ready(): ImportState {
   const { workbook, plan } = businessWorkbook();
   return {

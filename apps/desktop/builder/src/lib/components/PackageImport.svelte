@@ -1,13 +1,14 @@
 <script lang="ts">
 /**
  * PackageImport - fill what the app's packages keep (products, stock counts,
- * whatever they offer) from a workbook. The assistant proposes how to read
- * it, the person reviews what will be saved, and Save writes all of it or
+ * whatever they offer) from a workbook. A local layout or the assistant
+ * proposes how to read it. The person reviews the plan and Save writes all or
  * none. The workbook and its mapping stay in this page until Save: nothing
  * is kept on the server in between.
  */
 import { useI18n as useShellI18n } from '@happyvertical/smrt-ui/i18n';
 import { M as ShellM } from '../../i18n/messages.js';
+import { IMPORT_MAX_BYTES } from '../import-limits.ts';
 import { submitWorkbookRequest } from '../ui/import.ts';
 import {
   endTableAbove,
@@ -17,7 +18,11 @@ import {
   type PackageMapping,
 } from '../ui/package-import.ts';
 
-const { onsaved }: { onsaved?: () => void } = $props();
+let {
+  onsaved,
+  stock = false,
+  locked = $bindable(false),
+}: { onsaved?: () => void; stock?: boolean; locked?: boolean } = $props();
 const shellI18n = useShellI18n();
 const shellT = shellI18n.t;
 const number = $derived(new Intl.NumberFormat(shellI18n.locale));
@@ -31,6 +36,14 @@ let refusal = $state<PackageImportRefusal>();
 let error = $state('');
 let busy = $state<'proposing' | 'checking' | 'saving'>();
 let saved = $state(false);
+
+// Keep the active file and plan intact until the person explicitly clears it.
+$effect(() => {
+  locked = !!(busy || review || refusal);
+  return () => {
+    locked = false;
+  };
+});
 
 const reasons: Record<string, keyof typeof ShellM> = {
   repeated_headings: 'app_shell.package_import.reason_repeated_headings',
@@ -56,16 +69,17 @@ const canLeave = $derived(
 );
 
 async function send(
-  step: 'propose' | 'review' | 'apply',
+  step: 'stock' | 'propose' | 'review' | 'apply',
   fields: Record<string, string>,
 ): Promise<{ ok: boolean; body: Record<string, unknown> }> {
   const form = new FormData();
   form.set('workbook', file as File);
   for (const [name, value] of Object.entries(fields)) form.set(name, value);
-  const response = await submitWorkbookRequest(`/api/shell/import/packages/${step}`, {
-    method: 'POST',
-    body: form,
-  });
+  const url = `/api/shell/import/packages/${step}`;
+  const request = { method: 'POST', body: form };
+  const response = step === 'propose'
+    ? await submitWorkbookRequest(url, request)
+    : await fetch(url, request);
   if (!response) return { ok: false, body: { cancelled: true } };
   const body = await response.json();
   if (response.ok && step === 'apply' && body.status !== 'imported')
@@ -101,11 +115,14 @@ function refused(body: Record<string, unknown>) {
         : shellT(ShellM['app_shell.package_import.failed']);
 }
 
-const propose = () =>
-  run('proposing', async () => {
+const propose = (step: 'stock' | 'propose') =>
+  run(step === 'stock' ? 'checking' : 'proposing', async () => {
     mapping = review = refusal = undefined;
     saved = false;
-    const { ok, body } = await send('propose', note.trim() ? { note } : {});
+    const { ok, body } = await send(
+      step,
+      step === 'propose' && note.trim() ? { note } : {},
+    );
     if (body.cancelled) return;
     if (!ok) return refused(body);
     mapping = body.mapping as PackageMapping;
@@ -143,25 +160,50 @@ const save = () =>
   });
 
 function choose(next: File | undefined) {
-  file = next;
+  file = undefined;
   mapping = review = refusal = undefined;
   error = '';
   saved = false;
+  if (!next) return;
+  if (!next.name.toLowerCase().endsWith('.xlsx'))
+    error = shellT(ShellM['app_shell.page.choose_an_excel_workbook_saved_as_xlsx']);
+  else if (next.size > IMPORT_MAX_BYTES)
+    error = shellT(ShellM['app_shell.page.this_workbook_is_larger_than_25_mb_save_a_smaller_workbook_and_try_again']);
+  else file = next;
 }
 </script>
 
-<section class="smrt-app-shell__card" data-smrt-component="AppShellPackageImport" data-smrt-part="panel" aria-labelledby="{titleId}-title">
+<section class="smrt-app-shell__card package-import" data-smrt-component="AppShellPackageImport" data-smrt-part="panel" aria-labelledby="{titleId}-title">
   <h2 id="{titleId}-title">{shellT(ShellM['app_shell.package_import.title'])}</h2>
   <p>{shellT(ShellM['app_shell.package_import.intro'])}</p>
   {#if error}<p class="smrt-app-shell__alert smrt-app-shell__alert-warn" role="alert">{error}</p>{/if}
   {#if saved}<p role="status">{shellT(ShellM['app_shell.package_import.saved'])}</p>{/if}
   {#if !review && !refusal}
-    <label>{shellT(ShellM['app_shell.package_import.choose'])}
-      <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={!!busy} onchange={(event) => choose(event.currentTarget.files?.[0])} />
-    </label>
-    <label for="{titleId}-note">{shellT(ShellM['app_shell.package_import.note_label'])}</label>
-    <textarea id="{titleId}-note" bind:value={note} maxlength="500" rows="2" disabled={!!busy}></textarea>
-    <button type="button" class="smrt-app-shell__btn smrt-app-shell__btn-primary" disabled={!file || !!busy} onclick={propose}>{shellT(ShellM['app_shell.package_import.suggest'])}</button>
+    <div class="field">
+      <label for="{titleId}-file">{shellT(ShellM['app_shell.package_import.choose'])}</label>
+      <input id="{titleId}-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={!!busy} onchange={(event) => choose(event.currentTarget.files?.[0])} />
+    </div>
+    <div class="paths">
+      {#if stock}
+        <section class="path" aria-labelledby="{titleId}-offline">
+          <h3 id="{titleId}-offline">{shellT(ShellM['app_shell.package_import.offline'])}</h3>
+          <p>{shellT(ShellM['app_shell.package_import.stock_layout'])}</p>
+          <button type="button" class="smrt-app-shell__btn smrt-app-shell__btn-primary" disabled={!file || !!busy} onclick={() => propose('stock')}>{shellT(ShellM['app_shell.package_import.stock_review'])}</button>
+        </section>
+      {/if}
+      <section class="path" aria-labelledby="{titleId}-assistant">
+        <h3 id="{titleId}-assistant">{shellT(ShellM['app_shell.package_import.assistant'])}</h3>
+        <p>{shellT(ShellM['app_shell.package_import.disclosure'])}</p>
+        <div class="field">
+          <label for="{titleId}-note">{shellT(ShellM['app_shell.package_import.note_label'])}</label>
+          <textarea id="{titleId}-note" bind:value={note} maxlength="500" rows="2" disabled={!!busy}></textarea>
+        </div>
+        <div class="smrt-app-shell__actions">
+          <button type="button" class="smrt-app-shell__btn" class:smrt-app-shell__btn-primary={!stock} disabled={!file || !!busy} onclick={() => propose('propose')}>{shellT(ShellM['app_shell.package_import.suggest'])}</button>
+          <a href="/settings/assistant">{shellT(ShellM['app_shell.page.assistant_settings_label'])}</a>
+        </div>
+      </section>
+    </div>
   {/if}
   {#if busy === 'proposing'}<p role="status">{shellT(ShellM['app_shell.package_import.working'])}</p>{/if}
   {#if busy === 'checking'}<p role="status">{shellT(ShellM['app_shell.package_import.checking'])}</p>{/if}
@@ -209,3 +251,76 @@ function choose(next: File | undefined) {
     </div>
   {/if}
 </section>
+
+
+<style>
+@layer smrt.reset, smrt.structure, smrt.theme;
+@layer smrt.structure {
+  .package-import,
+  .path,
+  .field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--smrt-spacing-3, 0.75rem);
+    overflow-wrap: anywhere;
+  }
+  .package-import h2,
+  .package-import h3,
+  .package-import p {
+    margin: 0;
+  }
+  .field {
+    gap: var(--smrt-spacing-2, 0.5rem);
+  }
+  .paths {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: var(--smrt-spacing-4, 1rem);
+  }
+  .path {
+    align-content: start;
+    justify-items: start;
+    padding: var(--smrt-spacing-4, 1rem);
+  }
+  .path .field {
+    inline-size: 100%;
+  }
+  .package-import input,
+  .package-import textarea,
+  .package-import button {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    font: inherit;
+  }
+  .package-import button {
+    white-space: normal;
+    block-size: auto;
+    min-block-size: 2.5rem;
+  }
+  .package-import textarea {
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: var(--smrt-spacing-2, 0.5rem);
+    resize: vertical;
+  }
+  .package-import ul {
+    padding-inline-start: var(--smrt-spacing-5, 1.25rem);
+  }
+}
+@layer smrt.theme {
+  .path {
+    border: var(--smrt-hairline);
+    border-radius: var(--smrt-radius-medium);
+    background: var(--smrt-color-surface-container-low);
+  }
+  .field label {
+    font-weight: var(--smrt-typography-weight-semibold);
+  }
+  .package-import textarea {
+    color: inherit;
+    background: var(--smrt-surface-control);
+    border: var(--smrt-hairline-strong);
+    border-radius: var(--smrt-control-radius);
+  }
+}
+</style>

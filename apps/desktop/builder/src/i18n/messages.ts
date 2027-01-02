@@ -2009,13 +2009,23 @@ export const M = defineMessages({
   'app_shell.package_import.figure': 'can change',
   'app_shell.package_import.identity': 'identifies the request',
   'app_shell.package_import.skip_when': 'Skip when {condition}',
-  'app_shell.package_import.title': 'Fill this app from a workbook',
+  'app_shell.package_import.mode': 'How do you want to use this workbook?',
+  'app_shell.package_import.records': 'Fill existing lists',
+  'app_shell.package_import.lists': 'Create new lists',
+  'app_shell.package_import.offline': 'Stock import without an assistant',
+  'app_shell.package_import.stock_layout':
+    'Use one sheet named Stock with Code, Item and Quantity in the first row. Review products and stock for Shop before saving. This stays on your device.',
+  'app_shell.package_import.stock_review': 'Review stock offline',
+  'app_shell.package_import.assistant': 'Use your assistant',
+  'app_shell.package_import.disclosure':
+    'For other layouts, connect an assistant. It receives sheet names, detected headings that may include cell values, column types, row counts, available operations and your note. You must confirm before sending to a remote assistant.',
+  'app_shell.package_import.title': 'Add records to this app',
   'app_shell.package_import.intro':
-    'Choose a workbook with package records only, such as products and stock counts. Split out plain lists. Past sales are unavailable. Use text for dates in text fields. Your assistant sees the worksheet names, the headings and what kind of thing each column holds, never a row. You review what will be saved before anything is.',
+    'Choose an .xlsx file with records such as products and stock counts. Import new lists separately. Past sales are unavailable. Save dates as text for text fields.',
   'app_shell.package_import.note_label':
     'Anything the assistant should know (optional)',
-  'app_shell.package_import.choose': 'Choose a workbook to fill this app',
-  'app_shell.package_import.suggest': 'Work out how to read it',
+  'app_shell.package_import.choose': 'Choose a workbook',
+  'app_shell.package_import.suggest': 'Ask the assistant for a plan',
   'app_shell.package_import.working': 'Working out how to read the workbook…',
   'app_shell.package_import.checking': 'Reading the workbook again…',
   'app_shell.package_import.review_title': 'What will be saved',
@@ -2047,7 +2057,8 @@ export const M = defineMessages({
     'Saved the reviewed package operations.',
   'app_shell.package_import.end_above': 'The table ends above row {row}',
   'app_shell.package_import.leave_out': 'Leave row {row} out',
-  'app_shell.package_import.start_again': 'Choose another workbook',
+  'app_shell.package_import.start_again':
+    'Clear review and choose another file',
   'app_shell.package_import.failed':
-    'The workbook could not be read. Try again.',
+    'Check your connection and try again. If the file still fails, save a new .xlsx copy.',
 });

@@ -124,7 +124,7 @@ it('shows what will be saved, says it is not undone, and saves what was reviewed
   });
   component = mount(PackageImport, { target: document.body });
   await tick();
-  expect(button('Work out how to read it').disabled).toBe(true);
+  expect(button('Ask the assistant for a plan').disabled).toBe(true);
   chooseFile();
   await tick();
   (document.querySelector('textarea') as HTMLTextAreaElement).value =
@@ -132,7 +132,7 @@ it('shows what will be saved, says it is not undone, and saves what was reviewed
   document
     .querySelector('textarea')
     ?.dispatchEvent(new Event('input', { bubbles: true }));
-  button('Work out how to read it').click();
+  button('Ask the assistant for a plan').click();
   await settle();
   expect(calls[0].step).toBe('propose');
   expect(calls[0].form.get('note')).toBe('Opening stock');
@@ -185,7 +185,7 @@ it('offers to end the table or leave the row out when a row is refused', async (
   await tick();
   chooseFile();
   await tick();
-  button('Work out how to read it').click();
+  button('Ask the assistant for a plan').click();
   await settle();
   expect(document.body.textContent).toContain('row 7: this row has no name.');
   expect(button('Save to the app')).toBeUndefined();
@@ -226,10 +226,10 @@ it('says so when the server cannot be reached', async () => {
   await tick();
   chooseFile();
   await tick();
-  button('Work out how to read it').click();
+  button('Ask the assistant for a plan').click();
   await settle();
   expect(document.body.textContent).toContain(
-    'The workbook could not be read. Try again.',
+    'Check your connection and try again.',
   );
 });
 
@@ -247,7 +247,7 @@ it('retries an uncertain save with the same fingerprint and requires a fresh sav
   await tick();
   chooseFile();
   await tick();
-  button('Work out how to read it').click();
+  button('Ask the assistant for a plan').click();
   await settle();
   button('Save to the app').click();
   await settle();
@@ -273,8 +273,40 @@ it('does not send workbook context after consent is declined', async () => {
   await tick();
   chooseFile();
   await tick();
-  button('Work out how to read it').click();
+  button('Ask the assistant for a plan').click();
   await settle();
   expect(calls).toHaveLength(1);
   expect(button('Save to the app')).toBeUndefined();
+});
+
+it('uses only the local stock route and keeps the assistant note out of the upload', async () => {
+  const calls = answers({ stock: [[200, { mapping, review }]] });
+  component = mount(PackageImport, {
+    target: document.body,
+    props: { stock: true },
+  });
+  await tick();
+  expect(button('Review stock offline').disabled).toBe(true);
+  expect(document.body.textContent).toContain('Code, Item and Quantity');
+  expect(document.body.textContent).toContain('Shop');
+  expect(document.body.textContent).toContain('may include cell values');
+  chooseFile();
+  await tick();
+  const note = document.querySelector('textarea') as HTMLTextAreaElement;
+  expect(note.labels?.[0].textContent).toContain('optional');
+  note.value = 'Private note';
+  note.dispatchEvent(new Event('input', { bubbles: true }));
+  button('Review stock offline').click();
+  await settle();
+  expect(calls.map(({ step }) => step)).toEqual(['stock']);
+  expect([...calls[0].form.keys()]).toEqual(['workbook']);
+  expect(button('Save to the app')).toBeDefined();
+  expect(document.querySelector('input[type=file]')).toBeNull();
+});
+
+it('only offers offline stock when the app supports it', async () => {
+  component = mount(PackageImport, { target: document.body });
+  await tick();
+  expect(button('Review stock offline')).toBeUndefined();
+  expect(button('Ask the assistant for a plan')).toBeDefined();
 });

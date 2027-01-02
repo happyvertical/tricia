@@ -2090,14 +2090,23 @@ export const spanishMessages = {
   'app_shell.package_import.figure': 'puede cambiar',
   'app_shell.package_import.identity': 'identifica la solicitud',
   'app_shell.package_import.skip_when': 'Omitir cuando {condition}',
-  'app_shell.package_import.title': 'Llenar esta aplicación desde un libro',
+  'app_shell.package_import.mode': '¿Cómo quieres usar este libro?',
+  'app_shell.package_import.records': 'Rellenar listas existentes',
+  'app_shell.package_import.lists': 'Crear listas nuevas',
+  'app_shell.package_import.offline': 'Importar existencias sin asistente',
+  'app_shell.package_import.stock_layout':
+    'Usa una hoja llamada Stock con Code, Item y Quantity en la primera fila. Revisa los productos y las existencias de Shop antes de guardar. Los datos permanecen en tu dispositivo.',
+  'app_shell.package_import.stock_review': 'Revisar existencias sin conexión',
+  'app_shell.package_import.assistant': 'Usar tu asistente',
+  'app_shell.package_import.disclosure':
+    'Para otros formatos, conecta un asistente. Recibe los nombres de las hojas, los encabezados detectados que pueden incluir valores de celdas, los tipos de columna, el número de filas, las operaciones disponibles y tu nota. Debes confirmar antes de enviar datos a un asistente remoto.',
+  'app_shell.package_import.title': 'Añadir registros a esta aplicación',
   'app_shell.package_import.intro':
-    'Elige un libro que contenga solo registros de paquetes, como productos y recuentos de existencias. Separa las listas simples. No se admiten ventas anteriores. Escribe las fechas como texto en los campos de texto. Tu asistente ve los nombres de las hojas, los encabezados y qué tipo de dato tiene cada columna, nunca una fila. Revisas lo que se guardará antes de que se guarde nada.',
+    'Elige un archivo .xlsx con registros como productos y recuentos de existencias. Importa las listas nuevas por separado. No se admiten ventas anteriores. Guarda las fechas como texto en los campos de texto.',
   'app_shell.package_import.note_label':
     'Algo que el asistente deba saber (opcional)',
-  'app_shell.package_import.choose':
-    'Elegir un libro para llenar esta aplicación',
-  'app_shell.package_import.suggest': 'Averiguar cómo leerlo',
+  'app_shell.package_import.choose': 'Elegir un libro',
+  'app_shell.package_import.suggest': 'Pedir un plan al asistente',
   'app_shell.package_import.working': 'Averiguando cómo leer el libro…',
   'app_shell.package_import.checking': 'Leyendo el libro de nuevo…',
   'app_shell.package_import.review_title': 'Lo que se guardará',
@@ -2130,7 +2139,8 @@ export const spanishMessages = {
   'app_shell.package_import.end_above':
     'La tabla termina antes de la fila {row}',
   'app_shell.package_import.leave_out': 'Omitir la fila {row}',
-  'app_shell.package_import.start_again': 'Elegir otro libro',
+  'app_shell.package_import.start_again':
+    'Borrar la revisión y elegir otro archivo',
   'app_shell.package_import.failed':
-    'No se pudo leer el libro. Inténtalo de nuevo.',
+    'Comprueba la conexión y vuelve a intentarlo. Si el archivo sigue fallando, guarda una copia nueva en formato .xlsx.',
 };

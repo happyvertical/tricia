@@ -48,6 +48,8 @@ let pollFailed = $state(false);
 let busy = $state(false);
 let reading = $state(false);
 let dragging = $state(false);
+let mode = $state<'records' | 'lists'>('records');
+let packageLocked = $state(false);
 let revisionNote = $state('');
 let currencyCode = $state('');
 let salePair = $state('');
@@ -509,14 +511,31 @@ async function action(name: string) {
         {#if currentNote !== undefined}<p role="status">{currentNote}</p>{/if}
       {/if}
     {/if}
-    {#if data.packages && !waiting}<PackageImport />{/if}
-    <section class="smrt-app-shell__card" data-smrt-part="panel" aria-label={shellT(ShellM["app_shell.page.workbook_drop_zone"])}
-      ondragover={(event) => { event.preventDefault(); dragging = true; }} ondragleave={() => { dragging = false; }}
-      ondrop={(event) => { event.preventDefault(); dragging = false; void upload(event.dataTransfer?.files[0]); }}>
-      <p>{dragging ? shellT(ShellM["app_shell.page.drop_your_workbook_here"]) : shellT(ShellM["app_shell.page.drop_an_xlsx_workbook_here_or_choose_a_file"])}</p>
-      <label>{shellT(ShellM["app_shell.page.choose_a_workbook"])} <input aria-label={shellT(ShellM["app_shell.page.choose_a_workbook"])} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={busy || waiting > 0} onchange={(event) => { void upload(event.currentTarget.files?.[0]); }} /></label>
-      <p>{shellT(ShellM["app_shell.page.up_to_25_mb_change_the_cell_limit_in"])} <a href="/settings/import">{shellT(ShellM["app_shell.page.import_settings"])}</a>.</p>
-    </section>
+    {#if data.packages && !waiting}
+      <fieldset class="import-mode" disabled={busy || packageLocked}>
+        <legend>{shellT(ShellM['app_shell.package_import.mode'])}</legend>
+        <label>
+          <input type="radio" name="{pageId}-mode" value="records" bind:group={mode} />
+          {shellT(ShellM['app_shell.package_import.records'])}
+        </label>
+        <label>
+          <input type="radio" name="{pageId}-mode" value="lists" bind:group={mode} />
+          {shellT(ShellM['app_shell.package_import.lists'])}
+        </label>
+      </fieldset>
+    {/if}
+    {#if packageLocked || (data.packages && !waiting && mode === 'records')}
+      <PackageImport stock={data.stock} bind:locked={packageLocked} />
+    {:else}
+      <section class="smrt-app-shell__card workbook-picker" data-smrt-part="panel" aria-label={shellT(ShellM["app_shell.page.workbook_drop_zone"])}
+        ondragover={(event) => { event.preventDefault(); dragging = true; }} ondragleave={() => { dragging = false; }}
+        ondrop={(event) => { event.preventDefault(); dragging = false; void upload(event.dataTransfer?.files[0]); }}>
+        <p>{dragging ? shellT(ShellM["app_shell.page.drop_your_workbook_here"]) : shellT(ShellM["app_shell.page.drop_an_xlsx_workbook_here_or_choose_a_file"])}</p>
+        <label for="{pageId}-file">{shellT(ShellM["app_shell.page.choose_a_workbook"])}</label>
+        <input id="{pageId}-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={busy || waiting > 0} onchange={(event) => { void upload(event.currentTarget.files?.[0]); }} />
+        <p>{shellT(ShellM["app_shell.page.up_to_25_mb_change_the_cell_limit_in"])} <a href="/settings/import">{shellT(ShellM["app_shell.page.import_settings"])}</a>.</p>
+      </section>
+    {/if}
   {/if}
   {#if current}
     {#key current.revision ?? current.id}
@@ -574,6 +593,44 @@ async function action(name: string) {
 <style>
 @layer smrt.reset, smrt.structure, smrt.theme;
 @layer smrt.structure {
+  .import-mode {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--smrt-spacing-3, 0.75rem);
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+  .import-mode legend {
+    margin-block-end: var(--smrt-spacing-2, 0.5rem);
+    padding: 0;
+  }
+  .import-mode label {
+    display: flex;
+    align-items: center;
+    gap: var(--smrt-spacing-2, 0.5rem);
+    padding: var(--smrt-spacing-2, 0.5rem) var(--smrt-spacing-3, 0.75rem);
+    min-block-size: 2.75rem;
+    max-inline-size: 100%;
+  }
+  .import-mode input {
+    margin: 0;
+    flex-shrink: 0;
+  }
+  .workbook-picker {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--smrt-spacing-2, 0.5rem);
+  }
+  .workbook-picker p {
+    margin: 0;
+  }
+  .workbook-picker input {
+    max-inline-size: 100%;
+    font: inherit;
+  }
   .smrt-app-shell__workbook-form {
     display: grid;
     justify-items: start;
@@ -597,6 +654,25 @@ async function action(name: string) {
   }
 }
 @layer smrt.theme {
+  .import-mode label {
+    background: var(--smrt-surface-panel);
+    border: var(--smrt-hairline);
+    border-radius: var(--smrt-control-radius);
+    cursor: pointer;
+  }
+  .import-mode label:has(:checked) {
+    border-color: var(--smrt-color-primary);
+    background: var(--smrt-color-primary-container);
+    color: var(--smrt-color-on-primary-container);
+  }
+  .import-mode input {
+    accent-color: var(--smrt-color-primary);
+  }
+  .import-mode:disabled label {
+    cursor: default;
+  }
+  .import-mode legend,
+  .workbook-picker label,
   .smrt-app-shell__workbook-form label {
     font-weight: var(--smrt-typography-weight-bold, 700);
   }

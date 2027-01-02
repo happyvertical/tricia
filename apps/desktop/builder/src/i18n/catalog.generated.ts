@@ -3992,6 +3992,11 @@ export const messageCatalog: ApplicationMessageCatalog = {
       template: 'Save to the app',
     },
     {
+      key: 'app_shell.package_import.assistant',
+      locale: 'en',
+      template: 'Use your assistant',
+    },
+    {
       key: 'app_shell.package_import.checking',
       locale: 'en',
       template: 'Reading the workbook again…',
@@ -3999,7 +4004,13 @@ export const messageCatalog: ApplicationMessageCatalog = {
     {
       key: 'app_shell.package_import.choose',
       locale: 'en',
-      template: 'Choose a workbook to fill this app',
+      template: 'Choose a workbook',
+    },
+    {
+      key: 'app_shell.package_import.disclosure',
+      locale: 'en',
+      template:
+        'For other layouts, connect an assistant. It receives sheet names, detected headings that may include cell values, column types, row counts, available operations and your note. You must confirm before sending to a remote assistant.',
     },
     {
       key: 'app_shell.package_import.end_above',
@@ -4009,7 +4020,8 @@ export const messageCatalog: ApplicationMessageCatalog = {
     {
       key: 'app_shell.package_import.failed',
       locale: 'en',
-      template: 'The workbook could not be read. Try again.',
+      template:
+        'Check your connection and try again. If the file still fails, save a new .xlsx copy.',
     },
     {
       key: 'app_shell.package_import.figure',
@@ -4025,7 +4037,7 @@ export const messageCatalog: ApplicationMessageCatalog = {
       key: 'app_shell.package_import.intro',
       locale: 'en',
       template:
-        'Choose a workbook with package records only, such as products and stock counts. Split out plain lists. Past sales are unavailable. Use text for dates in text fields. Your assistant sees the worksheet names, the headings and what kind of thing each column holds, never a row. You review what will be saved before anything is.',
+        'Choose an .xlsx file with records such as products and stock counts. Import new lists separately. Past sales are unavailable. Save dates as text for text fields.',
     },
     {
       key: 'app_shell.package_import.leave_out',
@@ -4043,6 +4055,16 @@ export const messageCatalog: ApplicationMessageCatalog = {
       template: 'Rows {from} to {to} are left out: {reason}.',
     },
     {
+      key: 'app_shell.package_import.lists',
+      locale: 'en',
+      template: 'Create new lists',
+    },
+    {
+      key: 'app_shell.package_import.mode',
+      locale: 'en',
+      template: 'How do you want to use this workbook?',
+    },
+    {
       key: 'app_shell.package_import.no_undo',
       locale: 'en',
       template:
@@ -4052,6 +4074,11 @@ export const messageCatalog: ApplicationMessageCatalog = {
       key: 'app_shell.package_import.note_label',
       locale: 'en',
       template: 'Anything the assistant should know (optional)',
+    },
+    {
+      key: 'app_shell.package_import.offline',
+      locale: 'en',
+      template: 'Stock import without an assistant',
     },
     {
       key: 'app_shell.package_import.reason_after_last_row',
@@ -4084,6 +4111,11 @@ export const messageCatalog: ApplicationMessageCatalog = {
       template: 'it is a total of the rows above',
     },
     {
+      key: 'app_shell.package_import.records',
+      locale: 'en',
+      template: 'Fill existing lists',
+    },
+    {
       key: 'app_shell.package_import.repeat_same_person',
       locale: 'en',
       template:
@@ -4092,7 +4124,8 @@ export const messageCatalog: ApplicationMessageCatalog = {
     {
       key: 'app_shell.package_import.retry_save',
       locale: 'en',
-      template: 'The app could not confirm the save. Retry this same review to avoid duplicate records.',
+      template:
+        'The app could not confirm the save. Retry this same review to avoid duplicate records.',
     },
     {
       key: 'app_shell.package_import.review_again',
@@ -4122,7 +4155,7 @@ export const messageCatalog: ApplicationMessageCatalog = {
     {
       key: 'app_shell.package_import.start_again',
       locale: 'en',
-      template: 'Choose another workbook',
+      template: 'Clear review and choose another file',
     },
     {
       key: 'app_shell.package_import.step',
@@ -4136,9 +4169,20 @@ export const messageCatalog: ApplicationMessageCatalog = {
         '{description} Number of times: {runs}. Rows that need none: {skipped}.',
     },
     {
+      key: 'app_shell.package_import.stock_layout',
+      locale: 'en',
+      template:
+        'Use one sheet named Stock with Code, Item and Quantity in the first row. Review products and stock for Shop before saving. This stays on your device.',
+    },
+    {
+      key: 'app_shell.package_import.stock_review',
+      locale: 'en',
+      template: 'Review stock offline',
+    },
+    {
       key: 'app_shell.package_import.suggest',
       locale: 'en',
-      template: 'Work out how to read it',
+      template: 'Ask the assistant for a plan',
     },
     {
       key: 'app_shell.package_import.table',
@@ -4149,7 +4193,7 @@ export const messageCatalog: ApplicationMessageCatalog = {
     {
       key: 'app_shell.package_import.title',
       locale: 'en',
-      template: 'Fill this app from a workbook',
+      template: 'Add records to this app',
     },
     {
       key: 'app_shell.package_import.total',
