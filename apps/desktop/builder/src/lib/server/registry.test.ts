@@ -67,6 +67,7 @@ describe('startup registration order', () => {
         'assistant.personalize',
         'inference.customize',
         'inference.personalize',
+        'documents.share',
       ]),
     );
   });

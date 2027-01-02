@@ -12,8 +12,8 @@
     "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
-    "@happyvertical/smrt-product-kit": "0.83.4",
-    "@happyvertical/smrt-support-contract": "0.83.4",
+    "@happyvertical/smrt-product-kit": "0.84.2",
+    "@happyvertical/smrt-support-contract": "0.84.2",
     "@sentry/sveltekit": "^10.78.0"
   },
   "devDependencies": {

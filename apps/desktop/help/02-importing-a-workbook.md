@@ -10,7 +10,7 @@ Use an `.xlsx` workbook to create new lists or fill existing product and invento
 
 ## Fill existing products and inventory
 
-If you chose Products and inventory, use **Fill existing lists** on
+If you chose Products and inventory or Sales and stock, use **Fill existing lists** on
 the import page. For a local import, name the sheet **Stock** and use **Code**,
 **Item** and **Quantity** in the first row. Use one row per product. The app
 records opening quantities at the location **Shop**. Choose **Review stock offline**. Keep unrelated lists and
@@ -26,6 +26,12 @@ Choose **Save to the app** only when these match the workbook. Save writes the
 records together. If a row fails, nothing from this import is saved. There is
 no automatic undo for these records. If the save is interrupted, retry the
 same review as the same owner to avoid duplicate receipts.
+
+## Use the opening stock for sales
+
+With **Sales and stock**, open **Actions** after importing the workbook. Choose the location and check the unit for each product before approving the settings. For example, use **Shop** and **each** when the quantities count individual items.
+
+Drafting an order leaves stock unchanged. Posting a sale reduces the available quantity at the approved location. Reversing the sale puts the units back.
 
 ## Create new lists from a workbook
 

@@ -1,6 +1,8 @@
 import { loadError, ownerOf } from '#lib/server/http.js';
+import { shellProfile } from '#lib/server/host.js';
 import { DEPENDS } from '#lib/ui/events.js';
 import { load as loadApi, needOwner } from '#lib/ui/load.js';
+import type { MarketStockSetup } from '#lib/ui/market-stock.js';
 import {
   operationForm,
   operationHref,
@@ -18,6 +20,8 @@ export const load: PageServerLoad = async (event) => {
   await ownerOf(event).catch((cause) => loadError(cause, event));
   const { parent, depends, fetch } = event;
   depends(DEPENDS.shell);
+  depends(DEPENDS.changes);
+  depends(DEPENDS.records);
   const description = needOwner((await parent()).description);
   const { operations } = await loadApi<{ operations: PackageOperationView[] }>(
     fetch,
@@ -41,5 +45,15 @@ export const load: PageServerLoad = async (event) => {
       description: operation.form?.consequence || operation.description,
     });
   }
-  return { groups };
+  const marketStock =
+    (await shellProfile()) === 'local' &&
+    operations.some((o) => o.recipe === 'commerce.market-stock')
+      ? (
+          await loadApi<{ setup: MarketStockSetup | null }>(
+            fetch,
+            '/api/shell/market-stock',
+          )
+        ).setup
+      : null;
+  return { groups, marketStock };
 };

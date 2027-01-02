@@ -8,7 +8,11 @@ import { runtime } from './smrt.ts';
 let pending: Promise<ReturnType<typeof createShellImportService>> | undefined;
 let runner: TaskRunner | undefined;
 let service: ReturnType<typeof createShellImportService> | undefined;
-export function shellImports() {
+let afterRegistration: (() => Promise<void>) | undefined;
+export function shellImports(onRegistered?: () => Promise<void>) {
+  // If boot fails before the workbook handlers exist, defer starting the
+  // other queue until the next attempt has actually registered them.
+  if (onRegistered && !pending) afterRegistration = onRegistered;
   pending ??= (async () => {
     // Workbook import runs on the embedded job runner of the desktop's local
     // runtime; the hosted app has no such runner yet.
@@ -39,6 +43,10 @@ export function shellImports() {
       await runner?.stop();
       runner = undefined;
       throw error;
+    } finally {
+      const startOtherQueue = afterRegistration;
+      afterRegistration = undefined;
+      await startOtherQueue?.();
     }
   })();
   const starting = pending;
@@ -53,11 +61,15 @@ export function shellImports() {
  * `stopWork`), after the listener stopped and before the apps close, so an
  * import in flight finishes against an open host.
  */
-export async function stopShellImports() {
+export async function stopShellImports(otherQueueStopped?: Promise<void>) {
+  // A lazy retry must not start the document queue after its drain began.
+  afterRegistration = undefined;
   // A start still in progress settles first, so its runner is the one stopped.
   await pending?.catch(() => {});
   await runner?.stop();
   runner = undefined;
+  // smrt-jobs only allows unregistering handlers after both queues drain.
+  await otherQueueStopped;
   service?.dispose();
   service = undefined;
   pending = undefined;

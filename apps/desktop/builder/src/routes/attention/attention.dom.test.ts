@@ -64,6 +64,26 @@ describe('needs your attention page', () => {
     expect(container.querySelector('h1')?.textContent).toContain('2');
   });
 
+  it('shows the document state and links to its review page', async () => {
+    await page({
+      ok: true,
+      count: 1,
+      items: [
+        {
+          ...entry('d1', 'change', 'Document to look at'),
+          sourceId: 'documents',
+          href: '/documents/d1',
+          data: { kind: 'document', itemId: 'd1', failed: true },
+        },
+      ],
+    });
+    expect(container.querySelector('a')?.getAttribute('href')).toBe(
+      '/documents/d1',
+    );
+    expect(container.textContent).toContain('Needs attention');
+    expect(container.textContent).not.toContain('Change waiting to apply');
+  });
+
   it('says so when nothing waits', async () => {
     await page({ ok: true, count: 0, items: [] });
     expect(container.textContent).toContain('Nothing needs your attention.');

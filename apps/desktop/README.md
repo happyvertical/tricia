@@ -27,7 +27,7 @@ a local runtime bundle by passing its output path as `TRICIA_TEST_BUNDLE` to
 ## Desktop shell capabilities
 
 Both the builder and existing Stock and orders installations use SMRT's
-[standalone preset](https://github.com/happyvertical/smrt/blob/v0.83.4/packages/smrt-web/agents/shell-capabilities.md).
+[standalone preset](https://github.com/happyvertical/smrt/blob/v0.84.2/packages/smrt-web/agents/shell-capabilities.md).
 The build checks it against each macOS, Linux and Windows package's installed
 shell. Each profile keeps its own data root and the existing owner sign-in.
 The app works without internet while the local Node sidecar is running.
@@ -164,7 +164,7 @@ Tricia version for local markers.
 
 After selecting the profile and before starting either host, the trusted macOS
 sidecar registers the packaged model control through
-[`@happyvertical/smrt-macos/managed-inference`](https://github.com/happyvertical/smrt/tree/v0.83.4/packages/smrt-macos).
+[`@happyvertical/smrt-macos/managed-inference`](https://github.com/happyvertical/smrt/tree/v0.84.2/packages/smrt-macos).
 SMRT verifies the runtime and model files. Tricia supplies the SDK transfer
 adapter. The packaged runtime targets Apple silicon. Linux, Windows and browser
 sessions display the planned model without loading the Mac installer.
@@ -284,6 +284,28 @@ location before saving. This path keeps the workbook on the device. Review
 alone makes no changes. The desktop launch test exercises the same mapping
 with a synthetic workbook and verifies a repeated save, restart and restore
 from an encrypted folder backup.
+
+## Sales and stock integration
+
+Choose **Sales and stock** and approve the template. Import opening stock,
+then use **Actions** to approve the location and the unit for each SKU.
+Drafting an order leaves stock unchanged. Posting takes stock, replaying
+the same request leaves the quantity alone, and reversing it returns the
+units. The launch test checks a three-unit sale, retry and reversal.
+Existing Stock and orders installations keep their selected profile.
+
+## Document intake
+
+The desktop owner can add PDFs in **Documents**. The document and workbook
+queues use the same local job runner. The owner can read the extracted text
+and original without an AI connection. Sharing text with an assistant
+requires approval for each document.
+
+The launch test uploads a two-page PDF twice with the same request ID,
+then tries to reuse that ID for different content. After restarting, it
+checks both pages, compares the original bytes and verifies that an
+anonymous request cannot retrieve them. Only a review of the current
+revision can close the document.
 
 ## Profiles and storage
 

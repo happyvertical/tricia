@@ -36,6 +36,7 @@ import {
   SQLITE,
   withSchemaAdmin,
 } from './db/index.ts';
+import { PACKAGE_BINDINGS_TABLE } from './db/package-bindings.ts';
 import { PACKAGE_OPERATIONS_TABLE } from './db/package-operations.ts';
 import {
   assertIdentifier,
@@ -863,8 +864,19 @@ async function compare(
     });
   }
   const carried = new Set(bundle.tables.map((t) => t.name));
+  // A backup from before approved binding settings existed carries the
+  // who-ran-it table alone; the engine makes both together. The newer one is
+  // no extra there, as long as nothing is in it.
+  const bindingsMadeHere =
+    present.has(PACKAGE_BINDINGS_TABLE) &&
+    !carried.has(PACKAGE_BINDINGS_TABLE) &&
+    carried.has(PACKAGE_OPERATIONS_TABLE) &&
+    (await db.count(PACKAGE_BINDINGS_TABLE)) === 0;
   const extraTables = [...present].filter(
-    (n) => !carried.has(n) && !isCoreSystemTable(n),
+    (n) =>
+      !carried.has(n) &&
+      !isCoreSystemTable(n) &&
+      !(bindingsMadeHere && n === PACKAGE_BINDINGS_TABLE),
   );
   const metaMatches =
     meta !== null &&
@@ -950,9 +962,14 @@ async function populate(db: PortableDb, bundle: PortableUserApp) {
     if (db.dialect === 'postgres' && isCoreSystemTable(t.name)) continue;
     if (!present.has(t.name)) {
       if (t.name === ARCHIVE_TABLE) await db.createArchive();
-      else if (t.name === PACKAGE_OPERATIONS_TABLE)
+      else if (
+        t.name === PACKAGE_OPERATIONS_TABLE ||
+        t.name === PACKAGE_BINDINGS_TABLE
+      ) {
+        // One call makes both of the engine's package tables.
         await db.createPackageOperations();
-      else await db.create(t.name, t.columns);
+        present.add(PACKAGE_OPERATIONS_TABLE).add(PACKAGE_BINDINGS_TABLE);
+      } else await db.create(t.name, t.columns);
     }
     const have = new Set((await db.columns(t.name)).map((c) => c.name));
     for (const c of t.columns)

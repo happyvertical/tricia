@@ -88,6 +88,9 @@ test('the generated cookbook host registers every MVP recipe and its model provi
   const requiredPackages = new Set();
   const recipes = new Set(mvpRecipes);
   const objects = new Set(manifests.flatMap((manifest) => Object.keys(manifest.objects ?? {})));
+  const admitted = new Set(
+    readJson(join(desktop, 'stock-orders/src/lib/stock/admitted-models.json')),
+  );
   for (const id of recipes) {
     const entry = byRecipe.get(id);
     assert.ok(entry, `Missing packaged recipe ${id}`);
@@ -98,6 +101,10 @@ test('the generated cookbook host registers every MVP recipe and its model provi
     }
     for (const ref of recipe.models ?? []) {
       assert.ok(objects.has(ref), `Missing model ${ref} for ${id}`);
+    }
+    for (const ref of recipe.keeps ?? []) {
+      assert.ok(objects.has(ref), `Missing kept model ${ref} for ${id}`);
+      assert.ok(admitted.has(ref), `Stock and orders cannot mount kept model ${ref} for ${id}`);
     }
   }
   for (const ref of [

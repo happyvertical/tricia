@@ -1987,6 +1987,18 @@ export const M = defineMessages({
   'app_shell.phone_access.intro':
     'Let your phone reach the app on this computer. A phone you pair stays paired until you revoke it.',
   'app_shell.menu.actions': 'Actions',
+  'app_shell.market_stock.approve': 'Approve stock settings',
+  'app_shell.market_stock.choose_unit': 'Enter a unit for at least one product.',
+  'app_shell.market_stock.explanation': 'Posting a sale takes stock from this location. Enter the unit you count for each product you sell, such as bag or bunch.',
+  'app_shell.market_stock.failed': 'Could not save the settings. Check the location and units, then try again.',
+  'app_shell.market_stock.hidden': 'Hidden',
+  'app_shell.market_stock.location': 'Stock location',
+  'app_shell.market_stock.missing': 'Add a product and a stock location before setting up sales.',
+  'app_shell.market_stock.saved': 'Stock settings approved.',
+  'app_shell.market_stock.select': 'Choose a location',
+  'app_shell.market_stock.title': 'Stock for market sales',
+  'app_shell.market_stock.unit': 'Unit, e.g. bag',
+  'app_shell.market_stock.waiting': 'Apply or discard waiting changes before approving stock settings.',
   'app_shell.actions.title': 'Actions',
   'app_shell.actions.none':
     'The packages in this app have no actions to run here yet.',
@@ -2067,4 +2079,60 @@ export const M = defineMessages({
     'Clear review and choose another file',
   'app_shell.package_import.failed':
     'Check your connection and try again. If the file still fails, save a new .xlsx copy.',
+  'app_shell.menu.documents': 'Documents',
+  'app_shell.documents.title': 'Documents',
+  'app_shell.documents.intro':
+    'Add a PDF and read what is in it. Each document waits here until you close it.',
+  'app_shell.documents.privacy':
+    'The file stays on this computer. An AI reads its text only when you allow it on the document’s page.',
+  'app_shell.documents.not_shared':
+    'No AI can read this document. If you allow it, its text is sent to the AI you use when it answers you. That AI may be online.',
+  'app_shell.documents.shared':
+    'Your AI can read this document. Its text is sent to the AI you use when it answers you. That AI may be online.',
+  'app_shell.documents.share': 'Let AI read it',
+  'app_shell.documents.stop_sharing': 'Stop AI reading it',
+  'app_shell.documents.share_failed': 'That choice was not saved. Try again.',
+  'app_shell.documents.limits':
+    'PDF files only, up to {size} MB. Scanned pages are read on Apple silicon Macs with macOS 13 or later.',
+  'app_shell.documents.refuse_too_large': 'That file is larger than {size} MB.',
+  'app_shell.documents.refuse_unsupported': 'Choose a PDF file.',
+  'app_shell.documents.refuse_invalid': 'Choose one PDF file.',
+  'app_shell.documents.processing': 'Reading the text on this computer…',
+  'app_shell.documents.reason_no_text':
+    'Needs attention: no text could be read from this PDF. Scanned pages are read only on Apple silicon Macs with macOS 13 or later.',
+  'app_shell.documents.reason_cut_short':
+    'This document is very long, so part of it was not read. Split it into smaller files to add the rest.',
+  'app_shell.documents.reason_some_pages':
+    'Some pages have no text that could be read. Scanned pages are read only on Apple silicon Macs with macOS 13 or later.',
+  'app_shell.documents.reason_failed':
+    'Needs attention: this document could not be read.',
+  'app_shell.documents.back': 'All documents',
+  'app_shell.documents.document': 'Document',
+  'app_shell.documents.pick_help': 'Choose a PDF file from this computer.',
+  'app_shell.documents.add': 'Add document',
+  'app_shell.documents.drop_help': 'Or drop it here.',
+  'app_shell.documents.adding': 'Adding your document…',
+  'app_shell.documents.add_failed':
+    'Your document may not have been added. Check the list below, then try again.',
+  'app_shell.documents.search': 'Search by file name',
+  'app_shell.documents.search_none': 'No document has “{query}” in its name.',
+  'app_shell.documents.search_partial':
+    'Only the documents shown so far are searched. Show more to search older ones.',
+  'app_shell.documents.list': 'Your documents',
+  'app_shell.documents.loading': 'Loading your documents…',
+  'app_shell.documents.load_failed': 'Your documents could not be loaded.',
+  'app_shell.documents.retry': 'Try again',
+  'app_shell.documents.empty': 'No documents yet',
+  'app_shell.documents.empty_help':
+    'Add a PDF, such as a bill or a letter, and its text appears here.',
+  'app_shell.documents.more': 'Show more',
+  'app_shell.documents.open': 'Open',
+  'app_shell.documents.unnamed': 'Document {id}',
+  'app_shell.documents.state_unresolved': 'Ready to read',
+  'app_shell.documents.state_failed': 'Needs attention',
+  'app_shell.documents.state_closed': 'Closed',
+  'app_shell.documents.close': 'Close this document',
+  'app_shell.documents.close_note': 'Note (optional)',
+  'app_shell.documents.original': 'Your file',
+  'app_shell.documents.text': 'Text in this document',
 });

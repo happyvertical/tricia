@@ -20,8 +20,8 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.7",
-    "@happyvertical/smrt-android": "0.83.4",
-    "@happyvertical/smrt-web": "0.83.4",
+    "@happyvertical/smrt-android": "0.84.2",
+    "@happyvertical/smrt-web": "0.84.2",
     "esbuild": "0.28.2"
   }
 }
