@@ -496,3 +496,95 @@ still has an active deadline. Schedule source cleanup
 before retiring owner memberships or removing app identities. Apply
 PostgreSQL's vacuum and backup retention policies to the cleared data. The
 deployment owns enumeration and the cleanup schedule.
+
+## Filling package models from a workbook
+
+An app with package recipes on (see `agents/engine.md`, Package recipes) keeps
+some lists in the packages' own models, and those take no plain record write.
+A workbook fills them through the operations the recipes declare
+(`host.packageOperations()`), never by naming a package in the import's code:
+`src/engine/workbook-package-plan.ts`, `workbook-package-apply.ts` and
+`workbook-tables.ts` name no package, recipe or operation, and a test holds
+them to that.
+
+- **Mapping** (`WorkbookPackageMapping`, version 1): data the person reviews.
+  Each table names a sheet, its heading row and the columns it reads, and a
+  list of steps. A step is one declared operation and where each input comes
+  from: a column, a fixed value, or what an earlier step answered. `each`
+  runs a step once per distinct thing (a product named on many rows), `[]`
+  once per table (the place the stock is at), and no `each` once per row.
+  `validateWorkbookPackageMapping` refuses a step the caller is not offered,
+  one that only reads, one with no replay key, and one that leaves a required
+  input unbound.
+- **Plan and review** (`planWorkbookPackageImport`,
+  `reviewWorkbookPackageImport`): pure. It says how many rows it read, which
+  rows it left out and why, the column total it checked, and how many times
+  each step runs. The plan has a fingerprint.
+- **No row is left out by a guess** (`workbook-tables.ts`). A blank row does
+  not end the table. A row below the headings is left out only when it says
+  every heading again in its own column; it is a total; it has nothing in the
+  columns the table reads; it is below `lastRow`, at or below the headings of
+  the next mapped table that reads any of the same columns, or listed in
+  `leaveOut`. **A total** is a row not named in full whose every figure is one
+  plain `SUM` (or `SUBTOTAL` 9 or 109) of its own column. The range must cover
+  the data rows since the last total or all the table's data rows above it,
+  and the result must agree with their sum. A row that
+  only a word for a total names, or with a figure that adds up rows above, is
+  otherwise refused by its number, as are one that says only some of the
+  headings, a note typed in the table's columns and a count typed as text. The
+  person ends the table above it, names it or fixes it. A thing really called
+  Total is read when another `names` column names it too. The review lists up
+  to 500 places where rows are left out; more is refused.
+- **A value is sent as the sheet shows it** (`shownText`, for text inputs,
+  identity columns that fill no input and the text of an `unless`). A number is text only when its format shows
+  what is kept: the general or text format up to ten digits and not as a
+  power, a whole number under `0`, or one with leading zeros. A date is not
+  text. An error in a cell a step reads, or in its `unless` column, refuses
+  the row. An error in the counted column or a sum too large to represent
+  also stops the review.
+- **Every input is identity or a figure.** The replay key is the operation and
+  every input that is not listed in the step's `figures` (a count, a price, a
+  note: what may change of the same thing). What the columns of `each` or
+  `unique` fill, and an earlier step's answer, are always identity; any other
+  input must be listed in `identity` or `figures`, required or not, or the
+  mapping is refused. A row in a table with no `unique` is everything it says,
+  so it has no figures, and two rows alike are two. The key never depends on
+  how the mapping came by a value: a place typed into the mapping and the same
+  place read from a column are one request, two places are two, and a changed
+  figure is the same request, which the package refuses rather than adds.
+- **Two spellings are refused, never merged.** Text in a key is read as a
+  person reads it (case and spacing aside), so a later workbook that spells a
+  known code another way asks for the same request and its package refuses the
+  other spelling: never a second product. Within one import every way to a key
+  goes through one check that refuses the two rows until they agree. One thing
+  for the whole table that its rows name two ways is refused too, and two
+  tables may not read the rows under one row of headings. The review says
+  `repeat: 'same_person'`: nothing a package declares says how wide its replay
+  is, and Products keeps one per user, so the same sheet imported by a second
+  user is that package's to refuse (it does when the rows carry codes).
+- **Apply** (`importWorkbookPackages`): takes the fingerprint the person
+  reviewed and runs nothing when the workbook, the mapping or what the app
+  offers now gives another plan. The runs go as one
+  `host.packageOperationBatch`: a row a package refuses is reported as
+  `WorkbookPackageRefusal` with its worksheet, row and the package's own
+  reason, and nothing from the workbook is saved. A plan of more than
+  `MAX_PACKAGE_BATCH` runs is refused at review.
+- **Undo.** Before Apply nothing is written, so discarding the review is the
+  undo. After Apply the packages' records are not undone automatically (a
+  posted stock movement is corrected by another movement); the review must say
+  so before the person applies.
+
+Not here yet: a product already in the catalogue under another spelling of
+its code is refused, not linked (it needs a declared read of the catalogue's
+stock units); past sales.
+
+### From the import screens
+
+`src/lib/server/package-import.ts` and `POST /api/shell/import/packages/{propose,review,apply}` (multipart: `workbook`, then `note`, or `mapping` and `reviewed`), owner only. `GET /api/shell/import/packages` says whether the owner is offered any writing operation; the import page shows `PackageImport.svelte` only then.
+
+- **Propose** (`package-import-proposal.ts`): one tool-free tracked call on the owner's connected assistant (the changes review's runner). It is given `workbookShape` (worksheet names, heading rows, what kind of thing each column holds, row counts; never a row) and the writing operations offered. Its answer is checked like any mapping; one the checks refuse goes back with the reason, three times at most. Rows the workbook has wrong come back with the mapping, for the person.
+- **Review** answers the plan's review and fingerprint, `undo: 'none'` and `repeat: 'same_person'`; the screen says before Save that the records are not undone automatically, and that a second import adds nothing only for the same person and the same reading.
+- **Apply** needs the reviewed fingerprint and runs `importWorkbookPackages`. Nothing is kept on the server between the steps: the browser holds the workbook and the mapping.
+- **Past a refused row**: the person ends the table above the row (`lastRow`) or names the row (`leaveOut`), in `src/lib/ui/package-import.ts`, and the review runs again. The refusal carries the `table` it is about, and only that table is changed: two tables side by side both lie over the row.
+- A workbook that holds plain lists and package tables together is not handled here yet: this path fills the packages and the workbook workflow above designs lists.
+- Tests: `src/lib/server/package-import.test.ts` (real packages through the routes), `src/lib/components/package-import.dom.test.ts`.
