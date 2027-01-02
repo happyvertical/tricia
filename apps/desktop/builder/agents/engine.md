@@ -261,11 +261,16 @@ for that package.
   permission is not yet a right to the rows it writes (#6517): only the owner
   can post. `runtime-rls.postgres.test.ts` shows both. On SQLite and the
   role-less PGlite harness nothing enforces rows, so the permission is enough.
-- **Packed worker.** The single-file worker carries its own copy of core, so a
-  package loaded beside it would register in a second registry. `enableRecipe`
-  and `spawn` refuse a package recipe there with a plain message
-  (`assertPackageLoadable`). Products that ship the packed worker cannot offer
-  packages until the bundle can carry or share them.
+- **Kept lists.** A recipe's manifest may declare `keeps` for its package's
+  models. While enabled, the model and each parent list reject generic writes,
+  including writes through a shared REST route. An update limited to fields
+  added by the app still works through the engine's own record calls.
+- **Packed worker.** Build the worker and offered packages together so their
+  modules share core's registry. After compiling the engine, run
+  `node tools/bundle-worker.mjs --packages <comma-separated names> --from ../package.json`
+  from the builder. The host reads the installed manifests and checks each
+  required module against the bundle's package version and output digest.
+  `enableRecipe` and `spawn` refuse missing or mismatched modules.
 - **Backups and templates.** `exportUserApp` carries every table, the package's
   own and the record of who ran its operations included, so a restored app
   replays an old request as a replay and adds no second row for the same
@@ -1490,7 +1495,8 @@ ratios, not Linux targets; at 1 worker the host's own share is included), at
   `inputs`: sha256 of every `dist/` file bundled, which `inputDigest` covers). Validation
   (`checkWorkerBundle`): manifest parses, `appShellVersion` equals the package's version,
   `inputDigest` equals the digest of the recorded `inputs` map (pure, no I/O), the entry
-  output digest matches, and `dist/engine/app-worker.js` still has its recorded input digest
+  output digest matches (all outputs for bundles with packages), and
+  `dist/engine/app-worker.js` still has its recorded input digest
   (a stale bundle). The other `inputs` hashes are informational (a record of what was bundled):
   the bundle is self-contained, so they are not re-hashed at boot. Reasons: `missing | manifest-invalid | version-mismatch |
   digest-mismatch`. It runs ONCE per process at the first selection and is memoized

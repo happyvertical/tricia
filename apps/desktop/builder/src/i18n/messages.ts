@@ -555,7 +555,7 @@ export const M = defineMessages({
   'app_shell.welcome.option_blank_line':
     'Tell it what you need and it builds it with you.',
   'app_shell.welcome.need_ai':
-    'Connect an AI first. Every way of starting uses the assistant.',
+    'Connect an AI first. This way of starting uses the assistant.',
   'app_shell.welcome.go_connect': 'Connect an AI',
   'app_shell.welcome.options_label': 'Ways to start',
   'app_shell.welcome.template_intro': 'Pick a template to start from.',
@@ -2004,4 +2004,67 @@ export const M = defineMessages({
   'app_shell.actions.currency': 'Currency',
   'app_shell.actions.date': 'Date',
   'app_shell.actions.request': 'Request',
+  'app_shell.package_import.retry_save': 'The app could not confirm the save. Retry this same review to avoid duplicate records.',
+  'app_shell.package_import.review_again': 'Review again',
+  'app_shell.package_import.figure': 'can change',
+  'app_shell.package_import.identity': 'identifies the request',
+  'app_shell.package_import.skip_when': 'Skip when {condition}',
+  'app_shell.package_import.mode': 'How do you want to use this workbook?',
+  'app_shell.package_import.records': 'Fill existing lists',
+  'app_shell.package_import.lists': 'Create new lists',
+  'app_shell.package_import.offline': 'Stock import without an assistant',
+  'app_shell.package_import.stock_layout':
+    'Use one sheet named Stock with Code, Item and Quantity in the first row. Review products and stock for Shop before saving. This stays on your device.',
+  'app_shell.package_import.stock_review': 'Review stock offline',
+  'app_shell.package_import.assistant': 'Use your assistant',
+  'app_shell.package_import.disclosure':
+    'For other layouts, connect an assistant. It receives sheet names, detected headings that may include cell values, column types, row counts, available operations and your note. You must confirm before sending to a remote assistant.',
+  'app_shell.package_import.details': 'Details',
+  'app_shell.package_import.location': 'Stock for {location}',
+  'app_shell.package_import.preview_partial': 'First {shown} of {total} products',
+  'app_shell.package_import.preview_all': 'Showing {shown} of {total} products',
+  'app_shell.package_import.product': 'Product',
+  'app_shell.package_import.quantity': 'Quantity',
+  'app_shell.package_import.title': 'Add records to this app',
+  'app_shell.package_import.intro':
+    'Choose an .xlsx file with records such as products and stock counts. Import new lists separately. Past sales are unavailable. Save dates as text for text fields.',
+  'app_shell.package_import.note_label':
+    'Anything the assistant should know (optional)',
+  'app_shell.package_import.choose': 'Choose a workbook',
+  'app_shell.package_import.suggest': 'Ask the assistant for a plan',
+  'app_shell.package_import.working': 'Working out how to read the workbook…',
+  'app_shell.package_import.checking': 'Reading the workbook again…',
+  'app_shell.package_import.review_title': 'What will be saved',
+  'app_shell.package_import.table':
+    'Worksheet “{sheet}”, headings on row {row}. Rows read: {rows}.',
+  'app_shell.package_import.total': '{heading} adds up to {sum}.',
+  'app_shell.package_import.left_out_one': 'Row {from} is left out: {reason}.',
+  'app_shell.package_import.left_out_range':
+    'Rows {from} to {to} are left out: {reason}.',
+  'app_shell.package_import.reason_repeated_headings':
+    'it repeats the headings',
+  'app_shell.package_import.reason_total': 'it is a total of the rows above',
+  'app_shell.package_import.reason_note':
+    'it has nothing in the columns that are read',
+  'app_shell.package_import.reason_named': 'you said to leave it out',
+  'app_shell.package_import.reason_other_table': 'another table starts there',
+  'app_shell.package_import.reason_after_last_row':
+    'it is below the end of the table',
+  'app_shell.package_import.step': '{description} Number of times: {runs}.',
+  'app_shell.package_import.step_skipped':
+    '{description} Number of times: {runs}. Rows that need none: {skipped}.',
+  'app_shell.package_import.no_undo':
+    'Saving puts these records in your app. They are not undone automatically: to take one back, correct or hide it in the app afterwards.',
+  'app_shell.package_import.repeat_same_person':
+    'If you import this workbook again and it is read the same way, nothing is saved twice. That holds for you only: if someone else imports it, some of it may be refused or saved again.',
+  'app_shell.package_import.apply': 'Save to the app',
+  'app_shell.package_import.saving': 'Saving…',
+  'app_shell.package_import.saved':
+    'Saved the reviewed package operations.',
+  'app_shell.package_import.end_above': 'The table ends above row {row}',
+  'app_shell.package_import.leave_out': 'Leave row {row} out',
+  'app_shell.package_import.start_again':
+    'Clear review and choose another file',
+  'app_shell.package_import.failed':
+    'Check your connection and try again. If the file still fails, save a new .xlsx copy.',
 });

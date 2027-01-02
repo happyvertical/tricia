@@ -1,0 +1,15 @@
+{
+  "id": "products-and-inventory",
+  "name": "Products and inventory",
+  "description": "Keep a product list, receive stock and check quantities by location.",
+  "icon": "box",
+  "template": {
+    "format": 1,
+    "definition": {
+      "format": 1,
+      "name": "Products and inventory",
+      "recipes": ["products.simple", "inventory.stock"],
+      "models": {}
+    }
+  }
+}

@@ -14,10 +14,14 @@ export function shellImports() {
     // runtime; the hosted app has no such runner yet.
     await requireLocalProfile('Workbook import');
     const local = await runtime.localRuntime();
-    const next = createShellImportService({
+    // Registration closes while any runner is active. Keep the workflow
+    // handlers and subscriptions across retries, even if another queue
+    // starts between a failed boot and the owner's next visit to Import.
+    service ??= createShellImportService({
       db: local.db,
       root: local.paths.root,
     });
+    const next = service;
     try {
       runner = await local.createEmbeddedJobRunner({
         claimFencing: true,
@@ -30,18 +34,18 @@ export function shellImports() {
       // TaskRunner.start recovers stale workers/jobs; recovery then admits their workflow resumes.
       await runner.start();
       await next.recover();
-      service = next;
       return next;
     } catch (error) {
       await runner?.stop();
-      next.dispose();
+      runner = undefined;
       throw error;
     }
   })();
-  pending.catch(() => {
-    pending = undefined;
+  const starting = pending;
+  starting.catch(() => {
+    if (pending === starting) pending = undefined;
   });
-  return pending;
+  return starting;
 }
 /**
  * Stop the import runner and wait for the jobs it is running (`TaskRunner.stop`

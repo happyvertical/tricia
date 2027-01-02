@@ -306,6 +306,24 @@ async function useChatGPT(chatgptModel?: string) {
   return createImportAssistant({ db: h.db });
 }
 
+it('sends one tool-free tracked proposal only on the approved connection', async () => {
+  const assistant = await useChatGPT('gpt-5.1');
+  const { prompt, signal } = await input();
+  const expectedConnection = (await assistant.connection(h.owner)).identity;
+  const proposal = { prompt, signal, expectedConnection, maxTokens: 6000 };
+  await expect(
+    assistant.plan(h.owner, { ...proposal, expectedConnection: 'stale' }),
+  ).rejects.toThrow(/changed/);
+  expect(providerSend).not.toHaveBeenCalled();
+  expect(JSON.parse(await assistant.plan(h.owner, proposal))).toEqual(
+    businessWorkbook().plan,
+  );
+  expect(providerSend).toHaveBeenCalledExactlyOnceWith(
+    { type: 'chatgpt-plan', model: 'gpt-5.1' },
+    expect.objectContaining({ tools: [] }),
+  );
+});
+
 it('reserves and sends on the selected ChatGPT plan when the API key vault is unavailable', async () => {
   vi.stubEnv('SMRT_SECRET_MASTER_KEY', undefined);
   secretMasterKey.mockRejectedValueOnce(new Error('Test vault unavailable'));

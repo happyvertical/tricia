@@ -146,9 +146,13 @@ After the disposable instance has passed UI verification, promote its exact heal
 owner instance with `node apps/desktop/dev.mjs promote --from-instance qa`. The runner copies and
 checks the build snapshot before stopping the owner process. It retains the owner port and profile,
 keeps QA running, and creates a verified private backup of the stopped owner data before starting
-the candidate. Replacing a prior build through `refresh` uses the same rollback process. If startup fails, the runner stops the candidate and restores both data directories
+the candidate. Replacing a prior build through `refresh` uses the same rollback process. The runner
+excludes the instance's `home/.codex/tmp` directory from this backup because Codex regenerates
+its temporary command links. It checks links elsewhere in the profile and home, including links
+into that directory. If startup fails, the runner stops the candidate and restores both data directories
 before restarting the previous build. The verified backup and candidate-mutated data remain available
-for recovery. An incomplete backup never permits candidate startup. If restoration cannot be verified,
+for recovery. An incomplete backup prevents candidate startup. The runner reports the validation
+failure or filesystem error code when available. If restoration cannot be verified,
 the runner leaves the host stopped and reports the recovery marker and retained paths; starting or
 promoting another host is blocked until that recovery is resolved.
 
@@ -259,6 +263,27 @@ Before signing, qualify an unsigned installer with fresh, populated App Shell,
 and existing Cookbook profiles. Verify workbook review, owner approval, restart,
 and the persisted application for each applicable flow. See the
 [release guide](../../docs/releasing.md).
+
+## Products and inventory
+
+The builder offers the packages listed in `src/builder-packages.js`. The desktop
+build bundles their modules with the worker from the frozen dependency tree.
+The desktop entry point names those same packages and loads the product's
+templates from `build/builder/templates`. The existing Stock and orders host
+keeps its own configuration.
+
+Choosing Products and inventory stages a template. Only owner approval enables
+the two recipes. A workbook can then supply products, locations and receipts
+through the packages' existing operations.
+
+To try opening stock without an assistant, use an Excel `.xlsx` workbook
+with one sheet called `Stock` and the first row `Code`, `Item`, `Quantity`.
+For example, enter `RYE`, `Seeded rye`, `12` on the next row. Choose the
+offline stock review in Import and check the products, quantities and Shop
+location before saving. This path keeps the workbook on the device. Review
+alone makes no changes. The desktop launch test exercises the same mapping
+with a synthetic workbook and verifies a repeated save, restart and restore
+from an encrypted folder backup.
 
 ## Profiles and storage
 

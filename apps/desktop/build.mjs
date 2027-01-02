@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { join, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { includeCookbookProviders, resolveCookbookManifests } from './src/build-config.js';
+import { builderPackages } from './src/builder-packages.js';
 import { desktopShells } from './src/desktop-shell.js';
 
 desktopShells();
@@ -101,6 +102,30 @@ try {
 // here from Tricia's source against the exact same frozen production tree.
 const output = join(desktop, 'build/builder');
 mkdirSync(output, { recursive: true });
-for (const file of ['bin', 'build', 'dist', 'worker-bundle', 'package.json', 'LICENSE']) {
+cpSync(join(desktop, 'src', 'templates'), join(output, 'templates'), { recursive: true });
+for (const file of ['bin', 'build', 'dist', 'package.json', 'LICENSE']) {
   cpSync(join(builder, file), join(output, file), { recursive: true });
+}
+
+// Leave the generic builder bundle intact. The desktop worker includes the
+// product's package entries and shares a single module registry with them.
+const workerStage = mkdtempSync(join(builder, '.packed-packages-'));
+try {
+  const worker = join(workerStage, 'worker-bundle');
+  runNode(
+    join(builder, 'tools/bundle-worker.mjs'),
+    [
+      '--packages',
+      builderPackages.join(','),
+      '--from',
+      join(desktop, 'package.json'),
+      '--outdir',
+      worker,
+    ],
+    builder,
+    buildEnv,
+  );
+  cpSync(worker, join(output, 'worker-bundle'), { recursive: true });
+} finally {
+  rmSync(workerStage, { recursive: true, force: true });
 }

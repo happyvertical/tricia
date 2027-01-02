@@ -30,6 +30,23 @@ and the update feed `latest.json`, and each new build replaces its files. It is 
 release, creates no notes and fires no `release` event. The download page lists its installers and
 the in-app update notice reads its feed.
 
+### Check the first session without AI
+
+On a fresh profile, skip the AI connection and choose **Customers and invoices
+(USD)**. Check the preview before applying it. There should be no new lists
+until you approve the change. Add a customer, a draft invoice for that customer
+and an item with quantity 3 and unit price $6.50. Quit and reopen Tricia.
+Check that the customer, invoice and item are still linked and the price is
+unchanged. Repeat on Windows with a profile path containing spaces and check
+that the first page opens without a database error.
+
+After building the desktop app, run `node --test apps/desktop/test/builder-launch.test.mjs`
+on macOS or Linux. Set `TRICIA_TEST_BUNDLE` to the unsigned bundle directory to
+exercise its packaged executable. Set `TRICIA_PREVIOUS_DESKTOP` to the previous
+built desktop directory to rehearse an upgrade of the other test profiles.
+The fresh invoice test always starts on the candidate version. These probes use
+temporary profiles and leave the installed application alone.
+
 ### Qualify Help and offline use
 
 Use a disposable macOS user profile on an Apple silicon Mac with macOS 26 or later. Record

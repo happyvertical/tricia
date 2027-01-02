@@ -92,6 +92,7 @@ async function withSidecar(root, launch, stock, check) {
       signal: AbortSignal.timeout(20_000),
       ...options,
     });
+  let completed = false;
   try {
     let health;
     const until = Date.now() + 30_000;
@@ -129,13 +130,38 @@ async function withSidecar(root, launch, stock, check) {
       .join('; ');
     assert.ok(cookie);
     await check({ request, cookie, origin });
+    completed = true;
   } finally {
     sidecar.kill('SIGTERM');
     const timeout = setTimeout(() => sidecar.kill('SIGKILL'), 10_000);
     const [exitCode] = await closed;
     clearTimeout(timeout);
-    assert.equal(exitCode, 0);
+    // A failed boot or application assertion already explains the failure.
+    if (completed) assert.equal(exitCode, 0);
   }
+}
+
+function backupClient({ request, cookie, origin }) {
+  return async (method, path, body) => {
+    const response = await request(`/api/shell/backup${path}`, {
+      method,
+      headers: { cookie, origin, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    // Never put a recovery code into diagnostics.
+    assert.equal(response.status, 200, `${method} backup${path} returned ${response.status}`);
+    return response.json();
+  };
+}
+
+async function saveSnapshot(backup, folder) {
+  await backup('PUT', '', { target: 'folder', folder });
+  const { code } = await backup('POST', '/code', {});
+  await backup('PUT', '/code', { code });
+  const deadline = Date.now() + 20000;
+  while ((await backup('GET', '')).running && Date.now() < deadline) await delay(100);
+  const found = await backup('POST', '/restore/find', { folder });
+  assert.ok(found.sets[0]?.snapshots.length);
 }
 
 test('the desktop builder applies owner-approved changes in its worker and reopens them', {
@@ -155,16 +181,7 @@ test('the desktop builder applies owner-approved changes in its worker and reope
       const description = await request('/api/shell/describe', { headers: { cookie } });
       assert.equal(description.status, 200);
       const app = await description.json();
-      const backup = async (method, path, body) => {
-        const response = await request(`/api/shell/backup${path}`, {
-          method,
-          headers: { cookie, origin, 'content-type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-        // Never put a recovery code into diagnostics.
-        assert.equal(response.status, 200, `${method} backup${path} returned ${response.status}`);
-        return response.json();
-      };
+      const backup = backupClient({ request, cookie, origin });
       if (launch === 0) {
         assert.deepEqual(app.models, {});
         const post = (path, payload) =>
@@ -204,13 +221,7 @@ test('the desktop builder applies owner-approved changes in its worker and reope
         taskId = (await created.json()).id;
         assert.ok(taskId);
         writeFileSync(note, 'before', { mode: 0o600 });
-        await backup('PUT', '', { target: 'folder', folder });
-        const { code } = await backup('POST', '/code', {});
-        await backup('PUT', '/code', { code });
-        const deadline = Date.now() + 20000;
-        while ((await backup('GET', '')).running && Date.now() < deadline) await delay(100);
-        const found = await backup('POST', '/restore/find', { folder });
-        assert.ok(found.sets[0]?.snapshots.length);
+        await saveSnapshot(backup, folder);
         writeFileSync(note, 'after');
       } else {
         assert.equal(app.models.Task.fields.title.type, 'text');
@@ -310,4 +321,153 @@ test('a selected Stock and orders profile keeps its owner, preferences and data 
       assert.equal(existsSync(join(root, 'runtime', 'application.sqlite')), false);
     });
   }
+});
+
+async function approveStarter({ request, cookie, origin }, id) {
+  const post = (path, body) =>
+    request(path, {
+      method: 'POST',
+      headers: { cookie, origin, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  const selection = { surface: 'welcome', id };
+  const stage = async (body) => {
+    const response = await post('/api/shell/templates', body);
+    assert.equal(response.status, 200, await response.clone().text());
+    return (await response.json()).result;
+  };
+  const { attempt } = await stage(selection);
+  assert.ok(attempt);
+  assert.equal((await stage({ ...selection, attempt })).attempt, attempt);
+  const complete = () => post('/api/shell/onboarding/complete', { start: 'template', attempt });
+  assert.equal((await complete()).status, 409);
+  const before = await request('/api/shell/describe', { headers: { cookie } });
+  assert.deepEqual((await before.json()).models, {});
+
+  let review;
+  const deadline = Date.now() + 15_000;
+  while (Date.now() < deadline) {
+    const response = await request('/api/shell/changes', { headers: { cookie } });
+    assert.equal(response.status, 200);
+    review = await response.json();
+    if (review.canApply) break;
+    await delay(150);
+  }
+  assert.equal(review?.canApply, true, JSON.stringify(review?.blockers));
+  const approved = await post('/api/shell/changes/apply', {
+    expect: review.digest,
+    generation: review.generation,
+    welcomeAttempt: attempt,
+  });
+  assert.equal(approved.status, 200, await approved.clone().text());
+  assert.equal((await complete()).status, 200);
+  return post;
+}
+
+test('a fresh owner can review a template without AI and reopen a customer invoice', {
+  timeout: 120_000,
+  skip: process.platform === 'win32' && 'This probe checks graceful POSIX shutdown',
+}, async (t) => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'tricia-welcome-launch-')));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  const records = '/api/shell/records';
+  const name = 'Harvest Market';
+  let customer;
+  let invoice;
+  let line;
+
+  // Launch zero can be an older installation in an upgrade rehearsal.
+  await withSidecar(root, 1, false, async (session) => {
+    const post = await approveStarter(session, 'customers-invoices');
+    const create = async (model, data) => {
+      const response = await post(`${records}/${model}`, data);
+      assert.equal(response.status, 201, await response.clone().text());
+      const { id } = await response.json();
+      assert.ok(id);
+      return id;
+    };
+    customer = await create('Customer', { name });
+    invoice = await create('Invoice', { customer, number: 'INV-7', status: 'Draft' });
+    line = await create('InvoiceLine', {
+      document: invoice,
+      description: 'Seeded rye',
+      quantity: 3,
+      unitPrice: 650,
+    });
+  });
+  await withSidecar(root, 2, false, async ({ request, cookie }) => {
+    const read = async (model, id) => {
+      const response = await request(`${records}/${model}/${id}`, { headers: { cookie } });
+      assert.equal(response.status, 200);
+      return response.json();
+    };
+    assert.equal((await read('Customer', customer)).name, name);
+    assert.equal((await read('Invoice', invoice)).customer, customer);
+    const item = await read('InvoiceLine', line);
+    assert.equal(item.document, invoice);
+    assert.equal(item.quantity, 3);
+    assert.equal(item.unitPrice, 650);
+  });
+});
+
+test('the packed inventory starter saves a reviewed workbook once and reopens the stock', {
+  timeout: 150_000,
+  skip: process.platform === 'win32' && 'This probe checks graceful POSIX shutdown',
+}, async (t) => {
+  const { stockWorkbook } = await import('./support/stock-workbook.mjs');
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'tricia-inventory-launch-')));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  const workbook = await stockWorkbook();
+  const folder = join(root, 'backup');
+  const list = async ({ request, cookie }, model) => {
+    const response = await request(`/api/shell/records/${model}`, { headers: { cookie } });
+    assert.equal(response.status, 200, await response.clone().text());
+    return (await response.json()).records;
+  };
+  await withSidecar(root, 1, false, async (session) => {
+    const { request, cookie, origin } = session;
+    const catalog = await request('/api/shell/templates', { headers: { cookie } });
+    const starter = (await catalog.json()).templates.find((t) => t.id === 'products-and-inventory');
+    assert.deepEqual(
+      starter?.recipes.map((r) => r.id),
+      ['products.simple', 'inventory.stock'],
+    );
+    await approveStarter(session, starter.id);
+    const send = async (step, mapping, reviewed) => {
+      const body = new FormData();
+      if (mapping) body.set('mapping', JSON.stringify(mapping));
+      body.set('workbook', workbook, 'stock.xlsx');
+      if (reviewed) body.set('reviewed', reviewed);
+      const response = await request(`/api/shell/import/packages/${step}`, {
+        method: 'POST',
+        headers: { cookie, origin },
+        body,
+      });
+      assert.equal(response.status, 200, await response.clone().text());
+      return response.json();
+    };
+    const { mapping, review } = await send('stock');
+    assert.equal(review.tables[0].total.sum, 20);
+    assert.ok(review.fingerprint);
+    assert.deepEqual(await list(session, 'Product'), []);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      assert.equal((await send('apply', mapping, review.fingerprint)).status, 'imported');
+    }
+    assert.equal((await list(session, 'StockMovement')).length, 2);
+    await saveSnapshot(backupClient(session), folder);
+  });
+  await withSidecar(root, 2, false, async (session) => {
+    assert.equal((await list(session, 'StockMovement')).length, 2);
+    const restored = await backupClient(session)('POST', '/restore', { source: 'folder', folder });
+    assert.ok(restored.restore.prepared);
+  });
+  await withSidecar(root, 3, false, async (session) => {
+    const levels = await list(session, 'StockLevel');
+    assert.deepEqual(
+      levels.map((row) => Number(row.qty)).sort((a, b) => a - b),
+      [8, 12],
+    );
+    const products = await list(session, 'Product');
+    assert.deepEqual(products.map((row) => row.name).sort(), ['Raisin bun', 'Seeded rye']);
+  });
 });

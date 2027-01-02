@@ -7,16 +7,27 @@ export const load: PageServerLoad = async (event) => {
   await ownerOf(event).catch((cause) => loadError(cause, event));
   const { parent, fetch } = event;
   needOwner((await parent()).description);
+  // Whether the app's packages offer anything a workbook can fill.
+  const { packages, stock } = await api<{ offered: boolean; stock: boolean }>(
+    '/api/shell/import/packages',
+    { fetch },
+  ).then(
+    ({ data }) => ({
+      packages: data?.offered === true,
+      stock: data?.stock === true,
+    }),
+    () => ({ packages: false, stock: false }),
+  );
   try {
     const { data } = await api<{ import: ImportState | null }>(
       '/api/shell/import',
       { fetch },
     );
-    return { current: data?.import };
+    return { current: data?.import, packages, stock };
   } catch (cause) {
     if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500)
       throw cause;
     // A failed status read cannot establish that there is no saved import.
-    return { current: undefined };
+    return { current: undefined, packages, stock };
   }
 };

@@ -1,14 +1,33 @@
 # Importing a workbook
 
-Import turns an existing `.xlsx` workbook into lists, fields and reports. Nothing changes in your app until you review the result and press Apply.
+Use an `.xlsx` workbook to create new lists or fill existing product and inventory records. You review the result before saving it.
 
 ## Before you start
 
-- Connect an AI. Importing uses the assistant you chose in Settings.
+- You can import opening stock without AI. For other layouts, connect your assistant under Settings.
 - Apply or discard any changes that are already waiting.
 - Use a workbook of up to 25 MB. By default it can hold up to 250,000 cells. You can change the cell limit between 1,000 and 2,000,000 in Settings, under Import. A larger or very complex workbook is better split into smaller ones.
 
-## Import a workbook
+## Fill existing products and inventory
+
+If you chose Products and inventory, use **Fill existing lists** on
+the import page. For a local import, name the sheet **Stock** and use **Code**,
+**Item** and **Quantity** in the first row. Use one row per product. The app
+records opening quantities at the location **Shop**. Choose **Review stock offline**. Keep unrelated lists and
+past sales in separate files.
+
+For a different layout, ask the assistant to suggest a mapping. It uses sheet
+names, possible headings, column types, row counts, available operations and
+your note. A text row after a blank line can look like headings. Check for
+sensitive text before agreeing to send this information to a provider.
+
+Check the proposed fields, quantities, locations and any rows left out.
+Choose **Save to the app** only when these match the workbook. Save writes the
+records together. If a row fails, nothing from this import is saved. There is
+no automatic undo for these records. If the save is interrupted, retry the
+same review as the same owner to avoid duplicate receipts.
+
+## Create new lists from a workbook
 
 1. Choose Import workbook in the account menu.
 2. Drop your `.xlsx` file on the page, or choose it with the file picker.

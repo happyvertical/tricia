@@ -1,14 +1,17 @@
 // An app turns on a SMRT package and runs its operations (#6516). The engine
 // reads the packages' manifests; nothing in it is written for them. Runs on
 // SQLite (the default config) and on brokered PGlite (`pnpm test:pglite`).
+import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hostOwner } from '../test/engine-principal.ts';
 import { harnessDatabase } from './db/harness.ts';
 import { PACKAGE_OPERATIONS_TABLE } from './db/package-operations.ts';
+import { EMPTY_APP, packageWriteProblem } from './definition.ts';
 import { NoPrincipalError, PermissionDeniedError } from './errors.ts';
 import {
   AppHost,
@@ -1237,6 +1240,63 @@ describe('a host that does not offer a package', () => {
 });
 
 describe('the packed worker', () => {
+  const root = fileURLToPath(new URL('../..', import.meta.url));
+  const built = existsSync(join(root, 'dist/engine/app-worker.js'));
+  it.skipIf(onPglite || (!built && process.env.SMRT_REQUIRE_WORKER_BUNDLE !== '1'))(
+    'receives stock using a single bundled registry',
+    async () => {
+      const dir = mkdtempSync(join(root, '.packed-packages-'));
+      dirs.push(dir);
+      const outdir = join(dir, 'worker-bundle');
+      execFileSync(
+        process.execPath,
+        [
+          join(root, 'tools/bundle-worker.mjs'),
+          '--packages', PACKAGES.join(','),
+          '--from', join(root, '../package.json'),
+          '--outdir', outdir,
+        ],
+        { cwd: root, stdio: 'pipe' },
+      );
+      const host = await AppHost.open(tmp('engine-stock-packed-'), {
+        store: new MemoryVersionStore(),
+        tenantId: TENANT,
+        packages: PACKAGES,
+        workerUrl: pathToFileURL(join(outdir, 'app-worker.js')),
+      });
+      const owner = () => hostOwner(host, OWNER_ID);
+      try {
+        for (const recipe of ['products.clothing', STOCK])
+          await host.execute(owner(), { type: 'enableRecipe', recipe }, {
+            author: 'owner',
+            approved: true,
+          });
+        const product = await host.create(owner(), 'Product', { name: 'Mug' });
+        const sku = await host.create(owner(), 'Sku', {
+          productId: product.id,
+          code: 'MUG-1',
+          name: 'Mug, blue',
+        });
+        const location = (await host.packageOperation(owner(), STOCK, 'setupLocation', {
+          operationId: randomUUID(),
+          name: 'Shop',
+        })) as { id: string };
+        await host.packageOperation(owner(), STOCK, 'postReceipt', {
+          operationId: randomUUID(),
+          skuId: sku.id,
+          locationId: location.id,
+          qty: 5,
+        });
+        expect(await host.list(owner(), 'StockLevel')).toContainEqual(
+          expect.objectContaining({ skuId: sku.id, qty: 5 }),
+        );
+      } finally {
+        await host.close();
+      }
+    },
+    120_000,
+  );
+
   const bundle = bundledWorkerUrl();
   it.skipIf(!bundle || onPglite)(
     'refuses a package recipe with a reason, and still runs the app',
@@ -1274,6 +1334,49 @@ describe('the packed worker', () => {
 });
 
 describe('the recipe catalog', () => {
+  it('protects a shared parent list only while its keeping recipe is enabled', () => {
+    const root = tmp('kept-lists-');
+    const name = 'fixture';
+    const dir = join(root, 'node_modules', name);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(
+      join(dir, 'package.json'),
+      JSON.stringify({ name, exports: { './manifest': './manifest.json' } }),
+    );
+    const schema = { tableName: 'contracts' };
+    writeFileSync(
+      join(dir, 'manifest.json'),
+      JSON.stringify({
+        packageName: name,
+        packageVersion: '1.0.0',
+        objects: {
+          'fixture:Contract': { className: 'Contract', schema },
+          'fixture:Order': { className: 'Order', extends: 'Contract', schema },
+        },
+        recipes: [
+          { id: 'fixture.lists', models: ['fixture:Contract'] },
+          { id: 'fixture.sales', models: ['fixture:Order'], keeps: ['fixture:Order'] },
+        ],
+      }),
+    );
+    installRecipePackages([name], join(root, 'host.js'));
+    const def = {
+      ...EMPTY_APP,
+      recipes: ['fixture.lists'],
+      models: {
+        Contract: {
+          extends: 'fixture:Contract',
+          fields: { note: { type: 'text' as const } },
+        },
+      },
+    };
+    expect(packageWriteProblem(def, 'Contract', 'delete')).toBeNull();
+    def.recipes.push('fixture.sales');
+    expect(packageWriteProblem(def, 'Contract', 'delete')).toMatch(/kept/);
+    expect(packageWriteProblem(def, 'Contract', 'update', ['note', 'status'])).toMatch(/kept/);
+    expect(packageWriteProblem(def, 'Contract', 'update', ['note'])).toBeNull();
+  });
+
   it('reads recipes from the manifests and names what each needs', () => {
     installRecipePackages(PACKAGES);
     const recipe = RECIPES[STOCK];

@@ -9,12 +9,13 @@
 //
 // Kept apart from definition.ts, which the worker handle must not pull in.
 
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { workerData } from 'node:worker_threads';
 import type { FieldDef, FieldType } from './definition.ts';
+import { packageExportFile, packageFolder } from './worker-bundle-recipe.ts';
 
 export interface RecipeModel {
   /** Qualified name of the shipped class. */
@@ -60,6 +61,11 @@ export interface Recipe {
   requires?: string[];
   /** Alternatives: one id of each inner list must be on. */
   requiresAny?: string[][];
+  /**
+   * Shipped classes (qualified) whose lists this recipe keeps to its
+   * package's operations while it is on; they may be another recipe's.
+   */
+  keeps?: string[];
   /** The recipe's operations: `[module file URL, export name]`. */
   operationSurface?: [module: string, exportName: string];
 }
@@ -96,6 +102,7 @@ interface ManifestField {
 }
 interface ManifestObject {
   className?: string;
+  extends?: string;
   importPath?: string;
   collectionOf?: string;
   fields?: Record<string, ManifestField>;
@@ -111,6 +118,7 @@ interface ManifestRecipe {
   models?: unknown;
   requires?: unknown;
   requiresAny?: unknown;
+  keeps?: unknown;
   operationSurface?: unknown;
   /** Per model (qualified name): the recipe's narrowing of what it exposes. */
   options?: Record<
@@ -180,6 +188,29 @@ const isModel = (o: ManifestObject) =>
   o.collectionOf === undefined && !!o.schema?.tableName && !!o.className;
 
 /**
+ * The lists a recipe keeps (`keeps` in its manifest): models of its own
+ * package, with the classes each extends. A list of a parent class shows the
+ * child's rows too (every contract, the orders among them), so an edit there
+ * would change a kept row: it is kept with it. A name that is not a model of
+ * this package keeps nothing here; the scanner refuses it where it is written.
+ */
+function kept(manifest: PackageManifest, declared: unknown): string[] {
+  const out = new Set<string>();
+  for (const qn of strings(declared)) {
+    let at: string | undefined = qn;
+    while (at && Object.hasOwn(manifest.objects, at) && !out.has(at)) {
+      const object: ManifestObject = manifest.objects[at];
+      if (!isModel(object)) break;
+      out.add(at);
+      at = object.extends
+        ? `${manifest.packageName}:${object.extends}`
+        : undefined;
+    }
+  }
+  return [...out];
+}
+
+/**
  * A table that points at another is made after it: PostgreSQL refuses a link
  * to a table that is not there yet. Links in a loop keep their listed order.
  */
@@ -207,51 +238,22 @@ function inLinkOrder(models: Array<[string, ManifestObject]>): string[] {
   return out;
 }
 
-/** The folder of the package that owns `file` (the nearest `package.json` named `name`). */
-function packageRoot(file: string, name: string): string {
-  for (let dir = dirname(file); ; dir = dirname(dir)) {
-    const json = join(dir, 'package.json');
-    if (existsSync(json)) {
-      const found = JSON.parse(readFileSync(json, 'utf8')) as { name?: string };
-      if (found.name === name) return dir;
-    }
-    if (dir === dirname(dir))
-      throw new Error(`${name}: could not find its package folder`);
-  }
+/** A module of a package: which package, at which version, which file. */
+export interface PackageModuleKey {
+  name: string;
+  version: string;
+  /** Package-relative file (`dist/index.js`). */
+  file: string;
 }
+const MODULE_KEYS = new Map<string, PackageModuleKey>();
 
 /**
- * The file an ES `import` of `specifier` (the package `name`, or a subpath of
- * it) loads: the package's `exports` entry under the `import`, `node` or
- * `default` condition. Node only resolves an import from the importing module,
- * and a worker imports from the engine's own folder, so the host works out the
- * file here and hands the worker its URL.
+ * What the file URL of a package module (`Recipe.modules`, the first of
+ * `Recipe.operationSurface`) is in its package's own terms. A packed worker
+ * holds those modules under other names: this is how the host finds them.
  */
-function importTarget(root: string, name: string, specifier: string): string {
-  const subpath = `.${specifier.slice(name.length)}`;
-  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
-    exports?: unknown;
-  };
-  const pick = (entry: unknown): string | undefined => {
-    if (typeof entry === 'string') return entry;
-    if (!entry || typeof entry !== 'object') return undefined;
-    for (const condition of ['import', 'node', 'default']) {
-      const found = pick((entry as Record<string, unknown>)[condition]);
-      if (found) return found;
-    }
-    return undefined;
-  };
-  const exports = pkg.exports as Record<string, unknown> | undefined;
-  const target = pick(
-    exports && Object.keys(exports).some((k) => k.startsWith('.'))
-      ? exports[subpath]
-      : subpath === '.'
-        ? exports
-        : undefined,
-  );
-  if (!target) throw new Error(`${specifier} is not something ${name} exports`);
-  return pathToFileURL(join(root, target)).href;
-}
+export const packageModuleKey = (url: string): PackageModuleKey | undefined =>
+  MODULE_KEYS.get(url);
 
 /**
  * Read the manifests of `packages` (package names) and add the recipes they
@@ -279,7 +281,7 @@ export function installRecipePackages(
     const manifest = JSON.parse(readFileSync(file, 'utf8')) as PackageManifest;
     if (manifest.packageName !== name)
       throw new Error(`${name}: its manifest names ${manifest.packageName}`);
-    roots.set(name, packageRoot(file, name));
+    roots.set(name, packageFolder(file, name));
     return manifest;
   });
   const byName = new Map(read.map((m) => [m.packageName, m]));
@@ -302,7 +304,18 @@ export function installRecipePackages(
       .filter((name) => specifier === name || specifier.startsWith(`${name}/`))
       .sort((a, b) => b.length - a.length)[0];
     if (!owner) throw new Error(`${specifier} is not an offered package`);
-    return importTarget(roots.get(owner) as string, owner, specifier);
+    const root = roots.get(owner) as string;
+    const file = packageExportFile(root, owner, specifier);
+    // Node only resolves an import from the importing module, and a worker
+    // imports from the engine's own folder, so the host works out the file
+    // here and hands the worker its URL.
+    const url = pathToFileURL(join(root, ...file.split('/'))).href;
+    MODULE_KEYS.set(url, {
+      name: owner,
+      version: (byName.get(owner) as PackageManifest).packageVersion,
+      file,
+    });
+    return url;
   };
 
   for (const manifest of read) {
@@ -317,7 +330,9 @@ export function installRecipePackages(
     ].map(urlOf);
     for (const recipe of manifest.recipes ?? []) {
       if (typeof recipe.id !== 'string') continue;
+      const keeps = kept(manifest, recipe.keeps);
       const entry: Recipe = {
+        ...(keeps.length ? { keeps } : {}),
         tables: inLinkOrder(models),
         models: {},
         package: {
@@ -377,11 +392,32 @@ export function installRecipePackages(
 /** The package recipes among `ids`, as plain data for a worker's `workerData`. */
 export function recipeCatalogFor(
   ids: readonly string[] | undefined,
+  /**
+   * For a packed worker: the bundled file that holds a package module
+   * (`AppHost.packedModule`). Its recipes then name those files, and the
+   * worker imports nothing else.
+   */
+  packed?: (url: string) => string,
 ): Record<string, Recipe> {
   const out: Record<string, Recipe> = {};
   for (const id of ids ?? [])
-    if (Object.hasOwn(RECIPES, id) && RECIPES[id].package)
-      out[id] = RECIPES[id];
+    if (Object.hasOwn(RECIPES, id) && RECIPES[id].package) {
+      const recipe = RECIPES[id];
+      out[id] = packed
+        ? {
+            ...recipe,
+            ...(recipe.modules ? { modules: recipe.modules.map(packed) } : {}),
+            ...(recipe.operationSurface
+              ? {
+                  operationSurface: [
+                    packed(recipe.operationSurface[0]),
+                    recipe.operationSurface[1],
+                  ],
+                }
+              : {}),
+          }
+        : recipe;
+    }
   return out;
 }
 

@@ -96,7 +96,8 @@ let startView = $state<'options' | 'import' | 'template' | 'resume'>(
       ? 'template'
       : 'options',
 );
-// Whether an AI is connected (null until known): every way of starting needs it.
+// Whether an AI is connected (null until known). Importing and starting
+// blank need it; a template, or the product's starter, does not.
 let aiConnected = $state<boolean | null>(null);
 let needAi = $state(false);
 let templateSelected = $state<string | null>(initialTemplate);
@@ -137,11 +138,38 @@ async function go(to: 1 | 2 | 3) {
   heading?.focus();
 }
 
-// Choosing a way to start: all three need the assistant, so with none
-// connected say so, with a way back to step 2, instead of failing quietly.
-function choose(view: 'import' | 'template' | 'blank') {
+// The product's starters (templates that turn its packages on): offered by
+// name on this step, ahead of the general ways of starting.
+const starters = $derived(
+  (data?.templates ?? []).filter(({ recipes }) => recipes?.length),
+);
+
+async function chooseStarter(id: string) {
   error = '';
-  if (aiConnected !== true) {
+  needAi = false;
+  startView = 'template';
+  templateSelected = id;
+  // The option that had focus is gone: move it to the step's heading.
+  await tick();
+  heading?.focus();
+}
+
+// Choosing a way to start. Importing and starting blank use the assistant,
+// so with none connected say so, with a way back to step 2, instead of
+// failing quietly. A template is ready-made: it needs no assistant.
+async function choose(view: 'import' | 'template' | 'blank') {
+  error = '';
+  // Not known yet is not "none connected": wait for the answer first.
+  // The options are disabled meanwhile, so no second choice overtakes it.
+  if (view !== 'template' && aiConnected === null) {
+    busy = true;
+    try {
+      await refreshAi();
+    } finally {
+      busy = false;
+    }
+  }
+  if (view !== 'template' && aiConnected !== true) {
     needAi = true;
     return;
   }
@@ -177,9 +205,13 @@ async function applyTemplate(id: string, publishedAttempt?: string) {
       ));
     appliedTemplate = { id, attempt };
     await completeTemplate(attempt);
+    if (aiConnected === null) await refreshAi();
     await invalidateAll();
     await goto('/');
-    window.dispatchEvent(new CustomEvent(ASSISTANT_OPEN_EVENT));
+    // With no AI connected there is no assistant to open: the app opens on
+    // what the template made.
+    if (aiConnected === true)
+      window.dispatchEvent(new CustomEvent(ASSISTANT_OPEN_EVENT));
   } catch (e) {
     error =
       e instanceof OnboardingError || (e instanceof Error && e.message)
@@ -436,6 +468,12 @@ async function skip() {
   {:else if startView === 'options'}
     <section aria-label={shellT(ShellM["app_shell.welcome.options_label"])}>
       <div class="smrt-app-shell-welcome__options">
+        {#each starters as starter (starter.id)}
+          <button type="button" class="smrt-app-shell-welcome__option" onclick={() => chooseStarter(starter.id)} disabled={busy}>
+            <strong>{starter.name}</strong>
+            <span>{starter.description}</span>
+          </button>
+        {/each}
         {#if !hosted}
           <button type="button" class="smrt-app-shell-welcome__option" onclick={() => choose('import')} disabled={busy}>
             <strong>{shellT(ShellM["app_shell.welcome.option_import_title"])}</strong>
@@ -469,11 +507,16 @@ async function skip() {
     {:else if step === 3}
       {#if startView !== 'options'}
         <button type="button" class="smrt-app-shell__btn smrt-app-shell-welcome__back" onclick={backToStart} disabled={busy || !!workbookStart}><span aria-hidden="true" class="smrt-app-shell-welcome__arrow">←</span> {shellT(ShellM["app_shell.page.back"])}</button>
+      {:else if aiConnected === false && !publishedTemplateAttempt}
+        <!-- Reached without an AI: the way out to an empty app is here. A
+             template that is already live is finished, not skipped. -->
+        <button type="button" class="smrt-app-shell__btn" onclick={skip} disabled={busy}>{shellT(ShellM["app_shell.page.skip_for_now"])}</button>
       {/if}
     {:else if aiConnected === true}
       <button type="button" class="smrt-app-shell__btn smrt-app-shell__btn-primary" onclick={() => go(3)} disabled={busy}>{shellT(ShellM["app_shell.welcome.continue"])} <span aria-hidden="true" class="smrt-app-shell-welcome__arrow">→</span></button>
     {:else}
-      <button type="button" class="smrt-app-shell__btn" onclick={skip} disabled={busy}>{shellT(ShellM["app_shell.page.skip_for_now"])}</button>
+      <!-- Skipping the AI still leaves a way to start: the next step. -->
+      <button type="button" class="smrt-app-shell__btn" onclick={() => go(3)} disabled={busy}>{shellT(ShellM["app_shell.page.skip_for_now"])}</button>
     {/if}
   </div>
 

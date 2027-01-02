@@ -582,7 +582,7 @@ export const spanishMessages = {
   'app_shell.welcome.option_blank_line':
     'Cuéntale lo que necesitas y lo crea contigo.',
   'app_shell.welcome.need_ai':
-    'Conecta primero una IA. Todas las formas de empezar usan al asistente.',
+    'Conecta primero una IA. Esta forma de empezar usa al asistente.',
   'app_shell.welcome.go_connect': 'Conectar una IA',
   'app_shell.welcome.options_label': 'Formas de empezar',
   'app_shell.welcome.template_intro': 'Elige una plantilla para empezar.',
@@ -2085,4 +2085,68 @@ export const spanishMessages = {
   'app_shell.actions.currency': 'Moneda',
   'app_shell.actions.date': 'Fecha',
   'app_shell.actions.request': 'Solicitud',
+  'app_shell.package_import.retry_save': 'La aplicación no pudo confirmar el guardado. Vuelve a intentarlo con esta misma revisión para evitar duplicados.',
+  'app_shell.package_import.review_again': 'Revisar de nuevo',
+  'app_shell.package_import.figure': 'puede cambiar',
+  'app_shell.package_import.identity': 'identifica la solicitud',
+  'app_shell.package_import.skip_when': 'Omitir cuando {condition}',
+  'app_shell.package_import.mode': '¿Cómo quieres usar este libro?',
+  'app_shell.package_import.records': 'Rellenar listas existentes',
+  'app_shell.package_import.lists': 'Crear listas nuevas',
+  'app_shell.package_import.offline': 'Importar existencias sin asistente',
+  'app_shell.package_import.stock_layout':
+    'Usa una hoja llamada Stock con Code, Item y Quantity en la primera fila. Revisa los productos y las existencias de Shop antes de guardar. Los datos permanecen en tu dispositivo.',
+  'app_shell.package_import.stock_review': 'Revisar existencias sin conexión',
+  'app_shell.package_import.assistant': 'Usar tu asistente',
+  'app_shell.package_import.disclosure':
+    'Para otros formatos, conecta un asistente. Recibe los nombres de las hojas, los encabezados detectados que pueden incluir valores de celdas, los tipos de columna, el número de filas, las operaciones disponibles y tu nota. Debes confirmar antes de enviar datos a un asistente remoto.',
+  'app_shell.package_import.details': 'Detalles',
+  'app_shell.package_import.location': 'Existencias de {location}',
+  'app_shell.package_import.preview_partial': 'Primeros {shown} de {total} productos',
+  'app_shell.package_import.preview_all': 'Se muestran {shown} de {total} productos',
+  'app_shell.package_import.product': 'Producto',
+  'app_shell.package_import.quantity': 'Cantidad',
+  'app_shell.package_import.title': 'Añadir registros a esta aplicación',
+  'app_shell.package_import.intro':
+    'Elige un archivo .xlsx con registros como productos y recuentos de existencias. Importa las listas nuevas por separado. No se admiten ventas anteriores. Guarda las fechas como texto en los campos de texto.',
+  'app_shell.package_import.note_label':
+    'Algo que el asistente deba saber (opcional)',
+  'app_shell.package_import.choose': 'Elegir un libro',
+  'app_shell.package_import.suggest': 'Pedir un plan al asistente',
+  'app_shell.package_import.working': 'Averiguando cómo leer el libro…',
+  'app_shell.package_import.checking': 'Leyendo el libro de nuevo…',
+  'app_shell.package_import.review_title': 'Lo que se guardará',
+  'app_shell.package_import.table':
+    'Hoja «{sheet}», encabezados en la fila {row}. Filas leídas: {rows}.',
+  'app_shell.package_import.total': '{heading} suma {sum}.',
+  'app_shell.package_import.left_out_one': 'La fila {from} se omite: {reason}.',
+  'app_shell.package_import.left_out_range':
+    'Las filas {from} a {to} se omiten: {reason}.',
+  'app_shell.package_import.reason_repeated_headings': 'repite los encabezados',
+  'app_shell.package_import.reason_total':
+    'es un total de las filas anteriores',
+  'app_shell.package_import.reason_note':
+    'no tiene nada en las columnas que se leen',
+  'app_shell.package_import.reason_named': 'pediste omitirla',
+  'app_shell.package_import.reason_other_table': 'ahí empieza otra tabla',
+  'app_shell.package_import.reason_after_last_row':
+    'está debajo del final de la tabla',
+  'app_shell.package_import.step': '{description} Número de veces: {runs}.',
+  'app_shell.package_import.step_skipped':
+    '{description} Número de veces: {runs}. Filas que no lo necesitan: {skipped}.',
+  'app_shell.package_import.no_undo':
+    'Al guardar, estos registros quedan en tu aplicación. No se deshacen automáticamente: para retirar uno, corrígelo u ocúltalo después en la aplicación.',
+  'app_shell.package_import.repeat_same_person':
+    'Si vuelves a importar este libro y se lee de la misma manera, nada se guarda dos veces. Eso vale solo para ti: si lo importa otra persona, una parte puede rechazarse o guardarse de nuevo.',
+  'app_shell.package_import.apply': 'Guardar en la aplicación',
+  'app_shell.package_import.saving': 'Guardando…',
+  'app_shell.package_import.saved':
+    'Se guardaron las operaciones de paquetes revisadas.',
+  'app_shell.package_import.end_above':
+    'La tabla termina antes de la fila {row}',
+  'app_shell.package_import.leave_out': 'Omitir la fila {row}',
+  'app_shell.package_import.start_again':
+    'Borrar la revisión y elegir otro archivo',
+  'app_shell.package_import.failed':
+    'Comprueba la conexión y vuelve a intentarlo. Si el archivo sigue fallando, guarda una copia nueva en formato .xlsx.',
 };

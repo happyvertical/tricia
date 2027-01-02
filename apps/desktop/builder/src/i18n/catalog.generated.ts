@@ -3987,6 +3987,255 @@ export const messageCatalog: ApplicationMessageCatalog = {
         'The request could not be completed: that change could not be saved, try again.',
     },
     {
+      key: 'app_shell.package_import.apply',
+      locale: 'en',
+      template: 'Save to the app',
+    },
+    {
+      key: 'app_shell.package_import.assistant',
+      locale: 'en',
+      template: 'Use your assistant',
+    },
+    {
+      key: 'app_shell.package_import.checking',
+      locale: 'en',
+      template: 'Reading the workbook again…',
+    },
+    {
+      key: 'app_shell.package_import.choose',
+      locale: 'en',
+      template: 'Choose a workbook',
+    },
+    {
+      key: 'app_shell.package_import.details',
+      locale: 'en',
+      template: 'Details',
+    },
+    {
+      key: 'app_shell.package_import.disclosure',
+      locale: 'en',
+      template:
+        'For other layouts, connect an assistant. It receives sheet names, detected headings that may include cell values, column types, row counts, available operations and your note. You must confirm before sending to a remote assistant.',
+    },
+    {
+      key: 'app_shell.package_import.end_above',
+      locale: 'en',
+      template: 'The table ends above row {row}',
+    },
+    {
+      key: 'app_shell.package_import.failed',
+      locale: 'en',
+      template:
+        'Check your connection and try again. If the file still fails, save a new .xlsx copy.',
+    },
+    {
+      key: 'app_shell.package_import.figure',
+      locale: 'en',
+      template: 'can change',
+    },
+    {
+      key: 'app_shell.package_import.identity',
+      locale: 'en',
+      template: 'identifies the request',
+    },
+    {
+      key: 'app_shell.package_import.intro',
+      locale: 'en',
+      template:
+        'Choose an .xlsx file with records such as products and stock counts. Import new lists separately. Past sales are unavailable. Save dates as text for text fields.',
+    },
+    {
+      key: 'app_shell.package_import.leave_out',
+      locale: 'en',
+      template: 'Leave row {row} out',
+    },
+    {
+      key: 'app_shell.package_import.left_out_one',
+      locale: 'en',
+      template: 'Row {from} is left out: {reason}.',
+    },
+    {
+      key: 'app_shell.package_import.left_out_range',
+      locale: 'en',
+      template: 'Rows {from} to {to} are left out: {reason}.',
+    },
+    {
+      key: 'app_shell.package_import.lists',
+      locale: 'en',
+      template: 'Create new lists',
+    },
+    {
+      key: 'app_shell.package_import.location',
+      locale: 'en',
+      template: 'Stock for {location}',
+    },
+    {
+      key: 'app_shell.package_import.mode',
+      locale: 'en',
+      template: 'How do you want to use this workbook?',
+    },
+    {
+      key: 'app_shell.package_import.no_undo',
+      locale: 'en',
+      template:
+        'Saving puts these records in your app. They are not undone automatically: to take one back, correct or hide it in the app afterwards.',
+    },
+    {
+      key: 'app_shell.package_import.note_label',
+      locale: 'en',
+      template: 'Anything the assistant should know (optional)',
+    },
+    {
+      key: 'app_shell.package_import.offline',
+      locale: 'en',
+      template: 'Stock import without an assistant',
+    },
+    {
+      key: 'app_shell.package_import.preview_all',
+      locale: 'en',
+      template: 'Showing {shown} of {total} products',
+    },
+    {
+      key: 'app_shell.package_import.preview_partial',
+      locale: 'en',
+      template: 'First {shown} of {total} products',
+    },
+    {
+      key: 'app_shell.package_import.product',
+      locale: 'en',
+      template: 'Product',
+    },
+    {
+      key: 'app_shell.package_import.quantity',
+      locale: 'en',
+      template: 'Quantity',
+    },
+    {
+      key: 'app_shell.package_import.reason_after_last_row',
+      locale: 'en',
+      template: 'it is below the end of the table',
+    },
+    {
+      key: 'app_shell.package_import.reason_named',
+      locale: 'en',
+      template: 'you said to leave it out',
+    },
+    {
+      key: 'app_shell.package_import.reason_note',
+      locale: 'en',
+      template: 'it has nothing in the columns that are read',
+    },
+    {
+      key: 'app_shell.package_import.reason_other_table',
+      locale: 'en',
+      template: 'another table starts there',
+    },
+    {
+      key: 'app_shell.package_import.reason_repeated_headings',
+      locale: 'en',
+      template: 'it repeats the headings',
+    },
+    {
+      key: 'app_shell.package_import.reason_total',
+      locale: 'en',
+      template: 'it is a total of the rows above',
+    },
+    {
+      key: 'app_shell.package_import.records',
+      locale: 'en',
+      template: 'Fill existing lists',
+    },
+    {
+      key: 'app_shell.package_import.repeat_same_person',
+      locale: 'en',
+      template:
+        'If you import this workbook again and it is read the same way, nothing is saved twice. That holds for you only: if someone else imports it, some of it may be refused or saved again.',
+    },
+    {
+      key: 'app_shell.package_import.retry_save',
+      locale: 'en',
+      template:
+        'The app could not confirm the save. Retry this same review to avoid duplicate records.',
+    },
+    {
+      key: 'app_shell.package_import.review_again',
+      locale: 'en',
+      template: 'Review again',
+    },
+    {
+      key: 'app_shell.package_import.review_title',
+      locale: 'en',
+      template: 'What will be saved',
+    },
+    {
+      key: 'app_shell.package_import.saved',
+      locale: 'en',
+      template: 'Saved the reviewed package operations.',
+    },
+    {
+      key: 'app_shell.package_import.saving',
+      locale: 'en',
+      template: 'Saving…',
+    },
+    {
+      key: 'app_shell.package_import.skip_when',
+      locale: 'en',
+      template: 'Skip when {condition}',
+    },
+    {
+      key: 'app_shell.package_import.start_again',
+      locale: 'en',
+      template: 'Clear review and choose another file',
+    },
+    {
+      key: 'app_shell.package_import.step',
+      locale: 'en',
+      template: '{description} Number of times: {runs}.',
+    },
+    {
+      key: 'app_shell.package_import.step_skipped',
+      locale: 'en',
+      template:
+        '{description} Number of times: {runs}. Rows that need none: {skipped}.',
+    },
+    {
+      key: 'app_shell.package_import.stock_layout',
+      locale: 'en',
+      template:
+        'Use one sheet named Stock with Code, Item and Quantity in the first row. Review products and stock for Shop before saving. This stays on your device.',
+    },
+    {
+      key: 'app_shell.package_import.stock_review',
+      locale: 'en',
+      template: 'Review stock offline',
+    },
+    {
+      key: 'app_shell.package_import.suggest',
+      locale: 'en',
+      template: 'Ask the assistant for a plan',
+    },
+    {
+      key: 'app_shell.package_import.table',
+      locale: 'en',
+      template:
+        'Worksheet “{sheet}”, headings on row {row}. Rows read: {rows}.',
+    },
+    {
+      key: 'app_shell.package_import.title',
+      locale: 'en',
+      template: 'Add records to this app',
+    },
+    {
+      key: 'app_shell.package_import.total',
+      locale: 'en',
+      template: '{heading} adds up to {sum}.',
+    },
+    {
+      key: 'app_shell.package_import.working',
+      locale: 'en',
+      template: 'Working out how to read the workbook…',
+    },
+    {
       key: 'app_shell.page.a_cell_is_one_box_in_the_spreadsheet_the_default_is_250000_choose_a_whole_n',
       locale: 'en',
       template:
@@ -7202,8 +7451,7 @@ export const messageCatalog: ApplicationMessageCatalog = {
     {
       key: 'app_shell.welcome.need_ai',
       locale: 'en',
-      template:
-        'Connect an AI first. Every way of starting uses the assistant.',
+      template: 'Connect an AI first. This way of starting uses the assistant.',
     },
     {
       key: 'app_shell.welcome.open_import',
