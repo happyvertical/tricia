@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -23,7 +23,9 @@ describe('optional hosted services', () => {
     const sources = [
       'server.js',
       'cookbook-host.js',
-      ...readdirSync(join(desktopDir, 'src')).map((name) => join('src', name)),
+      ...readdirSync(join(desktopDir, 'src'), { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => relative(desktopDir, join(entry.parentPath, entry.name))),
     ];
     for (const file of sources) {
       assert.doesNotMatch(
