@@ -112,7 +112,7 @@ describe('a workbook for the app’s packages', () => {
     const bytes = files.get(rows) ?? (await xlsx(rows));
     files.set(rows, bytes);
     form.set('workbook', new Blob([new Uint8Array(bytes)]), 'stock.xlsx');
-    if (step !== 'propose')
+    if (step !== 'propose' && step !== 'stock')
       form.set('mapping', JSON.stringify(extra.mapping ?? MAPPING));
     if (extra.note) form.set('note', extra.note);
     if (extra.reviewed) form.set('reviewed', extra.reviewed);
@@ -177,6 +177,44 @@ describe('a workbook for the app’s packages', () => {
     tables: [{ ...MAPPING.tables[0], leaveOut: [6] }],
   };
 
+  it('reviews opening stock offline without resolving an assistant or sending data', async () => {
+    let calls = 0;
+    setRunner(
+      async () => {
+        calls++;
+        return null;
+      },
+      async () => {
+        calls++;
+        throw new Error('No connection');
+      },
+    );
+    try {
+      const fresh = rows.slice(0, 3);
+      const { status, body } = await send(shell.owner, 'stock', fresh);
+      expect(status).toBe(200);
+      expect(body.review.tables[0].total.sum).toBe(15);
+      expect(body.mapping).toEqual(MAPPING);
+      expect(
+        (await send(shell.owner, 'review', fresh, { mapping: body.mapping }))
+          .body.fingerprint,
+      ).toBe(body.review.fingerprint);
+      expect(
+        await send(shell.owner, 'stock', [
+          ['Name', 'Address'],
+          ['Ed', 'Main'],
+        ]),
+      ).toMatchObject({ status: 422 });
+      expect(await send(shell.owner, 'stock', rows)).toMatchObject({
+        body: { refusal: { code: 'rows', rows: [6] } },
+      });
+      expect(calls).toBe(0);
+      expect(await state()).toEqual({ products: [], onHand: [], movements: 0 });
+    } finally {
+      setRunner(undefined);
+    }
+  }, 120_000);
+
   it('is reviewed before anything is written, and says it cannot be undone', async () => {
     // A typed total may be a row of its own: the person says which.
     expect(await send(shell.owner, 'review', rows)).toMatchObject({
@@ -211,7 +249,7 @@ describe('a workbook for the app’s packages', () => {
       [shell.stranger, undefined],
       [shell.owner, 'http://elsewhere.test'],
     ] as const)
-      for (const step of ['review', 'apply']) {
+      for (const step of ['stock', 'review', 'apply']) {
         const { status } = await send(who, step, rows, {
           reviewed: 'x',
           ...(origin ? { origin } : {}),
@@ -496,7 +534,7 @@ describe('a workbook for the app’s packages', () => {
       } as never);
     const answer = await ask(shell.owner);
     expect(answer.status).toBe(200);
-    expect(await answer.json()).toEqual({ offered: true });
+    expect(await answer.json()).toEqual({ offered: true, stock: true });
     for (const who of [null, shell.member, shell.stranger])
       expect([401, 403]).toContain((await ask(who)).status);
   }, 120_000);
@@ -568,7 +606,7 @@ describe('an app with no package on', () => {
           tenantId: shell.owner.tenantId,
         },
       } as never);
-      expect(await answer.json()).toEqual({ offered: false });
+      expect(await answer.json()).toEqual({ offered: false, stock: false });
     } finally {
       await shell.close();
     }

@@ -5,6 +5,7 @@ import {
   applyPackageImport,
   proposePackageImport,
   readPackageImportUpload,
+  reviewOpeningStock,
   reviewPackageImport,
 } from '#lib/server/package-import.js';
 import type { RequestHandler } from './$types';
@@ -17,6 +18,11 @@ export const POST: RequestHandler = guarded(async (event) => {
   const owner = await ownerOf(event);
   await requireLocalProfile('Package workbook import');
   const { step } = event.params;
+  if (step === 'stock')
+    return reviewOpeningStock(
+      owner,
+      await readPackageImportUpload(event.request, 'stock'),
+    );
   if (step === 'propose') {
     try {
       return await proposePackageImport(

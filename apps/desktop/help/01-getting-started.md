@@ -7,7 +7,7 @@ Tricia is an app for one person, the owner. It keeps your lists, forms and repor
 1. Open the one-time setup link and enter your name and email to create the owner. You are the only user.
 2. Choose a look. Tricia starts with the Native theme. You can change the theme, colour and light or dark appearance here or under Settings → Appearance. Tricia keeps the choices you save.
 3. Connect a model on this computer, ChatGPT or an API key, or skip this step.
-4. Choose a template and review the changes before applying them. You can start with Customers and invoices or Products and inventory without an AI connection. Connect an AI to import a spreadsheet or start blank with the assistant.
+4. Choose a template and review the changes before applying them. You can start with Customers and invoices or Products and inventory without an AI connection. Use the Stock sheet layout to import opening quantities offline. Connect an AI for other spreadsheet layouts or to start blank with the assistant.
 
 ## Finding your way around
 
@@ -32,8 +32,7 @@ Apple Intelligence is the default for Ask Help. The model chooser also lists Qwe
 model that runs on your computer. You can use it after you download it in Connect AI, if your
 version offers the download and your computer has enough memory.
 
-If the model is unavailable, you can still read every Help chapter. Workbook import and the
-assistant that changes your app use the AI you connect, which can also run on this computer.
+If the model is unavailable, you can still read every Help chapter. Assisted imports and the assistant that changes your app use the AI you connect, which can also run on this computer.
 See Connecting an AI.
 
 ## Where your data lives

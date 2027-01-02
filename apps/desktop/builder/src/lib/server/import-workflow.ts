@@ -755,7 +755,7 @@ export function createWorkbookConsent(
     if (action === 'package')
       throw new WorkbookConsentRequired(
         token,
-        `Send workbook structure to ${selected.label}? This includes sheet and column names, types, row counts, available operations and your note. The workbook and its data rows stay here.`,
+        `Send workbook structure to ${selected.label}? This includes sheet names, possible column headings, types, row counts, available operations and your note. A text row after a gap can be mistaken for headings and sent. Check your workbook for sensitive text before continuing.`,
       );
     const prior =
       action === 'upload'

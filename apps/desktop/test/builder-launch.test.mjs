@@ -411,7 +411,7 @@ test('the packed inventory starter saves a reviewed workbook once and reopens th
   timeout: 150_000,
   skip: process.platform === 'win32' && 'This probe checks graceful POSIX shutdown',
 }, async (t) => {
-  const { stockMapping, stockWorkbook } = await import('./support/stock-workbook.mjs');
+  const { stockWorkbook } = await import('./support/stock-workbook.mjs');
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'tricia-inventory-launch-')));
   t.after(() => rmSync(root, { force: true, recursive: true }));
   const workbook = await stockWorkbook();
@@ -430,9 +430,9 @@ test('the packed inventory starter saves a reviewed workbook once and reopens th
       ['products.simple', 'inventory.stock'],
     );
     await approveStarter(session, starter.id);
-    const send = async (step, reviewed) => {
+    const send = async (step, mapping, reviewed) => {
       const body = new FormData();
-      body.set('mapping', JSON.stringify(stockMapping));
+      if (mapping) body.set('mapping', JSON.stringify(mapping));
       body.set('workbook', workbook, 'stock.xlsx');
       if (reviewed) body.set('reviewed', reviewed);
       const response = await request(`/api/shell/import/packages/${step}`, {
@@ -443,12 +443,12 @@ test('the packed inventory starter saves a reviewed workbook once and reopens th
       assert.equal(response.status, 200, await response.clone().text());
       return response.json();
     };
-    const review = await send('review');
+    const { mapping, review } = await send('stock');
     assert.equal(review.tables[0].total.sum, 20);
     assert.ok(review.fingerprint);
     assert.deepEqual(await list(session, 'Product'), []);
     for (let attempt = 0; attempt < 2; attempt++) {
-      assert.equal((await send('apply', review.fingerprint)).status, 'imported');
+      assert.equal((await send('apply', mapping, review.fingerprint)).status, 'imported');
     }
     assert.equal((await list(session, 'StockMovement')).length, 2);
     await saveSnapshot(backupClient(session), folder);

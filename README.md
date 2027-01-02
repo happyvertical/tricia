@@ -33,7 +33,11 @@ In the next desktop version, you can skip AI setup and choose a template such
 as **Customers and invoices**. Review what the template adds, then apply it to
 start entering records. You can close Tricia and pick up where you left off.
 
-To start from an Excel workbook or build a blank app with the assistant,
+For an offline Excel import, choose **Products and inventory**. Use a sheet
+named **Stock** with **Code**, **Item** and **Quantity** in the first row.
+Review the opening quantities for the **Shop** location before saving them.
+
+To turn a different workbook into lists or build a blank app with the assistant,
 connect your own provider on the welcome screen. You can also connect later
 under **Settings → Assistant**.
 

@@ -1,7 +1,7 @@
 // The assistant's part of a package workbook import: it reads the shape of
 // the workbook (worksheet names, headings, what kind of thing each column
 // holds, how many rows) and what the app's packages offer, and proposes which
-// columns fill which operation. It sees no row of the workbook, has no tools,
+// columns fill which operation. It sees candidate headings, has no tools,
 // and writes nothing: its answer is a mapping, checked like any other and
 // reviewed by the person before a row is saved.
 //
@@ -48,7 +48,7 @@ const kindOf = (cell: Cell): Exclude<Kind, 'mixed' | 'empty'> =>
         : 'text';
 
 /**
- * The shape of each worksheet, without its rows. A row may be headings when
+ * The shape of each worksheet, including possible heading text. A row may be headings when
  * every cell in it is text, there are at least two, the row above is blank
  * (or it is the first) and the row below is not.
  */

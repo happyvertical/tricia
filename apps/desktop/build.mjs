@@ -85,13 +85,6 @@ const build = spawnSync('pnpm', ['run', 'build'], {
 if (build.error) throw build.error;
 if (build.status !== 0) throw new Error('The Tricia builder build failed');
 
-runNode(
-  join(builder, 'tools/bundle-worker.mjs'),
-  ['--packages', builderPackages.join(','), '--from', join(desktop, 'package.json')],
-  builder,
-  buildEnv,
-);
-
 // SvelteKit names entries relative to the project. On Windows keep this
 // stage on the same drive as the lockfile's node_modules.
 const scratch = realpathSync(tmpdir());
@@ -110,6 +103,29 @@ try {
 const output = join(desktop, 'build/builder');
 mkdirSync(output, { recursive: true });
 cpSync(join(desktop, 'templates'), join(output, 'templates'), { recursive: true });
-for (const file of ['bin', 'build', 'dist', 'worker-bundle', 'package.json', 'LICENSE']) {
+for (const file of ['bin', 'build', 'dist', 'package.json', 'LICENSE']) {
   cpSync(join(builder, file), join(output, file), { recursive: true });
+}
+
+// Leave the generic builder bundle intact. The desktop worker includes the
+// product's package entries and shares a single module registry with them.
+const workerStage = mkdtempSync(join(builder, '.packed-packages-'));
+try {
+  const worker = join(workerStage, 'worker-bundle');
+  runNode(
+    join(builder, 'tools/bundle-worker.mjs'),
+    [
+      '--packages',
+      builderPackages.join(','),
+      '--from',
+      join(desktop, 'package.json'),
+      '--outdir',
+      worker,
+    ],
+    builder,
+    buildEnv,
+  );
+  cpSync(worker, join(output, 'worker-bundle'), { recursive: true });
+} finally {
+  rmSync(workerStage, { recursive: true, force: true });
 }

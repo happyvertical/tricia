@@ -22,6 +22,7 @@ import {
   type WorkbookPackageReview,
 } from '../../engine/index.ts';
 import { comparable, filled, cellText } from '../../engine/workbook-tables.ts';
+import { stockMapping } from './stock-mapping.ts';
 import { getHost, getShellDb, shellProfile } from './host.ts';
 import { HttpError, json } from './http.ts';
 import { importSettings } from './import-settings.ts';
@@ -80,7 +81,7 @@ export interface PackageImportRefusal {
 
 export interface PackageImportUpload {
   bytes: Uint8Array;
-  /** Absent only when the assistant is asked to propose one. */
+  /** Absent when requesting a new mapping. */
   mapping?: unknown;
   reviewed?: string;
   /** The person's own words about the workbook, for the assistant. */
@@ -91,7 +92,7 @@ export interface PackageImportUpload {
 /** The workbook, its mapping and the reviewed fingerprint, from one form. */
 export async function readPackageImportUpload(
   request: Request,
-  needs: 'mapping' | 'note' = 'mapping',
+  needs: 'mapping' | 'note' | 'stock' = 'mapping',
 ): Promise<PackageImportUpload> {
   if (Number(request.headers.get('content-length')) > MAX_UPLOAD_BYTES)
     throw new HttpError(
@@ -112,6 +113,7 @@ export async function readPackageImportUpload(
   if (!(file instanceof Blob))
     throw new HttpError(400, 'Choose a workbook to import.');
   const bytes = new Uint8Array(await file.arrayBuffer());
+  if (needs === 'stock') return { bytes };
   if (needs === 'note') {
     const note = form.get('note');
     if (note !== null && typeof note !== 'string')
@@ -405,14 +407,54 @@ function importable(operation: PackageOperationInfo) {
   );
 }
 
-/** Whether this app keeps anything a workbook can fill for this owner. */
-export async function packageImportOffered(owner: Principal): Promise<boolean> {
-  if ((await shellProfile()) !== 'local') return false;
+export async function packageImportOptions(owner: Principal) {
+  if ((await shellProfile()) !== 'local')
+    return { offered: false, stock: false };
   const host = await getHost();
-  const operations = await host.packageOperations(
-    principalFor(owner, host.def),
+  const operations = (
+    await host.packageOperations(principalFor(owner, host.def))
+  ).filter(importable);
+  const stock = stockMapping.tables[0].steps.every((step) =>
+    operations.some(
+      ({ recipe, name }) => recipe === step.recipe && name === step.operation,
+    ),
   );
-  return operations.some(importable);
+  return { offered: operations.length > 0, stock };
+}
+
+/** Never fall back to a remote assistant when the local layout doesn't fit. */
+export async function reviewOpeningStock(
+  owner: Principal,
+  upload: PackageImportUpload,
+) {
+  const source = await planned(owner, upload);
+  try {
+    const [table] = stockMapping.tables;
+    const sheet = source.book.sheets.find((s) => s.name === table.sheet);
+    const names = new Set<string>();
+    for (const [row, cells] of sheet?.cells.rows() ?? []) {
+      if (row !== table.headerRow) continue;
+      for (const cell of cells.values()) {
+        if (filled(cell)) names.add(comparable(cellText(cell)));
+      }
+      break;
+    }
+    if (
+      !Object.values(table.columns).every((name) => names.has(comparable(name)))
+    )
+      throw new WorkbookPackageError(
+        'Use a sheet named Stock with Code, Item and Quantity in the first row.',
+        'mapping',
+      );
+    const { review } = await checked(owner, upload, source, stockMapping);
+    return json({ mapping: stockMapping, review });
+  } catch (error) {
+    if (error instanceof WorkbookPackageError && error.code === 'rows')
+      return json({ mapping: stockMapping, refusal: refusedWorkbook(error) });
+    const answered = refusal(error);
+    if (answered) return answered;
+    throw error;
+  }
 }
 
 /** How often a mapping the checks refuse goes back to the assistant. */

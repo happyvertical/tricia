@@ -4,17 +4,22 @@ Use an `.xlsx` workbook to create new lists or fill existing product and invento
 
 ## Before you start
 
-- Connect an AI. Importing uses the assistant you chose in Settings.
+- You can import opening stock without AI. For other layouts, connect your assistant under Settings.
 - Apply or discard any changes that are already waiting.
 - Use a workbook of up to 25 MB. By default it can hold up to 250,000 cells. You can change the cell limit between 1,000 and 2,000,000 in Settings, under Import. A larger or very complex workbook is better split into smaller ones.
 
 ## Fill existing products and inventory
 
-If you chose Products and inventory, use **Fill this app from a workbook** on
-the import page. For opening stock, try a sheet with one row per product and
-columns for product code, name and quantity. Keep unrelated lists and past
-sales in separate files. The assistant uses the worksheet names, headings,
-column types and your note to suggest how to read the file.
+If you chose Products and inventory, use **Fill existing lists** on
+the import page. For a local import, name the sheet **Stock** and use **Code**,
+**Item** and **Quantity** in the first row. Use one row per product. The app
+records opening quantities at the location **Shop**. Choose **Review stock offline**. Keep unrelated lists and
+past sales in separate files.
+
+For a different layout, ask the assistant to suggest a mapping. It uses sheet
+names, possible headings, column types, row counts, available operations and
+your note. A text row after a blank line can look like headings. Check for
+sensitive text before agreeing to send this information to a provider.
 
 Check the proposed fields, quantities, locations and any rows left out.
 Choose **Save to the app** only when these match the workbook. Save writes the
