@@ -4007,6 +4007,11 @@ export const messageCatalog: ApplicationMessageCatalog = {
       template: 'Choose a workbook',
     },
     {
+      key: 'app_shell.package_import.details',
+      locale: 'en',
+      template: 'Details',
+    },
+    {
       key: 'app_shell.package_import.disclosure',
       locale: 'en',
       template:
@@ -4060,6 +4065,11 @@ export const messageCatalog: ApplicationMessageCatalog = {
       template: 'Create new lists',
     },
     {
+      key: 'app_shell.package_import.location',
+      locale: 'en',
+      template: 'Stock for {location}',
+    },
+    {
       key: 'app_shell.package_import.mode',
       locale: 'en',
       template: 'How do you want to use this workbook?',
@@ -4079,6 +4089,26 @@ export const messageCatalog: ApplicationMessageCatalog = {
       key: 'app_shell.package_import.offline',
       locale: 'en',
       template: 'Stock import without an assistant',
+    },
+    {
+      key: 'app_shell.package_import.preview_all',
+      locale: 'en',
+      template: 'Showing {shown} of {total} products',
+    },
+    {
+      key: 'app_shell.package_import.preview_partial',
+      locale: 'en',
+      template: 'First {shown} of {total} products',
+    },
+    {
+      key: 'app_shell.package_import.product',
+      locale: 'en',
+      template: 'Product',
+    },
+    {
+      key: 'app_shell.package_import.quantity',
+      locale: 'en',
+      template: 'Quantity',
     },
     {
       key: 'app_shell.package_import.reason_after_last_row',

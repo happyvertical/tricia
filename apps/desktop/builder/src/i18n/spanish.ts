@@ -2100,6 +2100,12 @@ export const spanishMessages = {
   'app_shell.package_import.assistant': 'Usar tu asistente',
   'app_shell.package_import.disclosure':
     'Para otros formatos, conecta un asistente. Recibe los nombres de las hojas, los encabezados detectados que pueden incluir valores de celdas, los tipos de columna, el número de filas, las operaciones disponibles y tu nota. Debes confirmar antes de enviar datos a un asistente remoto.',
+  'app_shell.package_import.details': 'Detalles',
+  'app_shell.package_import.location': 'Existencias de {location}',
+  'app_shell.package_import.preview_partial': 'Primeros {shown} de {total} productos',
+  'app_shell.package_import.preview_all': 'Se muestran {shown} de {total} productos',
+  'app_shell.package_import.product': 'Producto',
+  'app_shell.package_import.quantity': 'Cantidad',
   'app_shell.package_import.title': 'Añadir registros a esta aplicación',
   'app_shell.package_import.intro':
     'Elige un archivo .xlsx con registros como productos y recuentos de existencias. Importa las listas nuevas por separado. No se admiten ventas anteriores. Guarda las fechas como texto en los campos de texto.',

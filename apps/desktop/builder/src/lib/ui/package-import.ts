@@ -8,6 +8,11 @@ export interface PackageImportReview {
   runs: number;
   undo: 'none';
   repeat: 'same_person';
+  stockPreview?: {
+    items: { code: string; name: string; quantity: number }[];
+    totalItems: number;
+    location: string;
+  };
   tables: {
     key: string;
     sheet: string;
