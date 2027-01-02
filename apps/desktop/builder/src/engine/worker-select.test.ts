@@ -10,6 +10,7 @@ import {
   workerBundleInputDigest,
 } from './worker-bundle-recipe.ts';
 import {
+  packedPackages,
   resetWorkerSelection,
   selectWorker,
   suppliedWorkerMode,
@@ -96,6 +97,29 @@ describe('worker selection (#6349)', () => {
       reason: 'requested',
     });
     expect(pick(f, 'auto').url.toString()).toBe(pathToFileURL(f.bundle).href);
+  });
+
+  it('rejects a changed shared chunk or a package module outside the bundle', () => {
+    const f = fakePackage();
+    const dir = join(f.root, 'worker-bundle');
+    const outputs = {
+      ...f.manifest.outputs as Record<string, string>,
+      'package-1.js': sha256('package'),
+      'chunk.js': sha256('shared'),
+    };
+    const entry = pathToFileURL(f.bundle);
+    const packages = {
+      stock: { version: '1.2.3', modules: { 'dist/index.js': 'package-1.js' } },
+    };
+    writeFileSync(join(dir, 'package-1.js'), 'package');
+    writeFileSync(join(dir, 'chunk.js'), 'shared');
+    f.writeManifest({ ...f.manifest, outputs, packages });
+    expect(packedPackages(entry).stock.version).toBe('1.2.3');
+    writeFileSync(join(dir, 'chunk.js'), 'changed');
+    expect(pick(f, 'auto')).toMatchObject({ mode: 'source', reason: 'digest-mismatch' });
+    packages.stock.modules['dist/index.js'] = '../package-1.js';
+    f.writeManifest({ ...f.manifest, outputs, packages });
+    expect(packedPackages(entry)).toEqual({});
   });
 
   const cases: Array<[string, string, (f: Fake) => void]> = [
