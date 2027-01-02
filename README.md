@@ -114,10 +114,10 @@ run `pnpm build:android:combined /path/to/cloud-endpoints.json` from the reposit
 root. Notes and photos stay on the device. The hosted-only and standalone
 debug builds remain available.
 
-CI builds and smoke-tests unsigned installers for all three desktop platforms. The release workflow
-signs the macOS and Windows installers and publishes the Linux DEB. See
+Desktop CI builds and smoke-tests the unsigned Linux installer. Signed desktop publishing is
+paused while compatible macOS and Windows Nomad runners are qualified. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for validation commands and the [release guide](docs/releasing.md)
-for publishing steps.
+for release requirements.
 
 ## Help and contributing
 

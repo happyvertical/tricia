@@ -12,7 +12,10 @@ test('every desktop workflow target can run the standalone Tricia shell', () => 
     new URL('../../../.github/workflows/desktop.yml', import.meta.url),
     'utf8',
   );
-  const targets = workflow.match(/^ +targets: (.+)$/m)[1].split(',');
+  const selection = workflow.match(/^ +targets: \$\{\{ .+ && '([^']+)' \|\| '([^']+)' \}\}$/m);
+  assert.ok(selection, 'desktop workflow must declare release and verification target lists');
+  const [, releaseTargets, verificationTargets] = selection;
+  const targets = new Set([...releaseTargets.split(','), ...verificationTargets.split(',')]);
   const shells = desktopShells();
   for (const target of targets) {
     assert.deepEqual(

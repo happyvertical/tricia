@@ -1,8 +1,7 @@
 name: Desktop
 
-# Pull requests and desktop changes on main build unsigned installers and run
-# the launch smoke test. A signed release happens only on a manual run from main
-# with "release" ticked, gated by the protected `desktop-release` environment.
+# Pull requests, desktop changes on main and unsigned manual runs build and
+# smoke-test the Linux installer. Signed publishing requires qualified native runners.
 on:
   pull_request:
     branches:
@@ -19,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: Sign, notarize and publish a release (main only)
+        description: Request a signed release (currently blocked pending native runners)
         type: boolean
         default: false
 
@@ -28,8 +27,6 @@ on:
 permissions:
   contents: write
   actions: read
-  # The called workflow requests it for its Windows jobs; GitHub checks it even when they are skipped.
-  id-token: write
 
 concurrency:
   group: desktop-${{ github.ref }}
@@ -37,12 +34,24 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  release-capacity:
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require qualified native release capacity
+        run: |
+          echo "::error::Signed desktop publishing is blocked. Ask HappyVertical CI maintainers to qualify repository-accessible macOS arm64 and Windows x64 Nomad runners for the protected desktop-release environment before retrying."
+          exit 1
+
   desktop:
-    # Pinned to the commit tagged v0.83.4, matching apps/desktop's lockfile.
-    uses: happyvertical/smrt/.github/workflows/desktop-consumer-build.yml@1099037a3a27464db0e1b47063cc9a0d3eb19f1e # v0.83.4
+    needs: release-capacity
+    if: ${{ !cancelled() && (needs.release-capacity.result == 'success' || !inputs.release) }}
+    # Workflow-only runner policy update compatible with the v0.83.4 package cohort.
+    uses: happyvertical/smrt/.github/workflows/desktop-consumer-build.yml@5bf61ceed75af91537694a94674cca0373d1e653 # runner policy for v0.83.4
     with:
       app_dir: apps/desktop
-      targets: aarch64-apple-darwin,x86_64-unknown-linux-gnu,x86_64-pc-windows-gnu
+      targets: ${{ github.event_name == 'workflow_dispatch' && inputs.release && 'aarch64-apple-darwin,x86_64-unknown-linux-gnu,x86_64-pc-windows-gnu' || 'x86_64-unknown-linux-gnu' }}
       bridge_path: apps/desktop/node_modules/@happyvertical/smrt-app-cli/dist/bin/smrt-mcp-bridge.mjs
       smrt_desktop_version: 0.83.4
       use_package_build_script: true
@@ -66,13 +75,16 @@ jobs:
         run: |
           set -euo pipefail
           dir="$(mktemp -d)"
-          # "<pattern> <stable name>" per platform.
+          # Stage one installer for every platform before uploading their aliases.
+          aliases=()
           while read -r pattern stable; do
             gh release download desktop-latest --pattern "$pattern" --dir "$dir"
-            mv "$dir"/$pattern "$dir/$stable"
-            gh release upload desktop-latest "$dir/$stable" --clobber
+            source="$(find "$dir" -maxdepth 1 -type f -name "$pattern")"
+            mv "$source" "$dir/$stable"
+            aliases+=("$dir/$stable")
           done <<'LIST'
           Tricia_*_aarch64-apple-darwin.dmg Tricia-macos-arm64.dmg
           Tricia_*_x86_64-unknown-linux-gnu.deb Tricia-linux-x64.deb
           Tricia_*_x86_64-pc-windows-gnu-setup.exe Tricia-windows-x64-setup.exe
           LIST
+          gh release upload desktop-latest "${aliases[@]}" --clobber

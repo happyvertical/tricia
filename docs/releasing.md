@@ -5,12 +5,22 @@ GitHub release carries the notes. The site reads both from GitHub, so neither ne
 
 ## Before merging desktop changes
 
-Check the PR head has green CI and unsigned Desktop builds for macOS, Linux and Windows,
-including the launch smoke tests. The push to `main` runs the unsigned Desktop workflow again.
-Signing and notarization run on a separate manual release from `main`, with approval through the
-`desktop-release` environment.
+Check the PR head has green CI and an unsigned Linux Desktop build with the launch smoke test.
+A push to `main` or an unsigned manual dispatch runs the same Linux verification.
+Run `node --test scripts/desktop-workflow-policy.test.mjs` and `actionlint` when changing
+the workflow or its SMRT pin.
+
+Signed desktop publishing is paused. Ask HappyVertical CI maintainers to qualify
+macOS arm64 and Windows x64 Nomad runners with access to this public repository and the
+protected `desktop-release` environment. Enable the gated full-platform release only after the runners
+can build, smoke-test, sign and, for macOS, notarize the installers with the existing protections.
+Restore desktop workflow OIDC access only when the protected Windows signing jobs need it again.
+A signed dispatch currently fails at the capacity check before packaging or publishing, leaving
+the rolling release and its download aliases untouched.
 
 ## 1. Publish the signed build
+
+Follow these steps once native capacity is qualified and the full-platform release is re-enabled.
 
 1. Set the version in `apps/desktop/package.json` above the current version in the rolling feed.
    It becomes the installer version and lets existing installations detect the update.
@@ -24,6 +34,8 @@ Signing and notarization run on a separate manual release from `main`, with appr
    from the run page ("Review deployments").
 4. Every leg is built, signed (macOS is also notarized), verified against the updater public key in
    `apps/desktop/smrt-desktop.json`, and only then uploaded.
+5. The alias job stages a source installer for each platform before uploading the fixed download
+   names. Check that the alias job succeeds before publishing release notes.
 
 The workflow publishes to one rolling prerelease tagged `desktop-latest`. It holds the installers
 and the update feed `latest.json`, and each new build replaces its files. It is not a versioned
