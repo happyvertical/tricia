@@ -17,6 +17,9 @@ importers:
       '@happyvertical/smrt-web':
         specifier: 0.83.4
         version: 0.83.4(typescript@6.0.3)
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
 
   apps/web:
     dependencies:

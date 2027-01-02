@@ -102,9 +102,10 @@ pnpm --dir apps/desktop install --frozen-lockfile --ignore-scripts
 pnpm --dir apps/desktop build
 ```
 
-For an [Android cloud debug build](apps/android/README.md#hosted-android-test-build),
-run `pnpm build:android:cloud /path/to/cloud-endpoints.json` from the repository
-root. The Android build uses the same product identity and SMRT version.
+For [hosted sign-in and offline capture in one Android test app](apps/android/README.md#combined-android-test-build),
+run `pnpm build:android:combined /path/to/cloud-endpoints.json` from the repository
+root. Notes and photos stay on the device. The hosted-only and standalone
+debug builds remain available.
 
 CI builds and smoke-tests unsigned installers for all three desktop platforms. The release workflow
 signs the macOS and Windows installers and publishes the Linux DEB. See

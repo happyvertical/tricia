@@ -12,6 +12,7 @@
     "dev": "pnpm --filter @tricia/web dev",
     "build": "pnpm --filter @tricia/web build",
     "build:android:cloud": "node scripts/build-android-cloud.mjs",
+    "build:android:combined": "node scripts/build-android-combined.mjs",
     "build:static": "TRICIA_STATIC=1 pnpm --filter @tricia/web build",
     "test": "pnpm --filter @tricia/web test && pnpm --dir apps/desktop test",
     "typecheck": "pnpm --filter @tricia/web typecheck",
@@ -20,6 +21,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.7",
     "@happyvertical/smrt-android": "0.83.4",
-    "@happyvertical/smrt-web": "0.83.4"
+    "@happyvertical/smrt-web": "0.83.4",
+    "esbuild": "0.28.2"
   }
 }

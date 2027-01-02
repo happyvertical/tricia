@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Tricia · Offline captures</title>
+  <link rel="stylesheet" href="./capture.css">
+  <script defer src="./capture.js"></script>
+</head>
+<body>
+  <main>
+    <header><img src="./tricia.svg" width="34" height="34" alt=""><span>Tricia</span></header>
+    <h1>Offline captures</h1>
+    <p>Saved on this device only. Anyone using this app on the device can see them.</p>
+    <fieldset id="editor" disabled>
+      <label for="note" id="heading">New capture</label>
+      <textarea id="note" rows="4" maxlength="10000" placeholder="Write a note or add a photo…" dir="auto"></textarea>
+      <img id="preview" alt="Attachment preview" hidden>
+      <div class="actions" id="add">
+        <button type="button" id="camera">Take photo</button>
+        <button type="button" id="gallery">Choose photo</button>
+      </div>
+      <div class="actions">
+        <button type="button" id="remove" hidden>Delete</button>
+        <button type="button" id="done" disabled>Done</button>
+      </div>
+    </fieldset>
+    <p id="status" role="status">Opening your captures…</p>
+    <h2>On this device</h2>
+    <div id="entries"></div>
+    <dialog id="confirm" aria-labelledby="question">
+      <h2 id="question">Delete this capture?</h2>
+      <p>The note and its local photo will be lost.</p>
+      <div class="actions">
+        <button type="button" id="cancel">Cancel</button>
+        <button type="button" id="erase">Delete</button>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>

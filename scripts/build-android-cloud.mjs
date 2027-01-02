@@ -27,18 +27,22 @@ export function cloudConfig(cloud) {
   };
 }
 
-export function checkHostedShell(offer) {
-  const requested = resolveShellCapabilities({ preset: 'hosted' }, offer);
+export function checkHostedShell(offer, combined = false) {
+  const preset = combined ? 'offline-capable' : 'hosted';
+  const requested = resolveShellCapabilities({ preset }, offer);
   // The resolver checks that requested features exist. This build must also
-  // exclude extra surfaces, including an installed client with offline work.
+  // exclude extra surfaces such as a paired desktop or a local server.
   if (!isDeepStrictEqual(requested, offer)) {
-    throw new Error('Expected a hosted-only Android shell');
+    throw new Error(
+      combined ? 'Expected the combined Android shell' : 'Expected a hosted-only Android shell',
+    );
   }
 }
 
-if (import.meta.main) {
+export async function buildAndroid(prepareClient) {
+  const variant = prepareClient ? 'combined' : 'cloud';
   if (process.argv.length !== 3 || process.argv[2].startsWith('-')) {
-    throw new Error('Usage: pnpm build:android:cloud <cloud-endpoints.json>');
+    throw new Error(`Usage: pnpm build:android:${variant} <cloud-endpoints.json>`);
   }
   const config = cloudConfig(readJson(process.argv[2]));
   // Use the pinned CLI from the workspace on every OS, including Windows.
@@ -46,6 +50,11 @@ if (import.meta.main) {
   const cli = join(host, readJson(join(host, 'package.json')).bin['smrt-android']);
   const stage = mkdtempSync(join(tmpdir(), 'tricia-android-cloud-'));
   try {
+    if (prepareClient) {
+      config.client = join(stage, 'client');
+      config.media = true;
+      await prepareClient(config.client, config.cloud);
+    }
     writeFileSync(join(stage, 'smrt-android.json'), JSON.stringify(config), { mode: 0o600 });
     const output = join(stage, 'dist');
     const result = spawnSync(process.execPath, [cli, 'build', '--config', stage, '--out', output], {
@@ -58,8 +67,8 @@ if (import.meta.main) {
       const { version } = readJson(join(config.app, 'package.json'));
       const apk = `${config.applicationId}.dev-${version}.apk`;
       const report = `${apk}.capabilities.json`;
-      checkHostedShell(readJson(join(output, report)));
-      const destination = join(android, 'dist/cloud');
+      checkHostedShell(readJson(join(output, report)), Boolean(prepareClient));
+      const destination = join(android, 'dist', variant);
       mkdirSync(destination, { recursive: true });
       for (const file of [report, apk]) {
         copyFileSync(join(output, file), join(destination, file));
@@ -70,3 +79,5 @@ if (import.meta.main) {
     rmSync(stage, { recursive: true, force: true });
   }
 }
+
+if (import.meta.main) await buildAndroid();
