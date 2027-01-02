@@ -274,9 +274,16 @@ keeps its own configuration.
 
 Choosing Products and inventory stages a template. Only owner approval enables
 the two recipes. A workbook can then supply products, locations and receipts
-through the packages' existing operations. The desktop launch test uses a
-synthetic Excel workbook and a fixed mapping to exercise review, a repeated
-save and restart without sending anything to a provider.
+through the packages' existing operations.
+
+To try opening stock without an assistant, use an Excel `.xlsx` workbook
+with one sheet called `Stock` and the first row `Code`, `Item`, `Quantity`.
+For example, enter `RYE`, `Seeded rye`, `12` on the next row. Choose the
+offline stock review in Import and check the products, quantities and Shop
+location before saving. This path keeps the workbook on the device. Review
+alone makes no changes. The desktop launch test exercises the same mapping
+with a synthetic workbook and verifies a repeated save, restart and restore
+from an encrypted folder backup.
 
 ## Profiles and storage
 
