@@ -364,8 +364,15 @@ export function createNativeCookbookRecipes(options: {
     settings: NativeRecipeSettings,
     database: DatabaseInterface,
   ) {
+    const active = new Set(cookbook.recipes);
+    const activeRecipes = catalog.recipes.filter((recipe) => active.has(recipe.id));
+    const requiredModels = coveredModels(catalog, cookbook);
+    // A stock recipe may keep models brought by a sibling. Verify their storage
+    // without adding those models to the cookbook's exposed lists.
+    for (const recipe of activeRecipes)
+      for (const id of recipe.keeps ?? []) requiredModels.add(id);
     const modelIds = [];
-    for (const qualifiedName of coveredModels(catalog, cookbook)) {
+    for (const qualifiedName of requiredModels) {
       const model = ObjectRegistry.getExposureModel(qualifiedName);
       const table =
         model?.qualifiedName === qualifiedName ||
@@ -377,6 +384,7 @@ export function createNativeCookbookRecipes(options: {
     return {
       catalog,
       cookbook,
+      activeRecipes,
       installed: installed.installed,
       legacyEffects: installed.legacyEffects,
       scope: {
@@ -400,13 +408,12 @@ export function createNativeCookbookRecipes(options: {
     },
     setup?: SetupOperation,
   ) {
-    const active = new Set(input.cookbook.recipes);
     const mounted = new Set(input.scope.modelIds);
     const missing = [
       ...new Set(
-        input.catalog.recipes
-          .filter((recipe) => recipe.relationships && active.has(recipe.id))
-          .flatMap((recipe) => recipe.models)
+        input.activeRecipes
+          .filter((recipe) => recipe.relationships)
+          .flatMap((recipe) => [...recipe.models, ...(recipe.keeps ?? [])])
           .filter((id) => !mounted.has(id)),
       ),
     ];
@@ -562,7 +569,9 @@ export function createNativeCookbookRecipes(options: {
       const { input, authority } = checked;
       return {
         relationships: {
-          ...input,
+          activeRecipes: input.activeRecipes,
+          installed: input.installed,
+          legacyEffects: input.legacyEffects,
           scope: {
             modelIds: input.scope.modelIds,
             authorize: input.scope.authorize,
