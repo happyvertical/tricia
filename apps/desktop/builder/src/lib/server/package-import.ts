@@ -22,7 +22,7 @@ import {
   type WorkbookPackageReview,
 } from '../../engine/index.ts';
 import { comparable, filled, cellText } from '../../engine/workbook-tables.ts';
-import { stockMapping } from './stock-mapping.ts';
+import { stockMapping, stockPreview } from './stock-mapping.ts';
 import { getHost, getShellDb, shellProfile } from './host.ts';
 import { HttpError, json } from './http.ts';
 import { importSettings } from './import-settings.ts';
@@ -47,6 +47,7 @@ const MAX_UPLOAD_BYTES = 25 * 1024 * 1024 + MAX_MAPPING_BYTES + 10_000;
 
 /** What the person reviews before anything is written. */
 export interface PackageImportReview {
+  stockPreview?: ReturnType<typeof stockPreview>;
   /** Send it back with Apply: the plan that was reviewed. */
   fingerprint: string;
   /** How many saves the packages will be asked for. */
@@ -313,6 +314,7 @@ async function checked(
   const review: PackageImportReview = {
     fingerprint,
     runs: plan.runs.length,
+    stockPreview: stockPreview(input, plan),
     tables: plan.review.tables.map((table, index) => {
       const source = mapping.tables[index];
       return {

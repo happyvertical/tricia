@@ -195,6 +195,19 @@ describe('a workbook for the app’s packages', () => {
       expect(status).toBe(200);
       expect(body.review.tables[0].total.sum).toBe(15);
       expect(body.mapping).toEqual(MAPPING);
+      expect(body.review.stockPreview).toEqual({
+        location: 'Shop',
+        totalItems: 2,
+        items: [
+          { code: 'M1', name: 'Mug', quantity: 10 },
+          { code: 'B1', name: 'Bowl', quantity: 5 },
+        ],
+      });
+      const empty = await send(shell.owner, 'stock', [
+        headings,
+        ['J1', 'Jug', 0],
+      ]);
+      expect(empty.body.review.stockPreview.items[0].quantity).toBe(0);
       expect(
         (await send(shell.owner, 'review', fresh, { mapping: body.mapping }))
           .body.fingerprint,
