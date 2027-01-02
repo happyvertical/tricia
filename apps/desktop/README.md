@@ -146,9 +146,13 @@ After the disposable instance has passed UI verification, promote its exact heal
 owner instance with `node apps/desktop/dev.mjs promote --from-instance qa`. The runner copies and
 checks the build snapshot before stopping the owner process. It retains the owner port and profile,
 keeps QA running, and creates a verified private backup of the stopped owner data before starting
-the candidate. Replacing a prior build through `refresh` uses the same rollback process. If startup fails, the runner stops the candidate and restores both data directories
+the candidate. Replacing a prior build through `refresh` uses the same rollback process. The runner
+excludes the instance's `home/.codex/tmp` directory from this backup because Codex regenerates
+its temporary command links. It checks links elsewhere in the profile and home, including links
+into that directory. If startup fails, the runner stops the candidate and restores both data directories
 before restarting the previous build. The verified backup and candidate-mutated data remain available
-for recovery. An incomplete backup never permits candidate startup. If restoration cannot be verified,
+for recovery. An incomplete backup prevents candidate startup. The runner reports the validation
+failure or filesystem error code when available. If restoration cannot be verified,
 the runner leaves the host stopped and reports the recovery marker and retained paths; starting or
 promoting another host is blocked until that recovery is resolved.
 
