@@ -549,3 +549,73 @@ test('a reviewed stock sheet supplies a sale and its reversal on the local deskt
     assert.equal(await available(), 12);
   });
 });
+
+test('a PDF retry keeps one original and only the reviewed revision can be closed', {
+  timeout: 120_000,
+  skip: process.platform === 'win32' && 'This probe checks graceful POSIX shutdown',
+}, async (t) => {
+  const { pdf } = await import('../builder/src/test/pdf.ts');
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'tricia-invoice-launch-')));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  const bytes = pdf(['Invoice 4417 total 120.50', 'Second page text']);
+  const items = '/api/shell/documents/items';
+  let id;
+  await withSidecar(root, 1, false, async ({ cookie, origin, request }) => {
+    const body = new FormData();
+    body.set('file', new File([bytes], 'sample-invoice.pdf', { type: 'application/pdf' }));
+    const requestId = crypto.randomUUID();
+    const upload = (body) =>
+      request(items, {
+        method: 'POST',
+        body,
+        headers: { origin, cookie, 'Idempotency-Key': requestId },
+      });
+    const r = await upload(body);
+    assert.equal(r.status, 202);
+    id = (await r.json()).id;
+    assert.ok(id);
+    const repeated = await upload(body);
+    assert.equal(repeated.status, 202);
+    assert.deepEqual(await repeated.json(), { id, duplicate: true });
+    const different = new FormData();
+    different.set(
+      'file',
+      new File([pdf(['Different invoice'])], 'sample-invoice.pdf', { type: 'application/pdf' }),
+    );
+    const refused = await upload(different);
+    assert.equal(refused.status, 400);
+    for (let i = 0; i < 120; i++) {
+      const list = await (await request(items, { headers: { cookie } })).json();
+      assert.equal(list.items.length, 1);
+      if (list.items.some((row) => row.item.id === id && row.state === 'unresolved')) return;
+      await delay(250);
+    }
+    throw Error('Timed out waiting for invoice review');
+  });
+  await withSidecar(root, 2, false, async ({ cookie, origin, request }) => {
+    const path = `${items}/${id}`;
+    const loaded = await request(path, { headers: { cookie } });
+    assert.equal(loaded.status, 200);
+    const { view } = await loaded.json();
+    assert.match(JSON.stringify(view), /Invoice 4417 total 120\.50/);
+    assert.match(JSON.stringify(view), /Second page text/);
+    const address = view.evidence[0].viewUrl;
+    assert.ok(address.startsWith(`${path}/`));
+    assert.ok([401, 403].includes((await request(address)).status));
+    const file = await request(address, { headers: { cookie } });
+    assert.equal(file.status, 200);
+    assert.deepEqual(new Uint8Array(await file.arrayBuffer()), bytes);
+    const resolve = (match) =>
+      request(`${path}/resolve`, {
+        method: 'POST',
+        headers: { cookie, origin, 'content-type': 'application/json', 'if-match': match },
+        body: JSON.stringify({ requestId: crypto.randomUUID() }),
+      });
+    assert.equal((await resolve('"stale"')).status, 412);
+    assert.equal((await resolve(loaded.headers.get('etag'))).status, 200);
+    assert.equal(
+      (await (await request(items, { headers: { cookie } })).json()).items[0].state,
+      'resolved',
+    );
+  });
+});

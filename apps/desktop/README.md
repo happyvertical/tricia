@@ -287,19 +287,25 @@ from an encrypted folder backup.
 
 ## Sales and stock integration
 
-This integration requires the recipe factories, transaction host and local
-PDF intake changes in [SMRT #6787](https://github.com/happyvertical/smrt/issues/6787).
-It is for local testing with the corresponding SDK build until all desktop
-pins can move to one published release. The normal 0.83.4 install lacks
-these APIs.
-
 Choose **Sales and stock** and approve the template. Import opening stock,
 then use **Actions** to approve the location and the unit for each SKU.
 Drafting an order leaves stock unchanged. Posting takes stock, replaying
 the same request leaves the quantity alone, and reversing it returns the
 units. The launch test checks a three-unit sale, retry and reversal.
-PDF intake is available to the local desktop owner and shares the workbook
-queue. Existing Stock and orders installations keep their selected profile.
+Existing Stock and orders installations keep their selected profile.
+
+## Document intake
+
+The desktop owner can add PDFs in **Documents**. The document and workbook
+queues use the same local job runner. The owner can read the extracted text
+and original without an AI connection. Sharing text with an assistant
+requires approval for each document.
+
+The launch test uploads a two-page PDF twice with the same request ID,
+then tries to reuse that ID for different content. After restarting, it
+checks both pages, compares the original bytes and verifies that an
+anonymous request cannot retrieve them. Only a review of the current
+revision can close the document.
 
 ## Profiles and storage
 
