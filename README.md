@@ -29,10 +29,13 @@ Windows releases also include signed update payloads.
 
 ## Build and use your own app
 
-Create a local owner profile and start with an Excel workbook or a blank app.
-The builder adds records, forms, lists and reports to your application. An AI
-connection is optional. Connect your own provider on the welcome screen or
-under **Settings → Assistant** to use the assistant and workbook import.
+In the next desktop version, you can skip AI setup and choose a template such
+as **Customers and invoices**. Review what the template adds, then apply it to
+start entering records. You can close Tricia and pick up where you left off.
+
+To start from an Excel workbook or build a blank app with the assistant,
+connect your own provider on the welcome screen. You can also connect later
+under **Settings → Assistant**.
 
 The assistant sends your request and the app data it needs to your chosen
 provider. Workbook import sends the workbook's structure, formulas and a few

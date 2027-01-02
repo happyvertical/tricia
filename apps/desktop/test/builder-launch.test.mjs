@@ -311,3 +311,85 @@ test('a selected Stock and orders profile keeps its owner, preferences and data 
     });
   }
 });
+
+test('a fresh owner can review a template without AI and reopen a customer invoice', {
+  timeout: 120_000,
+  skip: process.platform === 'win32' && 'This probe checks graceful POSIX shutdown',
+}, async (t) => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'tricia-welcome-launch-')));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  const records = '/api/shell/records';
+  const name = 'Harvest Market';
+  let customer;
+  let invoice;
+  let line;
+
+  // Launch zero can be an older installation in an upgrade rehearsal.
+  await withSidecar(root, 1, false, async ({ request, cookie, origin }) => {
+    const post = (path, body) =>
+      request(path, {
+        method: 'POST',
+        headers: { cookie, origin, 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    const selection = { surface: 'welcome', id: 'customers-invoices' };
+    const stage = async (body) => {
+      const response = await post('/api/shell/templates', body);
+      assert.equal(response.status, 200, await response.clone().text());
+      return (await response.json()).result;
+    };
+    const { attempt } = await stage(selection);
+    assert.ok(attempt);
+    assert.equal((await stage({ ...selection, attempt })).attempt, attempt);
+    const complete = () => post('/api/shell/onboarding/complete', { start: 'template', attempt });
+    assert.equal((await complete()).status, 409);
+    const before = await request('/api/shell/describe', { headers: { cookie } });
+    assert.deepEqual((await before.json()).models, {});
+
+    let review;
+    const deadline = Date.now() + 15_000;
+    while (Date.now() < deadline) {
+      const response = await request('/api/shell/changes', { headers: { cookie } });
+      assert.equal(response.status, 200);
+      review = await response.json();
+      if (review.canApply) break;
+      await delay(150);
+    }
+    assert.equal(review?.canApply, true, JSON.stringify(review?.blockers));
+    const approved = await post('/api/shell/changes/apply', {
+      expect: review.digest,
+      generation: review.generation,
+      welcomeAttempt: attempt,
+    });
+    assert.equal(approved.status, 200, await approved.clone().text());
+    assert.equal((await complete()).status, 200);
+    const create = async (model, data) => {
+      const response = await post(`${records}/${model}`, data);
+      assert.equal(response.status, 201, await response.clone().text());
+      const { id } = await response.json();
+      assert.ok(id);
+      return id;
+    };
+    customer = await create('Customer', { name });
+    invoice = await create('Invoice', { customer, number: 'INV-7', status: 'Draft' });
+    line = await create('InvoiceLine', {
+      document: invoice,
+      description: 'Seeded rye',
+      quantity: 3,
+      unitPrice: 650,
+    });
+  });
+  await withSidecar(root, 2, false, async ({ request, cookie }) => {
+    const read = async (model, id) => {
+      const response = await request(`${records}/${model}/${id}`, { headers: { cookie } });
+      assert.equal(response.status, 200);
+      return response.json();
+    };
+    assert.equal((await read('Customer', customer)).name, name);
+    assert.equal((await read('Invoice', invoice)).customer, customer);
+    const item = await read('InvoiceLine', line);
+    assert.equal(item.document, invoice);
+    assert.equal(item.quantity, 3);
+    assert.equal(item.unitPrice, 650);
+  });
+});
