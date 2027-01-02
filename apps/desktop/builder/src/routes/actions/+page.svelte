@@ -2,6 +2,7 @@
 import { fieldWords } from '@happyvertical/smrt-svelte/operations/forms';
 import { ShellSectionIcon } from '@happyvertical/smrt-svelte/workspace';
 import { useI18n as useShellI18n } from '@happyvertical/smrt-ui/i18n';
+import MarketStock from '#lib/components/MarketStock.svelte';
 import { M as ShellM } from '../../i18n/messages.js';
 import type { PageProps } from './$types';
 
@@ -11,7 +12,11 @@ let { data }: PageProps = $props();
 <svelte:head><title>{shellT(ShellM['app_shell.actions.title'])}</title></svelte:head>
 <div class="smrt-app-shell__page">
   <header class="smrt-app-shell__head"><h1>{shellT(ShellM['app_shell.actions.title'])}</h1></header>
-  {#if data.groups.length === 0}<p class="smrt-app-shell__empty">{shellT(ShellM['app_shell.actions.none'])}</p>{/if}
+  {#if data.marketStock}
+    {#key data.marketStock}<MarketStock setup={data.marketStock} />{/key}
+  {:else if data.groups.length === 0}
+    <p class="smrt-app-shell__empty">{shellT(ShellM['app_shell.actions.none'])}</p>
+  {/if}
   {#each data.groups as group (group.recipe)}
     <section class="smrt-app-shell-actions__group" aria-labelledby={`actions-${group.recipe}`}>
       <h2 class="smrt-app-shell-actions__heading" id={`actions-${group.recipe}`}>{fieldWords(group.recipe)}</h2>

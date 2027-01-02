@@ -1987,6 +1987,18 @@ export const M = defineMessages({
   'app_shell.phone_access.intro':
     'Let your phone reach the app on this computer. A phone you pair stays paired until you revoke it.',
   'app_shell.menu.actions': 'Actions',
+  'app_shell.market_stock.approve': 'Approve stock settings',
+  'app_shell.market_stock.choose_unit': 'Enter a unit for at least one product.',
+  'app_shell.market_stock.explanation': 'Posting a sale takes stock from this location. Enter the unit you count for each product you sell, such as bag or bunch.',
+  'app_shell.market_stock.failed': 'Could not save the settings. Check the location and units, then try again.',
+  'app_shell.market_stock.hidden': 'Hidden',
+  'app_shell.market_stock.location': 'Stock location',
+  'app_shell.market_stock.missing': 'Add a product and a stock location before setting up sales.',
+  'app_shell.market_stock.saved': 'Stock settings approved.',
+  'app_shell.market_stock.select': 'Choose a location',
+  'app_shell.market_stock.title': 'Stock for market sales',
+  'app_shell.market_stock.unit': 'Unit, e.g. bag',
+  'app_shell.market_stock.waiting': 'Apply or discard waiting changes before approving stock settings.',
   'app_shell.actions.title': 'Actions',
   'app_shell.actions.none':
     'The packages in this app have no actions to run here yet.',

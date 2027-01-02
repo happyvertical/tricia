@@ -2068,6 +2068,18 @@ export const spanishMessages = {
   'app_shell.phone_access.intro':
     'Permite que tu teléfono acceda a la aplicación de este equipo. Un teléfono vinculado sigue vinculado hasta que lo revoques.',
   'app_shell.menu.actions': 'Acciones',
+  'app_shell.market_stock.approve': 'Aprobar ajustes de inventario',
+  'app_shell.market_stock.choose_unit': 'Introduce una unidad para al menos un producto.',
+  'app_shell.market_stock.explanation': 'Al registrar una venta, se descuenta el inventario de esta ubicación. Introduce la unidad que usas para contar cada producto que vendes, como bolsa o manojo.',
+  'app_shell.market_stock.failed': 'No se pudieron guardar los ajustes. Revisa la ubicación y las unidades y vuelve a intentarlo.',
+  'app_shell.market_stock.hidden': 'Oculto',
+  'app_shell.market_stock.location': 'Ubicación del inventario',
+  'app_shell.market_stock.missing': 'Añade un producto y una ubicación de inventario antes de configurar las ventas.',
+  'app_shell.market_stock.saved': 'Ajustes de inventario aprobados.',
+  'app_shell.market_stock.select': 'Elige una ubicación',
+  'app_shell.market_stock.title': 'Inventario para ventas en el mercado',
+  'app_shell.market_stock.unit': 'Unidad, p. ej. bolsa',
+  'app_shell.market_stock.waiting': 'Aplica o descarta los cambios pendientes antes de aprobar los ajustes de inventario.',
   'app_shell.actions.title': 'Acciones',
   'app_shell.actions.none':
     'Los paquetes de esta aplicación aún no tienen acciones para ejecutar aquí.',

@@ -3935,6 +3935,66 @@ export const messageCatalog: ApplicationMessageCatalog = {
       template: '{n} times',
     },
     {
+      key: 'app_shell.market_stock.approve',
+      locale: 'en',
+      template: 'Approve stock settings',
+    },
+    {
+      key: 'app_shell.market_stock.choose_unit',
+      locale: 'en',
+      template: 'Enter a unit for at least one product.',
+    },
+    {
+      key: 'app_shell.market_stock.explanation',
+      locale: 'en',
+      template: 'Posting a sale takes stock from this location. Enter the unit you count for each product you sell, such as bag or bunch.',
+    },
+    {
+      key: 'app_shell.market_stock.failed',
+      locale: 'en',
+      template: 'Could not save the settings. Check the location and units, then try again.',
+    },
+    {
+      key: 'app_shell.market_stock.hidden',
+      locale: 'en',
+      template: 'Hidden',
+    },
+    {
+      key: 'app_shell.market_stock.location',
+      locale: 'en',
+      template: 'Stock location',
+    },
+    {
+      key: 'app_shell.market_stock.missing',
+      locale: 'en',
+      template: 'Add a product and a stock location before setting up sales.',
+    },
+    {
+      key: 'app_shell.market_stock.saved',
+      locale: 'en',
+      template: 'Stock settings approved.',
+    },
+    {
+      key: 'app_shell.market_stock.select',
+      locale: 'en',
+      template: 'Choose a location',
+    },
+    {
+      key: 'app_shell.market_stock.title',
+      locale: 'en',
+      template: 'Stock for market sales',
+    },
+    {
+      key: 'app_shell.market_stock.unit',
+      locale: 'en',
+      template: 'Unit, e.g. bag',
+    },
+    {
+      key: 'app_shell.market_stock.waiting',
+      locale: 'en',
+      template: 'Apply or discard waiting changes before approving stock settings.',
+    },
+    {
       key: 'app_shell.menu.actions',
       locale: 'en',
       template: 'Actions',
