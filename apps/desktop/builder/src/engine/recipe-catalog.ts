@@ -60,6 +60,11 @@ export interface Recipe {
   requires?: string[];
   /** Alternatives: one id of each inner list must be on. */
   requiresAny?: string[][];
+  /**
+   * Shipped classes (qualified) whose lists this recipe keeps to its
+   * package's operations while it is on; they may be another recipe's.
+   */
+  keeps?: string[];
   /** The recipe's operations: `[module file URL, export name]`. */
   operationSurface?: [module: string, exportName: string];
 }
@@ -96,6 +101,7 @@ interface ManifestField {
 }
 interface ManifestObject {
   className?: string;
+  extends?: string;
   importPath?: string;
   collectionOf?: string;
   fields?: Record<string, ManifestField>;
@@ -111,6 +117,7 @@ interface ManifestRecipe {
   models?: unknown;
   requires?: unknown;
   requiresAny?: unknown;
+  keeps?: unknown;
   operationSurface?: unknown;
   /** Per model (qualified name): the recipe's narrowing of what it exposes. */
   options?: Record<
@@ -178,6 +185,29 @@ const strings = (v: unknown): string[] =>
 /** A model class of the package (not its collection) that owns a table. */
 const isModel = (o: ManifestObject) =>
   o.collectionOf === undefined && !!o.schema?.tableName && !!o.className;
+
+/**
+ * The lists a recipe keeps (`keeps` in its manifest): models of its own
+ * package, with the classes each extends. A list of a parent class shows the
+ * child's rows too (every contract, the orders among them), so an edit there
+ * would change a kept row: it is kept with it. A name that is not a model of
+ * this package keeps nothing here; the scanner refuses it where it is written.
+ */
+function kept(manifest: PackageManifest, declared: unknown): string[] {
+  const out = new Set<string>();
+  for (const qn of strings(declared)) {
+    let at: string | undefined = qn;
+    while (at && Object.hasOwn(manifest.objects, at) && !out.has(at)) {
+      const object: ManifestObject = manifest.objects[at];
+      if (!isModel(object)) break;
+      out.add(at);
+      at = object.extends
+        ? `${manifest.packageName}:${object.extends}`
+        : undefined;
+    }
+  }
+  return [...out];
+}
 
 /**
  * A table that points at another is made after it: PostgreSQL refuses a link
@@ -317,7 +347,9 @@ export function installRecipePackages(
     ].map(urlOf);
     for (const recipe of manifest.recipes ?? []) {
       if (typeof recipe.id !== 'string') continue;
+      const keeps = kept(manifest, recipe.keeps);
       const entry: Recipe = {
+        ...(keeps.length ? { keeps } : {}),
         tables: inLinkOrder(models),
         models: {},
         package: {

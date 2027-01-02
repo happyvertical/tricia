@@ -2,13 +2,14 @@
 // reads the packages' manifests; nothing in it is written for them. Runs on
 // SQLite (the default config) and on brokered PGlite (`pnpm test:pglite`).
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hostOwner } from '../test/engine-principal.ts';
 import { harnessDatabase } from './db/harness.ts';
 import { PACKAGE_OPERATIONS_TABLE } from './db/package-operations.ts';
+import { EMPTY_APP, packageWriteProblem } from './definition.ts';
 import { NoPrincipalError, PermissionDeniedError } from './errors.ts';
 import {
   AppHost,
@@ -1274,6 +1275,49 @@ describe('the packed worker', () => {
 });
 
 describe('the recipe catalog', () => {
+  it('protects a shared parent list only while its keeping recipe is enabled', () => {
+    const root = tmp('kept-lists-');
+    const name = 'fixture';
+    const dir = join(root, 'node_modules', name);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(
+      join(dir, 'package.json'),
+      JSON.stringify({ name, exports: { './manifest': './manifest.json' } }),
+    );
+    const schema = { tableName: 'contracts' };
+    writeFileSync(
+      join(dir, 'manifest.json'),
+      JSON.stringify({
+        packageName: name,
+        packageVersion: '1.0.0',
+        objects: {
+          'fixture:Contract': { className: 'Contract', schema },
+          'fixture:Order': { className: 'Order', extends: 'Contract', schema },
+        },
+        recipes: [
+          { id: 'fixture.lists', models: ['fixture:Contract'] },
+          { id: 'fixture.sales', models: ['fixture:Order'], keeps: ['fixture:Order'] },
+        ],
+      }),
+    );
+    installRecipePackages([name], join(root, 'host.js'));
+    const def = {
+      ...EMPTY_APP,
+      recipes: ['fixture.lists'],
+      models: {
+        Contract: {
+          extends: 'fixture:Contract',
+          fields: { note: { type: 'text' as const } },
+        },
+      },
+    };
+    expect(packageWriteProblem(def, 'Contract', 'delete')).toBeNull();
+    def.recipes.push('fixture.sales');
+    expect(packageWriteProblem(def, 'Contract', 'delete')).toMatch(/kept/);
+    expect(packageWriteProblem(def, 'Contract', 'update', ['note', 'status'])).toMatch(/kept/);
+    expect(packageWriteProblem(def, 'Contract', 'update', ['note'])).toBeNull();
+  });
+
   it('reads recipes from the manifests and names what each needs', () => {
     installRecipePackages(PACKAGES);
     const recipe = RECIPES[STOCK];
