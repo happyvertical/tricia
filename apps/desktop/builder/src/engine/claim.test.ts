@@ -144,6 +144,35 @@ describe('the claim connection', () => {
     expect(ok.lost).toBe(false);
   });
 
+  it('rechecks a reset reported only inside the SQL adapter message', async () => {
+    const { raw } = fake();
+    let held = true;
+    const claim = createClaim(
+      raw,
+      'app_x',
+      { heartbeatMs: 0 },
+      undefined,
+      async () => held,
+    );
+    const reset = new Error(
+      'Failed to create system tables for Object: Failed to execute raw query: read ECONNRESET, code=ECONNRESET, errno=-54',
+    );
+    const write = () =>
+      claim.transaction(async () => {
+        throw reset;
+      });
+    // A transport symptom alone does not establish loss of the lock.
+    await expect(write()).rejects.toBe(reset);
+    expect(claim.lost).toBe(false);
+    await expect(
+      claim.transaction(async () => {
+        held = false;
+        throw reset;
+      }),
+    ).rejects.toBeInstanceOf(ClaimLostError);
+    expect(claim.lost).toBe(true);
+  });
+
   it('the heartbeat proves the claim on its own and loses it when the proof fails', async () => {
     const { raw } = fake();
     let held = true;
