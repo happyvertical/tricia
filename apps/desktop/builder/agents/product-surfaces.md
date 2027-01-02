@@ -249,6 +249,10 @@ The shared host code is `@happyvertical/smrt-ingestion/local-intake` (server)
 and the two page components in `@happyvertical/smrt-ingestion/svelte`
 (`LocalIntakeList`, `LocalIntakeDocument`); the cookbook host uses the same.
 
+The build includes both `smrt-assets` and `smrt-images`. Image extends the
+shared assets table with width, height and alt text. Hosted migrations must
+declare those columns even when the document screen is disabled.
+
 - **What a product sets.** `SMRT_APP_SHELL_DOCUMENTS=1` or
   `configureShell({ documents: true })`. Off by default. It is a switch, not
   an engine recipe: the intake tables are the shell's (`shell.db`), not an

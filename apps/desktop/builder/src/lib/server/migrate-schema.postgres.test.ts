@@ -214,6 +214,7 @@ describe.each(backends)('smrt-app-shell migrate-schema (%s)', (backend) => {
       'subscriptions',
       'secrets',
       'preferences',
+      'images',
       'inference',
     ])
       expect(wanted.has(`@happyvertical/smrt-${name}`), name).toBe(true);

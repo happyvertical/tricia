@@ -103,6 +103,7 @@
     "@happyvertical/smrt-features": "0.84.2",
     "@happyvertical/smrt-product-kit": "0.84.2",
     "@happyvertical/smrt-prompts": "0.84.2",
+    "@happyvertical/smrt-images": "0.84.2",
     "@happyvertical/smrt-inference": "0.84.2",
     "@happyvertical/smrt-ingestion": "0.84.2",
     "@happyvertical/smrt-manual": "0.84.2",

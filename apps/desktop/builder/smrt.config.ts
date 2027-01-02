@@ -4,6 +4,9 @@ export default {
     packages: [
       '@happyvertical/smrt-assets',
       '@happyvertical/smrt-features',
+      // Image shares the assets table. Include its columns in the build
+      // schema so hosted migrations and startup see the same definition.
+      '@happyvertical/smrt-images',
       '@happyvertical/smrt-inference',
       '@happyvertical/smrt-ingestion',
       '@happyvertical/smrt-jobs',
