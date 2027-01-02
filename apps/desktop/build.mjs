@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { join, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { includeCookbookProviders, resolveCookbookManifests } from './src/build-config.js';
+import { builderPackages } from './src/builder-packages.js';
 import { desktopShells } from './src/desktop-shell.js';
 
 desktopShells();
@@ -84,6 +85,13 @@ const build = spawnSync('pnpm', ['run', 'build'], {
 if (build.error) throw build.error;
 if (build.status !== 0) throw new Error('The Tricia builder build failed');
 
+runNode(
+  join(builder, 'tools/bundle-worker.mjs'),
+  ['--packages', builderPackages.join(','), '--from', join(desktop, 'package.json')],
+  builder,
+  buildEnv,
+);
+
 // SvelteKit names entries relative to the project. On Windows keep this
 // stage on the same drive as the lockfile's node_modules.
 const scratch = realpathSync(tmpdir());
@@ -101,6 +109,7 @@ try {
 // here from Tricia's source against the exact same frozen production tree.
 const output = join(desktop, 'build/builder');
 mkdirSync(output, { recursive: true });
+cpSync(join(desktop, 'templates'), join(output, 'templates'), { recursive: true });
 for (const file of ['bin', 'build', 'dist', 'worker-bundle', 'package.json', 'LICENSE']) {
   cpSync(join(builder, file), join(output, file), { recursive: true });
 }

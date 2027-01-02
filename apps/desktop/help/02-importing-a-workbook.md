@@ -1,6 +1,6 @@
 # Importing a workbook
 
-Import turns an existing `.xlsx` workbook into lists, fields and reports. Nothing changes in your app until you review the result and press Apply.
+Use an `.xlsx` workbook to create new lists or fill existing product and inventory records. You review the result before saving it.
 
 ## Before you start
 
@@ -8,7 +8,21 @@ Import turns an existing `.xlsx` workbook into lists, fields and reports. Nothin
 - Apply or discard any changes that are already waiting.
 - Use a workbook of up to 25 MB. By default it can hold up to 250,000 cells. You can change the cell limit between 1,000 and 2,000,000 in Settings, under Import. A larger or very complex workbook is better split into smaller ones.
 
-## Import a workbook
+## Fill existing products and inventory
+
+If you chose Products and inventory, use **Fill this app from a workbook** on
+the import page. For opening stock, try a sheet with one row per product and
+columns for product code, name and quantity. Keep unrelated lists and past
+sales in separate files. The assistant uses the worksheet names, headings,
+column types and your note to suggest how to read the file.
+
+Check the proposed fields, quantities, locations and any rows left out.
+Choose **Save to the app** only when these match the workbook. Save writes the
+records together. If a row fails, nothing from this import is saved. There is
+no automatic undo for these records. If the save is interrupted, retry the
+same review as the same owner to avoid duplicate receipts.
+
+## Create new lists from a workbook
 
 1. Choose Import workbook in the account menu.
 2. Drop your `.xlsx` file on the page, or choose it with the file picker.

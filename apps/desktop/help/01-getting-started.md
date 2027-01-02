@@ -6,8 +6,8 @@ Tricia is an app for one person, the owner. It keeps your lists, forms and repor
 
 1. Open the one-time setup link and enter your name and email to create the owner. You are the only user.
 2. Choose a look. Tricia starts with the Native theme. You can change the theme, colour and light or dark appearance here or under Settings → Appearance. Tricia keeps the choices you save.
-3. Choose your AI: a model on this computer, ChatGPT, or an API key. You can skip this step and go straight to Home.
-4. Once connected, import a spreadsheet, choose a template, or start blank and build with the assistant.
+3. Connect a model on this computer, ChatGPT or an API key, or skip this step.
+4. Choose a template and review the changes before applying them. You can start with Customers and invoices or Products and inventory without an AI connection. Connect an AI to import a spreadsheet or start blank with the assistant.
 
 ## Finding your way around
 

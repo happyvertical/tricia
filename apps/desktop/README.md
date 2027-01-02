@@ -260,6 +260,20 @@ and existing Cookbook profiles. Verify workbook review, owner approval, restart,
 and the persisted application for each applicable flow. See the
 [release guide](../../docs/releasing.md).
 
+## Products and inventory
+
+The builder offers the packages listed in `src/builder-packages.js`. The desktop
+build bundles their modules with the worker from the frozen dependency tree.
+The desktop entry point names those same packages and loads the product's
+templates from `build/builder/templates`. The existing Stock and orders host
+keeps its own configuration.
+
+Choosing Products and inventory stages a template. Only owner approval enables
+the two recipes. A workbook can then supply products, locations and receipts
+through the packages' existing operations. The desktop launch test uses a
+synthetic Excel workbook and a fixed mapping to exercise review, a repeated
+save and restart without sending anything to a provider.
+
 ## Profiles and storage
 
 Fresh installations open the builder using `runtime`. Existing App Shell

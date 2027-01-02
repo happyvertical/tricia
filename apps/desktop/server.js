@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveApplicationId } from '@happyvertical/smrt-app-runtime';
 import { createBuilderHost } from './src/builder-host.js';
+import { builderPackages } from './src/builder-packages.js';
 import { launchServer } from './src/launch-server.js';
 import { selectTriciaProfile } from './src/profile.js';
 
@@ -15,6 +16,11 @@ const selected = await selectTriciaProfile({
 process.env.SMRT_DATA_DIR = selected.dataDirectory;
 
 if (selected.profile === 'builder') {
+  process.env.SMRT_APP_SHELL_PACKAGES = builderPackages.join(',');
+  process.env.SMRT_APP_SHELL_PACKAGES_FROM = fileURLToPath(import.meta.url);
+  process.env.SMRT_APP_SHELL_TEMPLATES_DIR = fileURLToPath(
+    new URL('./builder/templates/', import.meta.url),
+  );
   launchServer(
     await createBuilderHost(
       () => import('./builder/dist/lib/server/local-help-provider.js'),
