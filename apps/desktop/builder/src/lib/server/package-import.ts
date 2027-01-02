@@ -218,47 +218,65 @@ function checkCoverage(
       );
     };
     if (!tables.length) missing(rows[0][0]);
-    const columns = new Set<number>();
-    const headers = new Set(tables.map((table) => table.headerRow));
-    for (const candidate of workbookShape({ ...book, sheets: [sheet] })[0]
-      .tables)
-      if (
-        !headers.has(candidate.headerRow) &&
-        !tables.some((table) =>
-          Object.values(table.columns).every((heading) =>
-            candidate.columns.some(
-              (column) => comparable(column.heading) === comparable(heading),
+    const headers = new Map(tables.map((table) => [table.headerRow, table]));
+    const candidates = new Set(
+      workbookShape({ ...book, sheets: [sheet] })[0].tables.map(
+        (candidate) => candidate.headerRow,
+      ),
+    );
+    // Follow the planner's boundaries. A lower table ends the whole table
+    // above it if they share any column. Side-by-side tables stay active.
+    let active: Map<number, string>[] = [];
+    for (const [row, cells] of rows.sort(([a], [b]) => a - b)) {
+      const table = headers.get(row);
+      if (table) {
+        const used = new Set(
+          table.steps.flatMap((step) => [
+            ...Object.values(step.input).flatMap((binding) =>
+              'column' in binding ? [binding.column] : [],
             ),
-          ),
-        )
-      )
-        missing(candidate.headerRow);
-    for (const table of tables) {
-      const used = new Set(
-        table.steps.flatMap((step) => [
-          ...Object.values(step.input).flatMap((binding) =>
-            'column' in binding ? [binding.column] : [],
-          ),
-          ...(step.unless ? [step.unless.column] : []),
-          ...(step.each ?? []),
-        ]),
-      );
-      const headings = new Set(
-        Object.entries(table.columns)
-          .filter(([key]) => used.has(key) || table.unique?.includes(key))
-          .map(([, heading]) => comparable(heading)),
-      );
-      for (const [col, cell] of rows.find(
-        ([row]) => row === table.headerRow,
-      )?.[1] ?? [])
-        if (filled(cell) && headings.has(comparable(cellText(cell))))
-          columns.add(col);
-    }
-    const firstHeader = Math.min(...headers);
-    for (const [row, cells] of rows) {
-      if (row < firstHeader) continue;
+            ...(step.unless ? [step.unless.column] : []),
+            ...(step.each ?? []),
+          ]),
+        );
+        const headings = new Map(
+          Object.entries(table.columns).map(([key, heading]) => [
+            comparable(heading),
+            key,
+          ]),
+        );
+        const columns = new Map<number, string>();
+        const declared = new Set<number>();
+        for (const [col, cell] of cells) {
+          if (!filled(cell)) continue;
+          const heading = comparable(cellText(cell));
+          const key = headings.get(heading);
+          if (!key) continue;
+          declared.add(col);
+          if (used.has(key) || table.unique?.includes(key))
+            columns.set(col, heading);
+        }
+        active = active.filter(
+          (above) => ![...declared].some((col) => above.has(col)),
+        );
+        active.push(columns);
+      } else if (
+        !active.length ||
+        (candidates.has(row) &&
+          !active.some(
+            (columns) =>
+              columns.size > 0 &&
+              [...columns].every(([col, heading]) => {
+                const cell = cells.get(col);
+                return cell && comparable(cellText(cell)) === heading;
+              }),
+          ))
+      ) {
+        missing(row);
+      }
       const unbound = [...cells].find(
-        ([col, cell]) => filled(cell) && !columns.has(col),
+        ([col, cell]) =>
+          filled(cell) && !active.some((columns) => columns.has(col)),
       );
       if (unbound) {
         const heading = headers.has(row) ? cellText(unbound[1]) : undefined;

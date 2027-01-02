@@ -555,8 +555,37 @@ class ArtifactValidationError extends Error {
   }
 }
 
+// Resolve one component at a time using the links recorded by lstat/readlink.
+// A lexical path or realpath alone can miss an alias, a dangling descendant,
+// or a visit to the excluded directory followed by "..".
+function verifyPromotionLinks(directory, links, excludedDirectory) {
+  for (const [file, target] of links) {
+    const path = join(directory, file);
+    let current = dirname(file);
+    let remaining = target.split(sep);
+    let hops = 0;
+    while (remaining.length) {
+      const part = remaining.shift();
+      if (!part || part === '.') continue;
+      current = join(current, part);
+      if (current === excludedDirectory)
+        throw new ArtifactValidationError('Symlink points into excluded Codex temporary data', path);
+      if (current === '.' && remaining.length) continue;
+      if (dirname(current) === '.' && !promotionTrees.includes(current))
+        throw new ArtifactValidationError(`Absolute or escaping symlink in ${file.split(sep)[0]}`, path);
+      const alias = links.get(current);
+      if (alias) {
+        if (++hops > 40) throw new ArtifactValidationError('Too many nested symlinks', path);
+        current = dirname(current);
+        remaining = [...alias.split(sep), ...remaining];
+      }
+    }
+  }
+}
+
 function artifactDigest(directory, paths, allowRelativeLinks = false, excludedDirectory) {
   const hash = createHash('sha256');
+  const links = excludedDirectory ? new Map() : undefined;
   function visit(file) {
     const path = join(directory, file);
     const stat = lstatSync(path);
@@ -571,11 +600,6 @@ function artifactDigest(directory, paths, allowRelativeLinks = false, excludedDi
     } else if (allowRelativeLinks && stat.isSymbolicLink()) {
       const target = readlinkSync(path);
       const resolvedTarget = resolve(dirname(path), target);
-      if (excludedDirectory) {
-        const local = relative(directory, resolvedTarget);
-        if (local === excludedDirectory || local.startsWith(excludedDirectory + sep))
-          throw new ArtifactValidationError('Symlink points into excluded Codex temporary data', path);
-      }
       const contained = paths.some((root) => {
         const local = relative(resolve(directory, root), resolvedTarget);
         return local !== '..' && !local.startsWith(`..${sep}`) && !isAbsolute(local);
@@ -586,12 +610,14 @@ function artifactDigest(directory, paths, allowRelativeLinks = false, excludedDi
           : 'Snapshot symlink escapes its private build';
         throw new ArtifactValidationError(reason, path);
       }
+      links?.set(file, target);
       hash.update(JSON.stringify([file, 'symlink', target]));
     } else {
       throw new ArtifactValidationError('Artifact must contain ordinary files and directories', path);
     }
   }
   for (const path of paths) visit(path);
+  if (links) verifyPromotionLinks(directory, links, excludedDirectory);
   return hash.digest('hex');
 }
 

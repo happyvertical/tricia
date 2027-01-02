@@ -266,6 +266,9 @@ test('promotion skips only generated Codex temporary data and leaves live links 
   const outside = join(directory, 'outside');
   writeFileSync(outside, 'outside');
   symlinkSync('state', join(directory, 'home/internal'));
+  symlinkSync('../profile', join(directory, 'home/other-tree'));
+  symlinkSync('.codex', join(directory, 'home/codex-alias'));
+  symlinkSync('codex-alias/config.toml', join(directory, 'home/config'));
   let started = false;
   await runPromotion({
     directory,
@@ -274,6 +277,8 @@ test('promotion skips only generated Codex temporary data and leaves live links 
       assert.deepEqual(readData(backup), ['prior-profile', 'prior-home']);
       assert.equal(readFileSync(join(backup, 'home/.codex/config.toml'), 'utf8'), 'keep');
       assert.equal(readlinkSync(join(backup, 'home/internal')), 'state');
+      assert.equal(readlinkSync(join(backup, 'home/other-tree')), '../profile');
+      assert.equal(readFileSync(join(backup, 'home/config'), 'utf8'), 'keep');
       assert.ok(!existsSync(join(backup, 'home/.codex/tmp')));
       assert.ok(existsSync(join(backup, 'complete.json')));
       started = true;
@@ -453,6 +458,41 @@ test('promotion refuses a retained link into excluded temporary data', async (t)
       stopCandidate: async () => assert.fail('candidate never started'),
     }),
     /Symlink points into excluded Codex temporary data/,
+  );
+});
+
+for (const target of [
+  'codex-alias/tmp/arg0-macos',
+  'codex-alias/tmp/missing',
+  'codex-alias/tmp/../config.toml',
+]) {
+  test(`promotion refuses indirect temporary data access through ${target}`, async (t) => {
+    const { directory } = promotionFixture(t);
+    createCodexTemp(directory);
+    symlinkSync('.codex', join(directory, 'home/codex-alias'));
+    symlinkSync(target, join(directory, 'home/commands'));
+    await assert.rejects(
+      runPromotion({
+        directory,
+        startCandidate: async () => assert.fail('candidate started with a link into temporary data'),
+        stopCandidate: async () => assert.fail('candidate never started'),
+      }),
+      /Symlink points into excluded Codex temporary data/,
+    );
+  });
+}
+
+test('promotion rejects a link that escapes after resolving an alias and parent segments', async (t) => {
+  const { directory } = promotionFixture(t);
+  symlinkSync('../profile', join(directory, 'home/alias'));
+  symlinkSync('alias/../outside', join(directory, 'home/commands'));
+  await assert.rejects(
+    runPromotion({
+      directory,
+      startCandidate: async () => assert.fail('candidate started with an escaping link'),
+      stopCandidate: async () => assert.fail('candidate never started'),
+    }),
+    /escaping symlink in home/,
   );
 });
 
