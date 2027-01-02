@@ -408,8 +408,8 @@ export function mountOnboardingRoutes(
         if (!isWelcomeTemplateAttempt(body.attempt))
           throw new HttpError(400, 'invalid template attempt');
         const attempt = body.attempt;
-        // This exact attempt passed the AI gate before staging. A provider
-        // outage now cannot erase the already published start.
+        // A template needs no AI. finishOnboarding verifies that the owner
+        // published this exact attempt.
         await runAs(owner, () => finishOnboarding('fresh', { attempt }));
       } else {
         if (body.start !== 'fresh' && body.start !== 'blank')
