@@ -47,10 +47,10 @@ node "$(realpath apps/desktop/node_modules/@happyvertical/smrt-desktop/wrapper/s
 
 ## smrt version pins
 
-Every `@happyvertical/smrt-*` version in `apps/desktop/package.json`, `smrt_desktop_version` in
-`.github/workflows/desktop.yml`, and the tagged commit on the
-`desktop-consumer-build.yml@<sha> # vX.Y.Z` reference must match the same published smrt release.
-See [AGENTS.md](AGENTS.md) for the full invariants, including the permanent desktop identity.
+Every `@happyvertical/smrt-*` version in the desktop and builder manifests and
+`smrt_desktop_version` in `.github/workflows/desktop.yml` must match the same published SMRT
+release. The reusable workflow pin currently carries the reviewed runner-policy change ahead of
+the package release. See [AGENTS.md](AGENTS.md) for the pin policy and permanent desktop identity.
 
 ## Questions
 
