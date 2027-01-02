@@ -30,7 +30,7 @@ const STOCK = 'inventory.stock';
 const TENANT = '00000000-0000-4000-8000-0000000000e8';
 const OWNER_ID = '00000000-0000-4000-8000-00000000c001';
 const STAFF_ID = '00000000-0000-4000-8000-00000000c002';
-// The packed worker cannot load a package yet (`package-recipes.test.ts`).
+// The default packed worker is built without packages (`package-recipes.test.ts`).
 const packed = process.env.SMRT_APP_SHELL_WORKER === 'bundle';
 
 const dirs: string[] = [];
@@ -174,6 +174,8 @@ describe.skipIf(packed)('a batch of package operations', () => {
       ok: false,
       step: 8,
       message: 'Stock quantity must be a positive finite number',
+      // The package's own code for the refusal, as for one operation.
+      code: 'invalid',
     });
     // Not the two good products, not the new place, nobody named.
     expect(await counts()).toEqual(before);

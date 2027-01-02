@@ -37,6 +37,8 @@ export const WORKER_OPS = [
   'postSale',
   'packageOperations',
   'packageOperation',
+  'packageBindings',
+  'approvePackageBinding',
   'packageOperationBatch',
   'tools',
   'callTool',
@@ -55,6 +57,45 @@ export const WORKER_OPS = [
 ] as const;
 export type WorkerOp = (typeof WORKER_OPS)[number];
 
+/** A package recipe a host offers, as a screen sees it. */
+export interface PackageRecipeInfo {
+  id: string;
+  /** What a person sees it called. */
+  label: string;
+  /** The package it comes from. */
+  package: string;
+  /** Is it on in this app? */
+  on: boolean;
+  /** Recipes that must be on first. */
+  requires: string[];
+  /** Alternatives: one id of each inner list must be on. */
+  requiresAny: string[][];
+  /** It publishes operations of its own. */
+  operations: boolean;
+  /** Its lists, with the record changes each allows from outside its operations. */
+  models: Array<{
+    name: string;
+    actions: Array<'create' | 'update' | 'delete'>;
+    /** The recipe, on in this app, that keeps this list to its operations. */
+    keptBy?: string;
+  }>;
+}
+
+/**
+ * One binding a package recipe of an app declares: another recipe's
+ * operations it works through (a sale that takes stock binds `stock`).
+ */
+export interface PackageBindingInfo {
+  /** The recipe that declares it. */
+  recipe: string;
+  /** The binding's id in that recipe. */
+  binding: string;
+  /** The recipe's package asks the owner for settings before it works. */
+  needsSettings: boolean;
+  /** What the owner approved, in the package's own shape, or null. */
+  settings: unknown | null;
+}
+
 /** One operation a package recipe of an app publishes, as a caller sees it. */
 export interface PackageOperationInfo {
   /** The recipe that publishes it. */
@@ -68,7 +109,50 @@ export interface PackageOperationInfo {
   effect: 'read' | 'write' | 'destructive';
   /** JSON Schema of its input. */
   inputSchema: Record<string, unknown>;
+  /** The same `operationId` sent again is a replay, not a second run. */
+  idempotent?: boolean;
+  /** Input fields that hold a secret: never shown back or logged. */
+  secretFields?: string[];
+  /** The form its package wrote for it, when it wrote one. */
+  form?: PackageOperationForm;
 }
+
+/**
+ * The form a package wrote for one of its operations (core's
+ * `OperationFormSpec`, as plain data): labels and widgets for the fields the
+ * operation's `inputSchema` declares.
+ */
+export interface PackageOperationForm {
+  recipeId: string;
+  operation: string;
+  title: string;
+  consequence: string;
+  success: string;
+  record?: string;
+  list?: string;
+  fields: Record<
+    string,
+    {
+      label: string;
+      widget?: 'date' | 'reference';
+      model?: string;
+      maxLength?: number;
+      optionLabels?: Record<string, string>;
+      among?: { field: string; values: string[] };
+      from?: string;
+    }
+  >;
+}
+
+/**
+ * Why a package refused an operation, in its own code (core's
+ * `OperationError`), so a screen need not read the message.
+ */
+export type PackageRefusalCode =
+  | 'conflict'
+  | 'invalid'
+  | 'not_found'
+  | 'unavailable';
 
 /**
  * The most package operations one batch may hold. A batch holds the app's
@@ -132,11 +216,12 @@ export function packageBatchProblem(steps: unknown): string | undefined {
 /**
  * What a batch of package operations came to. Refused: nothing of the batch
  * was saved, `step` is the place (from 0) of the operation that was refused
- * and `message` is its package's own reason.
+ * and `message` is its package's own reason, `code` the package's own code
+ * for it when it gave one a screen can act on.
  */
 export type PackageBatchResult =
   | { ok: true; results: unknown[] }
-  | { ok: false; step: number; message: string };
+  | { ok: false; step: number; message: string; code?: PackageRefusalCode };
 
 /**
  * Where an app worker's methods run: `in-process` (the sandbox in the worker
@@ -209,6 +294,8 @@ export const OP_LANES: Record<WorkerOp, OpLane> = {
   postSale: 'data',
   packageOperations: 'data',
   packageOperation: 'data',
+  packageBindings: 'data',
+  approvePackageBinding: 'data',
   packageOperationBatch: 'data',
   tools: 'data',
   callTool: 'data',
@@ -281,6 +368,8 @@ export type WorkerReply =
       draftOriginRemoved?: true;
       /** Set only on a cap refusal (#5198). */
       limit?: LimitInfo;
+      /** Set when a package refused its own operation (#6516). */
+      packageRefusal?: PackageRefusalCode;
       reportError?: {
         code: RuntimeReportErrorCode;
         path: string;

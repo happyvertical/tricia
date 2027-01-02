@@ -14,6 +14,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { workerData } from 'node:worker_threads';
+import type { RecipeRelationshipRecipe } from '@happyvertical/smrt-core/operation-surface';
 import type { FieldDef, FieldType } from './definition.ts';
 import { packageExportFile, packageFolder } from './worker-bundle-recipe.ts';
 
@@ -68,7 +69,17 @@ export interface Recipe {
   keeps?: string[];
   /** The recipe's operations: `[module file URL, export name]`. */
   operationSurface?: [module: string, exportName: string];
+  /**
+   * The recipe as its package's manifest declares it: what it offers other
+   * recipes, what it needs from them and which of its operations call
+   * theirs. Core's resolver checks these against what is mounted before one
+   * recipe's operation may call another's.
+   */
+  declared?: DeclaredRecipe;
 }
+
+/** The part of a manifest recipe entry core's relationship resolver reads. */
+export type DeclaredRecipe = RecipeRelationshipRecipe;
 
 export const RECIPES: Record<string, Recipe> = {
   profiles: {
@@ -120,6 +131,8 @@ interface ManifestRecipe {
   requiresAny?: unknown;
   keeps?: unknown;
   operationSurface?: unknown;
+  relationships?: RecipeRelationshipRecipe['relationships'];
+  relationshipPackage?: unknown;
   /** Per model (qualified name): the recipe's narrowing of what it exposes. */
   options?: Record<
     string,
@@ -377,6 +390,23 @@ export function installRecipePackages(
             : {}),
         };
       }
+      entry.declared = {
+        nav: [],
+        id: recipe.id,
+        label: entry.label ?? recipe.id,
+        models: strings(recipe.models),
+        ...(Array.isArray(recipe.keeps) ? { keeps: strings(recipe.keeps) } : {}),
+        requires: entry.requires ?? [],
+        ...(entry.requiresAny?.length
+          ? { requiresAny: entry.requiresAny }
+          : {}),
+        ...(recipe.relationships && typeof recipe.relationships === 'object'
+          ? { relationships: recipe.relationships }
+          : {}),
+        ...(typeof recipe.relationshipPackage === 'string'
+          ? { relationshipPackage: recipe.relationshipPackage }
+          : {}),
+      };
       if (typeof recipe.operationSurface === 'string') {
         const at = recipe.operationSurface.lastIndexOf('#');
         entry.operationSurface = [

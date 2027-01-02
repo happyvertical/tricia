@@ -576,7 +576,9 @@ export class AppWorker {
             ? limitDetails(r.limit)
             : r.draftOriginRemoved
               ? { reason: 'invoice-origin-removed' }
-              : undefined,
+              : r.packageRefusal
+                ? { code: r.packageRefusal }
+                : undefined,
           r.code,
         ),
       );

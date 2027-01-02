@@ -41,8 +41,8 @@ const STOCK = 'inventory.stock';
 const TENANT = '00000000-0000-4000-8000-0000000000c6';
 const OWNER_ID = '00000000-0000-4000-8000-00000000a001';
 const STAFF_ID = '00000000-0000-4000-8000-00000000a002';
-// `pnpm test:bundled-worker` runs this suite in the packed worker, which
-// cannot load a package yet: there only the refusal below applies.
+// `pnpm test:bundled-worker` uses the engine-only bundle. The packed worker
+// tests below also build a worker with packages in a separate directory.
 const packed = process.env.SMRT_APP_SHELL_WORKER === 'bundle';
 
 const dirs: string[] = [];
@@ -1105,6 +1105,7 @@ describe.skipIf(packed)('an app with simple products', () => {
       ).toEqual([
         'correctStockProduct',
         'hideStockProduct',
+        'listStockProducts',
         'setupStockProduct',
         'showStockProduct',
       ]);
