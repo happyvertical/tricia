@@ -1,6 +1,7 @@
 // Who may use backup, and how (#6445): the routes, the MCP tools and the hosted
 // app, over a recorder in place of the service (`backup.test.ts` has the real
 // one). Also the copy of a running app.
+import { randomBytes } from 'node:crypto';
 import {
   existsSync,
   mkdirSync,
@@ -14,6 +15,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { McpAppPrincipal } from '@happyvertical/smrt-app-mcp';
 import { PHONE_ACCESS_STATE_PATHS } from '@happyvertical/smrt-app-runtime';
+import { assertUsableCandidate } from '@happyvertical/smrt-cli/local-services';
 import { withTenant } from '@happyvertical/smrt-tenancy';
 import { SessionService } from '@happyvertical/smrt-users';
 import {
@@ -57,6 +59,7 @@ import {
   startBackups,
 } from './backup.ts';
 import { copyRunningApp } from './backup-copy.ts';
+import { shellCandidates } from './backup-restore.ts';
 import { type CloudHarness, openCloudShell } from './cloud-test-support.ts';
 import { dataRoot, getHost, getShellDb } from './host.ts';
 import { createShellMcpServer } from './mcp-server.ts';
@@ -313,6 +316,15 @@ describe('on the desktop', () => {
         writeFileSync(join(await dataRoot(), path), '{}', { mode: 0o600 });
       const sessions = await SessionService.create({ db: await getShellDb() });
       const here = await sessions.createSession(h.owner.id, h.owner.tenantId);
+      // The test shell supplies an in-memory key. Give its snapshot the
+      // private installation seed a real desktop profile already carries.
+      const secrets = join(await dataRoot(), 'secrets');
+      mkdirSync(secrets, { recursive: true, mode: 0o700 });
+      writeFileSync(
+        join(secrets, 'application.secret'),
+        randomBytes(32).toString('base64url') + '\n',
+        { mode: 0o600 },
+      );
       await copyRunningApp(await dataRoot(), copy);
       // Who is signed in here is not in the copy, and stays signed in here.
       const copied = new DatabaseSync(join(copy, 'application.sqlite'));
@@ -344,6 +356,18 @@ describe('on the desktop', () => {
         db.close();
         expect(existsSync(join(copy, `${file}-wal`))).toBe(false);
       }
+      const place = {
+        dataRoot: await dataRoot(),
+        stateRoot: join(parent, 'state'),
+      };
+      const check = () =>
+        assertUsableCandidate(copy, place, true, shellCandidates);
+      await check();
+      await check();
+      writeFileSync(join(copy, 'user-app/app.db'), 'damaged');
+      await expect(check()).rejects.toMatchObject({
+        problem: 'backup_damaged',
+      });
       // The app goes on: the change queue was only held for the copy.
       expect(await getHost()).toBe(host);
     } finally {

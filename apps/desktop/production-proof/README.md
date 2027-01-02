@@ -22,28 +22,11 @@ node --test apps/desktop/test/production-composition.test.mjs
 
 ## Compatibility adapter
 
-Build from the versions pinned in the desktop manifest, lockfile and reusable
-workflow. The desktop build uses the following Cookbook composition command:
-
-Generate the cookbook app with the qualified cohort's bundled template:
-
-```sh
-smrt cookbook apply <document> <project-dir> --runtime-composition --no-install
-```
-
-Starting with [SMRT #6298](https://github.com/happyvertical/smrt/pull/6298), the bundled template
-defaults to app-owned `smrt.application.json`. Tricia passes `--runtime-composition` to retain
-`smrt.cookbook.json` as the composition source for the native Stock and orders wizard. Use the
-Stock and orders document from the qualified upstream release, set
-`"smrtNativeProfile": "stock-market"` in the generated manifest, and build with adapter-node from
-a frozen, scripts-disabled install. Keep the generated adapter handler
-and its relative client and server directories together at `build/cookbook/`. Add
-`smrt.cookbook.json` to the desktop product config's `runtimeFiles` for copying to the bundled app
-root. Ensure every external runtime dependency in the generated app resolves from the combined
-desktop project's own production lockfile. The build passes each direct SMRT dependency's public
-`./manifest.json` export to the CLI, including exports under nested paths such as `dist/lib/`.
-A declared export must resolve inside its installed package. Keep compiler-only dependencies
-out of the production closure.
+The fixture above models the original staging layout. The current
+[desktop build](../build.mjs) compiles the [Stock and orders source](../stock-orders/ORIGIN.md)
+against the frozen desktop dependencies. The recipe is now a build input only.
+Keep the adapter handler, client and server together under `build/cookbook/`.
+Use the [launch rehearsal](../README.md) to verify real profiles and backups.
 
 The reusable Desktop workflow calls `pnpm --dir "$APP_DIR" exec smrt app build` before it bundles. A
 change limited to the app's `package.json` build script cannot compose the workflow's installer.

@@ -24,6 +24,22 @@ On macOS or Linux, run the builder approval and graceful restart test against
 a local runtime bundle by passing its output path as `TRICIA_TEST_BUNDLE` to
 `node --test apps/desktop/test/builder-launch.test.mjs` from the repository root.
 
+## Desktop shell capabilities
+
+Both the builder and existing Stock and orders installations use SMRT's
+[standalone preset](https://github.com/happyvertical/smrt/blob/v0.83.4/packages/smrt-web/agents/shell-capabilities.md).
+The build checks it against each macOS, Linux and Windows package's installed
+shell. Each profile keeps its own data root and the existing owner sign-in.
+The app works without internet while the local Node sidecar is running.
+It cannot capture new work if that sidecar stops.
+
+The local tenant needs no cloud login or workspace picker. The desktop can
+serve a paired phone without becoming a paired client. Neither the hosted
+Android sign-in nor the separate Mac cloud window is part of this desktop
+build. The local connection test reopens a disposable installation, checks
+the owner and tenant across the three platform adapters, and verifies that
+an invalid session cannot reopen the connection.
+
 ## Persistent local development
 
 On macOS or Linux, start the real combined desktop host with Node 26 and pnpm 11 from the
@@ -90,7 +106,7 @@ TRICIA_DEV_INSTANCE=qa node apps/desktop/dev.mjs refresh --port 4799 \
 ```
 
 Supported overlay packages are `core`, `template-sveltekit`, `cli`, `chat`,
-`desktop`, `ui`, `svelte`, and `secrets` (it bundles a copy of the UI messages). Build CLI after cookbook template changes because CLI embeds the generated template.
+`desktop`, `ui`, `svelte`, and `secrets` (it bundles a copy of the UI messages). Stock and orders now builds from Tricia source.
 The overlay must match the published version and export map. A sealed prepared overlay may add
 explicit `dist/` subpath exports only when the ledger verifies the package manifest and every new
 target. Published export entries, dependencies, scripts and other package fields remain unchanged.
@@ -142,15 +158,17 @@ Tricia version for local markers.
 
 ## Managed local models
 
-The native desktop sidecar registers the managed model surface after choosing the application's
-profile and before loading either host. The SMRT Desktop package owns the model catalog,
-fit estimates, runtime paths, and lifecycle. Tricia supplies the pinned SDK verified transfer
-implementation. The published SMRT 0.79.8 build predates the managed model export and continues to
-launch both profiles. With the compatible SMRT export, browser development displays the planned
-candidate without registering native controls or loading the downloader. There is no hardware
-allowlist: SMRT offers a model on any supported platform where it is estimated to fit. The App
-Shell's Ask Help chooser enables Qwen4 only when the native control is registered. It answers through
-that control, so Ask Help and the assistant take turns on the one local model that can run.
+After selecting the profile and before starting either host, the trusted macOS
+sidecar registers the packaged model control through
+[`@happyvertical/smrt-macos/managed-inference`](https://github.com/happyvertical/smrt/tree/v0.83.4/packages/smrt-macos).
+SMRT verifies the runtime and model files. Tricia supplies the SDK transfer
+adapter. The packaged runtime targets Apple silicon. Linux, Windows and browser
+sessions display the planned model without loading the Mac installer.
+
+The upgrade keeps the active profile's `model-bank-v1` and `llama-runtime`
+directories, model IDs, revisions and licence acknowledgements. Ask Help keeps
+its Qwen4 binding and shares the assistant's control. Only one local model runs
+at a time. Downloading still requires the owner's choice and licence consent.
 
 ### Desktop mode for development
 
@@ -193,7 +211,6 @@ Limits:
   root lacks an existing private file key store or has keychain-sealed items, which keeps SMRT on
   file custody. A plain file copy of another profile is refused by SMRT installation custody;
   start a fresh instance once without the mode instead.
-- The published SMRT 0.79.8 has no managed model export, so the mode needs a compatible overlay.
 - The Mac's built-in AI needs the helper the packaged app compiles. On an Apple silicon Mac with a
   Swift toolchain, desktop mode compiles the build's own smrt-desktop source with the packaged
   flags into `<instance>/apple-bridge`, verifies it and passes `SMRT_DESKTOP_APPLE_BRIDGE`. It
@@ -215,7 +232,28 @@ host. Refresh the lockfile and third-party notices when changing these pins.
 The package build stages the builder adapter, worker and metadata under
 `build/builder/`. The launcher uses the worker that this build verifies. Existing
 Cookbook profiles use the adapter staged under `build/cookbook/`, built from the
-installed template and manifests. No product profile is used at build time.
+[Tricia compatibility source](stock-orders/ORIGIN.md) and installed manifests.
+The build reads `smrt.cookbook.json` in a temporary project. No product profile
+is used at build time.
+
+To rehearse an upgrade, build the previous revision in a separate checkout and
+point the launch test at its desktop directory. Set `TRICIA_TEST_BUNDLE` to an
+unsigned bundle directory to exercise the packaged runtime on subsequent starts.
+
+```sh
+TRICIA_PREVIOUS_DESKTOP=/path/to/previous/apps/desktop \
+  node --test apps/desktop/test/builder-launch.test.mjs
+```
+
+The test creates disposable profiles. It approves a model, writes a record,
+makes an encrypted folder backup and checks the record after upgrade and again
+after restore. It also reopens an existing Stock and orders profile and checks
+its saved preference, setup preview and separate storage root. Without the previous checkout, both
+sides use the current version.
+
+The SMRT desktop bundler verifies the Node archive, executable format and target
+architecture. Use `smrt desktop bundle --require-verified-pins` for a local
+rehearsal that also requires a verified Node release pin.
 
 Before signing, qualify an unsigned installer with fresh, populated App Shell,
 and existing Cookbook profiles. Verify workbook review, owner approval, restart,
@@ -231,6 +269,10 @@ Stock and orders Cookbook profile continues to open its original
 conflicting Cookbook profile record stops startup. Each profile keeps its data in its own root. [Migration tracking](https://github.com/happyvertical/tricia/issues/56)
 
 ## Backup, phone access and optional hosted services
+
+The builder checks the main database for the historical Cookbook marker and
+verifies the integrity and recorded definition of a backed-up user app before
+replacing the live data. A builder with no user app can still be restored.
 
 Tricia needs no cloud. Backup and phone access are available in the builder. `smrt-desktop.json` names no hosted service:
 

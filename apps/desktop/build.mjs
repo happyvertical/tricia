@@ -1,7 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
   cpSync,
-  existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -15,6 +14,9 @@ import { tmpdir } from 'node:os';
 import { join, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { includeCookbookProviders, resolveCookbookManifests } from './src/build-config.js';
+import { desktopShells } from './src/desktop-shell.js';
+
+desktopShells();
 
 const desktop = fileURLToPath(new URL('./', import.meta.url));
 const modules = join(desktop, 'node_modules');
@@ -29,67 +31,45 @@ function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
-function requireLockedDependencies(project) {
-  const desktopManifest = readJson(join(desktop, 'package.json'));
-  for (const [kind, required] of [
-    ['dependencies', project.dependencies],
-    ['optionalDependencies', project.optionalDependencies],
-    ['devDependencies', project.devDependencies],
-  ]) {
-    const declared = desktopManifest[kind] ?? {};
-    for (const name of Object.keys(required ?? {})) {
-      const pinned = declared[name] ?? desktopManifest.dependencies?.[name];
-      if (!pinned || !existsSync(join(modules, name, 'package.json'))) {
-        throw new Error(`Declare and lock the cookbook's ${kind} package ${name} in Tricia`);
-      }
-      if (name.startsWith('@happyvertical/smrt-')) {
-        const installed = readJson(join(modules, name, 'package.json')).version;
-        if (
-          pinned !== installed ||
-          pinned !== desktopManifest.dependencies['@happyvertical/smrt-desktop']
-        ) {
-          throw new Error(`The cookbook dependency ${name} must use the locked SMRT cohort`);
-        }
-      }
+function buildCookbook(project, env) {
+  // Build the existing Stock and orders profile from owned source. Its package
+  // identity and provider set are part of the on-disk schema and permissions.
+  const manifests = resolveCookbookManifests(desktop, import.meta.resolve);
+  const { dependencies, type, version } = readJson(join(desktop, 'package.json'));
+  const cohort = dependencies['@happyvertical/smrt-desktop'];
+  for (const [name, pinned] of Object.entries(dependencies)) {
+    if (!name.startsWith('@happyvertical/smrt-')) continue;
+    if (pinned !== cohort || readJson(join(modules, name, 'package.json')).version !== cohort) {
+      throw new Error(`The cookbook dependency ${name} must use the locked SMRT cohort`);
     }
   }
-}
-
-function buildCookbook(project, env) {
-  // All manifests come from this project's frozen install. The CLI must not
-  // look up a newer provider, npm download, or workspace source checkout.
-  const manifests = resolveCookbookManifests(desktop, import.meta.resolve);
-  runNode(
-    cli,
-    [
-      'cookbook',
-      'apply',
-      join(desktop, 'smrt.cookbook.json'),
-      project,
-      '--runtime-composition',
-      '--no-install',
-      '--no-registry',
-      ...manifests.flatMap((file) => ['--manifests', file]),
-    ],
+  const manifest = includeCookbookProviders(
+    {
+      name: '@tricia/cookbook',
+      private: true,
+      type,
+      version,
+      imports: { '#lib': './src/lib/index.js', '#lib/*': './src/lib/*' },
+      smrtNativeProfile: 'stock-market',
+      dependencies,
+    },
     desktop,
-    env,
+    manifests,
   );
-  const manifestPath = join(project, 'package.json');
-  const manifest = includeCookbookProviders(readJson(manifestPath), desktop, manifests);
-  requireLockedDependencies(manifest);
-  writeFileSync(
-    manifestPath,
-    `${JSON.stringify({ ...manifest, name: '@tricia/cookbook', smrtNativeProfile: 'stock-market' }, null, 2)}\n`,
-  );
+  cpSync(join(desktop, 'stock-orders'), project, { recursive: true });
+  cpSync(join(desktop, 'smrt.cookbook.json'), join(project, 'smrt.cookbook.json'));
+  writeFileSync(join(project, 'package.json'), JSON.stringify(manifest, null, 2));
   symlinkSync(modules, join(project, 'node_modules'), 'junction');
+  runNode(join(modules, '@sveltejs/kit/svelte-kit.js'), ['sync'], project, env);
   runNode(join(modules, 'vite/bin/vite.js'), ['build'], project, env);
+  runNode(join(modules, 'typescript/bin/tsc'), ['-p', 'tsconfig.json', '--noEmit'], project, env);
   const adapter = join(project, 'build');
   if (
     !lstatSync(join(adapter, 'handler.js')).isFile() ||
     !lstatSync(join(adapter, 'client')).isDirectory() ||
     !lstatSync(join(adapter, 'server')).isDirectory()
   ) {
-    throw new Error('The cookbook build must use the SMRT adapter-node template');
+    throw new Error('Stock and orders requires a complete adapter-node build');
   }
   return adapter;
 }
