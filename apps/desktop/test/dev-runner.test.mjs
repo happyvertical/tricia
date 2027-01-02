@@ -474,7 +474,8 @@ for (const target of [
     await assert.rejects(
       runPromotion({
         directory,
-        startCandidate: async () => assert.fail('candidate started with a link into temporary data'),
+        startCandidate: async () =>
+          assert.fail('candidate started with a link into temporary data'),
         stopCandidate: async () => assert.fail('candidate never started'),
       }),
       /Symlink points into excluded Codex temporary data/,
