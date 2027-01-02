@@ -195,6 +195,19 @@ describe('a workbook for the app’s packages', () => {
       expect(status).toBe(200);
       expect(body.review.tables[0].total.sum).toBe(15);
       expect(body.mapping).toEqual(MAPPING);
+      expect(body.review.stockPreview).toEqual({
+        location: 'Shop',
+        totalItems: 2,
+        items: [
+          { code: 'M1', name: 'Mug', quantity: 10 },
+          { code: 'B1', name: 'Bowl', quantity: 5 },
+        ],
+      });
+      const empty = await send(shell.owner, 'stock', [
+        headings,
+        ['J1', 'Jug', 0],
+      ]);
+      expect(empty.body.review.stockPreview.items[0].quantity).toBe(0);
       expect(
         (await send(shell.owner, 'review', fresh, { mapping: body.mapping }))
           .body.fingerprint,
@@ -437,6 +450,70 @@ describe('a workbook for the app’s packages', () => {
       status: 422,
       body: { code: 'mapping' },
     });
+  }, 120_000);
+
+  it('never treats an earlier stock table as a repeated heading', async () => {
+    const twice = [
+      headings,
+      ['M1', 'Mug', 10],
+      [],
+      headings,
+      ['B1', 'Bowl', 5],
+    ];
+    const later = {
+      version: 1,
+      tables: [{ ...MAPPING.tables[0], headerRow: 4 }],
+    };
+    for (const step of ['review', 'apply']) {
+      expect(
+        await send(shell.owner, step, twice, {
+          mapping: later,
+          reviewed: 'invalid',
+        }),
+      ).toMatchObject({
+        status: 422,
+        body: { code: 'mapping', error: expect.stringContaining('row 1') },
+      });
+    }
+    // Starting from the first heading really does read both sets of rows.
+    expect(await send(shell.owner, 'review', twice)).toMatchObject({
+      status: 200,
+      body: { tables: [{ rows: 2, total: { sum: 15 } }] },
+    });
+  }, 120_000);
+
+  it('does not reuse a column consumed by an earlier table', async () => {
+    const inventory = MAPPING.tables[0];
+    const catalog = {
+      ...inventory,
+      key: 'catalog',
+      headerRow: 4,
+      columns: { code: 'Code', item: 'Item' },
+      steps: inventory.steps.slice(0, 1),
+    };
+    const mapping = {
+      version: 1,
+      tables: [inventory, { ...catalog, count: undefined }],
+    };
+    const mixed = [
+      headings,
+      ['M1', 'Mug', 10],
+      [],
+      ['Code', 'Item', 'Price'],
+      ['B1', 'Bowl', 5],
+    ];
+    expect(await send(shell.owner, 'review', mixed, { mapping })).toMatchObject(
+      {
+        status: 422,
+        body: { code: 'mapping', error: expect.stringContaining('Price') },
+      },
+    );
+    const clean = [...mixed.slice(0, 3), ['Code', 'Item'], ['B1', 'Bowl']];
+    expect(await send(shell.owner, 'review', clean, { mapping })).toMatchObject(
+      {
+        status: 200,
+      },
+    );
   }, 120_000);
 
   it('refuses an unmapped price instead of saving stock without the price', async () => {

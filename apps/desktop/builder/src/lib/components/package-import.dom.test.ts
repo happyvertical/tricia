@@ -139,6 +139,9 @@ it('shows what will be saved, says it is not undone, and saves what was reviewed
   expect((calls[0].form.get('workbook') as File).name).toBe('stock.xlsx');
 
   const text = document.body.textContent ?? '';
+  expect(document.querySelector('details')).toBeNull();
+  expect(document.querySelector('table')).toBeNull();
+  expect(text).not.toContain('Choose an .xlsx file');
   for (const phrase of [
     'Worksheet “Stock”, headings on row 1. Rows read: 2.',
     'Quantity adds up to 15.',
@@ -309,4 +312,56 @@ it('only offers offline stock when the app supports it', async () => {
   await tick();
   expect(button('Review stock offline')).toBeUndefined();
   expect(button('Ask the assistant for a plan')).toBeDefined();
+});
+
+
+it.each([
+  { shown: 2, total: 2, caption: 'Showing 2 of 2 products' },
+  { shown: 25, total: 200, caption: 'First 25 of 200 products' },
+])('shows the stock preview and keeps exclusions outside Details for $total products', async ({ shown, total, caption }) => {
+  const items = Array.from({ length: shown }, (_, index) => ({
+    name: `Loaf ${index + 1}`,
+    code: `RYE-${index + 1}`,
+    quantity: index === 0 ? 0 : 1.23456,
+  }));
+  const stockPreview = { items, location: 'Shop', totalItems: total };
+  const calls = answers({
+    stock: [[200, { mapping, review: { ...review, stockPreview } }]],
+    apply: [[200, { status: 'imported', saved: 5 }]],
+  });
+  component = mount(PackageImport, {
+    target: document.body,
+    props: { stock: true },
+  });
+  await tick();
+  chooseFile();
+  await tick();
+  button('Review stock offline').click();
+  await settle();
+
+  const table = document.querySelector('table');
+  expect(table?.caption?.textContent?.trim()).toBe(caption);
+  expect(table?.parentElement?.tabIndex).toBe(0);
+  expect(table?.querySelectorAll('th[scope=col]')).toHaveLength(2);
+  expect(table?.querySelectorAll('th[scope=row]')).toHaveLength(shown);
+  expect(table?.querySelector('th[scope=row]')?.textContent).toContain('Loaf 1');
+  expect(table?.querySelector('th[scope=row]')?.textContent).toContain('RYE-1');
+  expect(table?.querySelectorAll('td')[0].textContent).toBe('0');
+  expect(table?.querySelectorAll('td')[1].textContent).toBe('1.23456');
+  const details = document.querySelector('details');
+  expect(details?.open).toBe(false);
+  expect(details?.textContent).toContain('skuCode ← Code');
+  expect(details?.textContent).toContain('Quantity = 0');
+  expect(details?.textContent).not.toContain('Row 6 is left out');
+  const text = document.body.textContent ?? '';
+  expect(text).toContain('Stock for Shop');
+  expect(text).toContain('Quantity adds up to 15.');
+  expect(text).toContain('Row 6 is left out');
+  expect(text).toContain('They are not undone automatically');
+  expect(text).not.toContain('Choose an .xlsx file');
+  document.querySelector('summary')?.click();
+  expect(details?.open).toBe(true);
+  button('Save to the app').click();
+  await settle();
+  expect(calls[1].form.get('reviewed')).toBe('f1');
 });

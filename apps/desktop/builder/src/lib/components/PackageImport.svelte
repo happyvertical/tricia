@@ -27,6 +27,9 @@ const shellI18n = useShellI18n();
 const shellT = shellI18n.t;
 const number = $derived(new Intl.NumberFormat(shellI18n.locale));
 const titleId = $props.id();
+const quantity = $derived(new Intl.NumberFormat(shellI18n.locale, {
+  maximumSignificantDigits: 21,
+}));
 
 let file = $state<File>();
 let note = $state('');
@@ -174,11 +177,13 @@ function choose(next: File | undefined) {
 </script>
 
 <section class="smrt-app-shell__card package-import" data-smrt-component="AppShellPackageImport" data-smrt-part="panel" aria-labelledby="{titleId}-title">
-  <h2 id="{titleId}-title">{shellT(ShellM['app_shell.package_import.title'])}</h2>
-  <p>{shellT(ShellM['app_shell.package_import.intro'])}</p>
+  <h2 id="{titleId}-title">{shellT(ShellM[review
+    ? 'app_shell.package_import.review_title'
+    : 'app_shell.package_import.title'])}</h2>
   {#if error}<p class="smrt-app-shell__alert smrt-app-shell__alert-warn" role="alert">{error}</p>{/if}
   {#if saved}<p role="status">{shellT(ShellM['app_shell.package_import.saved'])}</p>{/if}
   {#if !review && !refusal}
+    <p>{shellT(ShellM['app_shell.package_import.intro'])}</p>
     <div class="field">
       <label for="{titleId}-file">{shellT(ShellM['app_shell.package_import.choose'])}</label>
       <input id="{titleId}-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={!!busy} onchange={(event) => choose(event.currentTarget.files?.[0])} />
@@ -219,28 +224,72 @@ function choose(next: File | undefined) {
     </div>
   {/if}
   {#if review}
-    <h3>{shellT(ShellM['app_shell.package_import.review_title'])}</h3>
+    {@const preview = review.stockPreview}
     <p>{file?.name}</p>
+    {#if preview}
+      <p class="stock-location">{shellT(ShellM['app_shell.package_import.location'], { location: preview.location })}</p>
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard scrolling of the stock preview) -->
+      <div class="stock-preview" role="region" aria-labelledby="{titleId}-preview" tabindex="0">
+        <table>
+          <caption id="{titleId}-preview">
+            {shellT(ShellM[preview.items.length < preview.totalItems
+              ? 'app_shell.package_import.preview_partial'
+              : 'app_shell.package_import.preview_all'], {
+                shown: number.format(preview.items.length),
+                total: number.format(preview.totalItems),
+              })}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{shellT(ShellM['app_shell.package_import.product'])}</th>
+              <th scope="col">{shellT(ShellM['app_shell.package_import.quantity'])}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each preview.items as item}
+              <tr>
+                <th scope="row">{item.name}<small>{item.code}</small></th>
+                <td>{quantity.format(item.quantity)}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    {/if}
     {#each review.tables as table (table.key)}
       <div data-smrt-part="item">
         <p>{shellT(ShellM['app_shell.package_import.table'], { sheet: table.sheet, rows: number.format(table.rows), row: number.format(table.headerRow) })}
-          {#if table.total}{shellT(ShellM['app_shell.package_import.total'], { heading: table.total.heading, sum: table.total.sum.toLocaleString(shellI18n.locale, { maximumSignificantDigits: 21 }) })}{/if}</p>
-        <ul>
-          {#each table.steps as step (step.key)}
-            <li>{shellT(ShellM[step.skipped ? 'app_shell.package_import.step_skipped' : 'app_shell.package_import.step'], { description: step.description, runs: number.format(step.runs), skipped: number.format(step.skipped) })}
-              <div>{step.operation}</div>
-              <ul>
-                {#each step.inputs as input (input.name)}
-                  <li>{input.name} ← {input.source} ({shellT(ShellM[input.figure ? 'app_shell.package_import.figure' : 'app_shell.package_import.identity'])})</li>
-                {/each}
-                {#if step.unless}<li>{shellT(ShellM['app_shell.package_import.skip_when'], { condition: step.unless })}</li>{/if}
-              </ul>
-            </li>
-          {/each}
-          {#each table.leftOut as rows (rows.from)}
-            <li>{shellT(ShellM[rows.from === rows.to ? 'app_shell.package_import.left_out_one' : 'app_shell.package_import.left_out_range'], { from: number.format(rows.from), to: number.format(rows.to), reason: reasons[rows.reason] ? shellT(ShellM[reasons[rows.reason]]) : rows.reason })}{#if rows.text} <span>{rows.text}</span>{/if}</li>
-          {/each}
-        </ul>
+          {#if table.total}{shellT(ShellM['app_shell.package_import.total'], { heading: table.total.heading, sum: quantity.format(table.total.sum) })}{/if}</p>
+        {#snippet operations()}
+          <ul>
+            {#each table.steps as step (step.key)}
+              <li>{shellT(ShellM[step.skipped ? 'app_shell.package_import.step_skipped' : 'app_shell.package_import.step'], { description: step.description, runs: number.format(step.runs), skipped: number.format(step.skipped) })}
+                <div>{step.operation}</div>
+                <ul>
+                  {#each step.inputs as input (input.name)}
+                    <li>{input.name} ← {input.source} ({shellT(ShellM[input.figure ? 'app_shell.package_import.figure' : 'app_shell.package_import.identity'])})</li>
+                  {/each}
+                  {#if step.unless}<li>{shellT(ShellM['app_shell.package_import.skip_when'], { condition: step.unless })}</li>{/if}
+                </ul>
+              </li>
+            {/each}
+          </ul>
+        {/snippet}
+        {#if table.leftOut.length}
+          <ul>
+            {#each table.leftOut as rows (rows.from)}
+              <li>{shellT(ShellM[rows.from === rows.to ? 'app_shell.package_import.left_out_one' : 'app_shell.package_import.left_out_range'], { from: number.format(rows.from), to: number.format(rows.to), reason: reasons[rows.reason] ? shellT(ShellM[reasons[rows.reason]]) : rows.reason })}{#if rows.text} <span>{rows.text}</span>{/if}</li>
+            {/each}
+          </ul>
+        {/if}
+        {#if preview}
+          <details>
+            <summary>{shellT(ShellM['app_shell.package_import.details'])}</summary>
+            {@render operations()}
+          </details>
+        {:else}
+          {@render operations()}
+        {/if}
       </div>
     {/each}
     <p data-smrt-part="description"><strong>{shellT(ShellM['app_shell.package_import.no_undo'])}</strong></p>
@@ -251,7 +300,6 @@ function choose(next: File | undefined) {
     </div>
   {/if}
 </section>
-
 
 <style>
 @layer smrt.reset, smrt.structure, smrt.theme;
@@ -303,6 +351,38 @@ function choose(next: File | undefined) {
     padding: var(--smrt-spacing-2, 0.5rem);
     resize: vertical;
   }
+  .stock-preview {
+    overflow: auto;
+    max-block-size: 18rem;
+  }
+  .stock-preview table {
+    border-collapse: collapse;
+    inline-size: 100%;
+    table-layout: fixed;
+    text-align: start;
+  }
+  .stock-preview caption {
+    text-align: start;
+    padding-block-end: var(--smrt-spacing-2, 0.5rem);
+  }
+  .stock-preview th,
+  .stock-preview td {
+    padding-block: var(--smrt-spacing-2, 0.5rem);
+    text-align: start;
+    vertical-align: top;
+  }
+  .stock-preview th:last-child,
+  .stock-preview td {
+    text-align: end;
+    inline-size: 36%;
+  }
+  .stock-preview small {
+    display: block;
+  }
+  .package-import summary {
+    padding-block: var(--smrt-spacing-2, 0.5rem);
+    cursor: pointer;
+  }
   .package-import ul {
     padding-inline-start: var(--smrt-spacing-5, 1.25rem);
   }
@@ -312,6 +392,20 @@ function choose(next: File | undefined) {
     border: var(--smrt-hairline);
     border-radius: var(--smrt-radius-medium);
     background: var(--smrt-color-surface-container-low);
+  }
+  .stock-location,
+  .stock-preview th,
+  .package-import summary {
+    font-weight: var(--smrt-typography-weight-semibold);
+  }
+  .stock-preview small,
+  .stock-preview caption {
+    color: var(--smrt-color-on-surface-variant);
+    font-weight: var(--smrt-typography-weight-normal);
+  }
+  .stock-preview th,
+  .stock-preview td {
+    border-block-end: var(--smrt-hairline);
   }
   .field label {
     font-weight: var(--smrt-typography-weight-semibold);

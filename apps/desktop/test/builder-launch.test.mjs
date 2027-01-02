@@ -92,6 +92,7 @@ async function withSidecar(root, launch, stock, check) {
       signal: AbortSignal.timeout(20_000),
       ...options,
     });
+  let completed = false;
   try {
     let health;
     const until = Date.now() + 30_000;
@@ -129,12 +130,14 @@ async function withSidecar(root, launch, stock, check) {
       .join('; ');
     assert.ok(cookie);
     await check({ request, cookie, origin });
+    completed = true;
   } finally {
     sidecar.kill('SIGTERM');
     const timeout = setTimeout(() => sidecar.kill('SIGKILL'), 10_000);
     const [exitCode] = await closed;
     clearTimeout(timeout);
-    assert.equal(exitCode, 0);
+    // A failed boot or application assertion already explains the failure.
+    if (completed) assert.equal(exitCode, 0);
   }
 }
 

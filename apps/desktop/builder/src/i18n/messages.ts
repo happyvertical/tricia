@@ -2031,6 +2031,12 @@ export const M = defineMessages({
   'app_shell.package_import.assistant': 'Use your assistant',
   'app_shell.package_import.disclosure':
     'For other layouts, connect an assistant. It receives sheet names, detected headings that may include cell values, column types, row counts, available operations and your note. You must confirm before sending to a remote assistant.',
+  'app_shell.package_import.details': 'Details',
+  'app_shell.package_import.location': 'Stock for {location}',
+  'app_shell.package_import.preview_partial': 'First {shown} of {total} products',
+  'app_shell.package_import.preview_all': 'Showing {shown} of {total} products',
+  'app_shell.package_import.product': 'Product',
+  'app_shell.package_import.quantity': 'Quantity',
   'app_shell.package_import.title': 'Add records to this app',
   'app_shell.package_import.intro':
     'Choose an .xlsx file with records such as products and stock counts. Import new lists separately. Past sales are unavailable. Save dates as text for text fields.',

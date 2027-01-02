@@ -10,6 +10,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   realpathSync,
   renameSync,
   rmSync,
@@ -19,7 +20,7 @@ import {
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir, tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import test from 'node:test';
 import {
   appleBridgeArguments,
@@ -250,8 +251,49 @@ function promotionFixture(t) {
   return { directory, writeData, readData, find };
 }
 
+function createCodexTemp(directory) {
+  const tools = join(directory, 'home/.codex/tmp/arg0-macos/codex-arg0-test');
+  mkdirSync(tools, { recursive: true });
+  writeFileSync(join(directory, 'home/.codex/config.toml'), 'keep');
+  for (const name of ['applypatch', 'apply_patch'])
+    symlinkSync(join(directory, 'outside'), join(tools, name));
+  return tools;
+}
+
+test('promotion skips only generated Codex temporary data and leaves live links untouched', async (t) => {
+  const { directory, readData, find } = promotionFixture(t);
+  const tools = createCodexTemp(directory);
+  const outside = join(directory, 'outside');
+  writeFileSync(outside, 'outside');
+  symlinkSync('state', join(directory, 'home/internal'));
+  symlinkSync('../profile', join(directory, 'home/other-tree'));
+  symlinkSync('.codex', join(directory, 'home/codex-alias'));
+  symlinkSync('codex-alias/config.toml', join(directory, 'home/config'));
+  let started = false;
+  await runPromotion({
+    directory,
+    startCandidate: async () => {
+      const [backup] = find('before-promotion-');
+      assert.deepEqual(readData(backup), ['prior-profile', 'prior-home']);
+      assert.equal(readFileSync(join(backup, 'home/.codex/config.toml'), 'utf8'), 'keep');
+      assert.equal(readlinkSync(join(backup, 'home/internal')), 'state');
+      assert.equal(readlinkSync(join(backup, 'home/other-tree')), '../profile');
+      assert.equal(readFileSync(join(backup, 'home/config'), 'utf8'), 'keep');
+      assert.ok(!existsSync(join(backup, 'home/.codex/tmp')));
+      assert.ok(existsSync(join(backup, 'complete.json')));
+      started = true;
+    },
+    stopCandidate: async () => assert.fail('healthy candidate stopped'),
+  });
+  assert.ok(started);
+  assert.deepEqual(find('before-promotion-'), []);
+  assert.equal(readlinkSync(join(tools, 'apply_patch')), outside);
+  assert.equal(readFileSync(outside, 'utf8'), 'outside');
+});
+
 test('failed candidate restores the verified complete data pair before restarting previous host', async (t) => {
   const { directory, writeData, readData, find } = promotionFixture(t);
+  const tools = createCodexTemp(directory);
   let stopped = false;
   let restarted = false;
   await assert.rejects(
@@ -260,6 +302,7 @@ test('failed candidate restores the verified complete data pair before restartin
       startCandidate: async () => {
         assert.ok(existsSync(join(directory, 'promotion-recovery.json')));
         writeData('candidate');
+        writeFileSync(join(directory, 'home/.codex/config.toml'), 'candidate');
         throw new Error('candidate unhealthy');
       },
       stopCandidate: async () => {
@@ -268,6 +311,8 @@ test('failed candidate restores the verified complete data pair before restartin
       restartPrevious: async () => {
         assert.ok(stopped);
         assert.deepEqual(readData(), ['prior-profile', 'prior-home']);
+        assert.equal(readFileSync(join(directory, 'home/.codex/config.toml'), 'utf8'), 'keep');
+        assert.ok(!existsSync(join(directory, 'home/.codex/tmp')));
         assert.ok(!existsSync(join(directory, 'promotion-recovery.json')));
         restarted = true;
       },
@@ -279,6 +324,11 @@ test('failed candidate restores the verified complete data pair before restartin
   const [failed] = find('failed-promotion-');
   assert.deepEqual(readData(backup), ['prior-profile', 'prior-home']);
   assert.deepEqual(readData(failed), ['candidate-profile', 'candidate-home']);
+  assert.ok(!existsSync(join(backup, 'home/.codex/tmp')));
+  assert.equal(
+    readlinkSync(join(failed, relative(directory, tools), 'applypatch')),
+    join(directory, 'outside'),
+  );
   assert.equal(statSync(backup).mode & 0o777, 0o700);
   assert.equal(statSync(failed).mode & 0o777, 0o700);
   assert.ok(existsSync(join(backup, 'complete.json')));
@@ -300,12 +350,18 @@ test('incomplete promotion backup never starts a candidate or restores incomplet
       },
       {
         copy(source, destination, options) {
-          if (source === join(directory, 'home')) throw new Error('copy interrupted');
+          if (source === join(directory, 'home')) {
+            readFileSync(join(directory, 'private-copy-detail'));
+          }
           cpSync(source, destination, options);
         },
       },
     ),
-    /Incomplete pre-promotion backup/,
+    (error) => {
+      assert.match(error.message, /Incomplete pre-promotion backup.*ENOENT/);
+      assert.doesNotMatch(error.message, /private-copy-detail/);
+      return true;
+    },
   );
   assert.ok(restarted);
   const [backup] = find('before-promotion-');
@@ -367,6 +423,77 @@ test('promotion backup rejects data links outside the two verified data trees', 
     /Incomplete pre-promotion backup/,
   );
   assert.ok(restarted);
+});
+
+for (const path of ['home/.codex/tmp', 'home/.codex/tmp-other', 'profile/.codex/tmp']) {
+  test(`promotion rejects a linked ${path} without exposing the link target`, async (t) => {
+    const { directory, find } = promotionFixture(t);
+    const link = join(directory, path);
+    mkdirSync(dirname(link), { recursive: true });
+    symlinkSync(join(directory, 'private-target'), link);
+    await assert.rejects(
+      runPromotion({
+        directory,
+        startCandidate: async () => assert.fail('candidate started with an unsafe link'),
+        stopCandidate: async () => assert.fail('candidate never started'),
+      }),
+      (error) => {
+        assert.match(error.message, /Incomplete pre-promotion backup.*escaping symlink/);
+        assert.doesNotMatch(error.message, /private-target/);
+        return true;
+      },
+    );
+    assert.ok(!existsSync(join(find('before-promotion-')[0], 'complete.json')));
+  });
+}
+
+test('promotion refuses a retained link into excluded temporary data', async (t) => {
+  const { directory } = promotionFixture(t);
+  createCodexTemp(directory);
+  symlinkSync('tmp/arg0-macos', join(directory, 'home/.codex/commands'));
+  await assert.rejects(
+    runPromotion({
+      directory,
+      startCandidate: async () => assert.fail('candidate started with a link into temporary data'),
+      stopCandidate: async () => assert.fail('candidate never started'),
+    }),
+    /Symlink points into excluded Codex temporary data/,
+  );
+});
+
+for (const target of [
+  'codex-alias/tmp/arg0-macos',
+  'codex-alias/tmp/missing',
+  'codex-alias/tmp/../config.toml',
+]) {
+  test(`promotion refuses indirect temporary data access through ${target}`, async (t) => {
+    const { directory } = promotionFixture(t);
+    createCodexTemp(directory);
+    symlinkSync('.codex', join(directory, 'home/codex-alias'));
+    symlinkSync(target, join(directory, 'home/commands'));
+    await assert.rejects(
+      runPromotion({
+        directory,
+        startCandidate: async () => assert.fail('candidate started with a link into temporary data'),
+        stopCandidate: async () => assert.fail('candidate never started'),
+      }),
+      /Symlink points into excluded Codex temporary data/,
+    );
+  });
+}
+
+test('promotion rejects a link that escapes after resolving an alias and parent segments', async (t) => {
+  const { directory } = promotionFixture(t);
+  symlinkSync('../profile', join(directory, 'home/alias'));
+  symlinkSync('alias/../outside', join(directory, 'home/commands'));
+  await assert.rejects(
+    runPromotion({
+      directory,
+      startCandidate: async () => assert.fail('candidate started with an escaping link'),
+      stopCandidate: async () => assert.fail('candidate never started'),
+    }),
+    /escaping symlink in home/,
+  );
 });
 
 test('incomplete restoration copy cannot launch the previous host or clear recovery guard', async (t) => {

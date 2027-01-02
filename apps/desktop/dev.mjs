@@ -25,7 +25,7 @@ import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { isDeepStrictEqual } from 'node:util';
+import { getSystemErrorMap, isDeepStrictEqual } from 'node:util';
 import { approveAccess, openAccess, stopAccess } from './dev-access.mjs';
 
 const desktop = realpathSync(fileURLToPath(new URL('./', import.meta.url)));
@@ -548,12 +548,49 @@ export function applyOverlay(modules, smrt, names, pinned, exportArtifacts) {
   }
 }
 
-function artifactDigest(directory, paths, allowRelativeLinks = false) {
+class ArtifactValidationError extends Error {
+  constructor(reason, path) {
+    super(`${reason}: ${path}`);
+    this.reason = reason;
+  }
+}
+
+// Resolve one component at a time using the links recorded by lstat/readlink.
+// A lexical path or realpath alone can miss an alias, a dangling descendant,
+// or a visit to the excluded directory followed by "..".
+function verifyPromotionLinks(directory, links, excludedDirectory) {
+  for (const [file, target] of links) {
+    const path = join(directory, file);
+    let current = dirname(file);
+    let remaining = target.split(sep);
+    let hops = 0;
+    while (remaining.length) {
+      const part = remaining.shift();
+      if (!part || part === '.') continue;
+      current = join(current, part);
+      if (current === excludedDirectory)
+        throw new ArtifactValidationError('Symlink points into excluded Codex temporary data', path);
+      if (current === '.' && remaining.length) continue;
+      if (dirname(current) === '.' && !promotionTrees.includes(current))
+        throw new ArtifactValidationError(`Absolute or escaping symlink in ${file.split(sep)[0]}`, path);
+      const alias = links.get(current);
+      if (alias) {
+        if (++hops > 40) throw new ArtifactValidationError('Too many nested symlinks', path);
+        current = dirname(current);
+        remaining = [...alias.split(sep), ...remaining];
+      }
+    }
+  }
+}
+
+function artifactDigest(directory, paths, allowRelativeLinks = false, excludedDirectory) {
   const hash = createHash('sha256');
+  const links = excludedDirectory ? new Map() : undefined;
   function visit(file) {
     const path = join(directory, file);
     const stat = lstatSync(path);
     if (stat.isDirectory()) {
+      if (file === excludedDirectory) return;
       hash.update(JSON.stringify([file, 'directory']));
       for (const child of readdirSync(path).sort()) visit(join(file, child));
     } else if (stat.isFile()) {
@@ -568,14 +605,19 @@ function artifactDigest(directory, paths, allowRelativeLinks = false) {
         return local !== '..' && !local.startsWith(`..${sep}`) && !isAbsolute(local);
       });
       if (isAbsolute(target) || !contained) {
-        throw new Error(`Snapshot symlink escapes its private build: ${path}`);
+        const reason = excludedDirectory
+          ? `Absolute or escaping symlink in ${file.split(sep)[0]}`
+          : 'Snapshot symlink escapes its private build';
+        throw new ArtifactValidationError(reason, path);
       }
+      links?.set(file, target);
       hash.update(JSON.stringify([file, 'symlink', target]));
     } else {
-      throw new Error(`Artifact must contain ordinary files and directories: ${path}`);
+      throw new ArtifactValidationError('Artifact must contain ordinary files and directories', path);
     }
   }
   for (const path of paths) visit(path);
+  if (links) verifyPromotionLinks(directory, links, excludedDirectory);
   return hash.digest('hex');
 }
 
@@ -830,24 +872,36 @@ export function copyBuildSnapshot(source, destination) {
 }
 
 const promotionTrees = ['profile', 'home'];
+const codexTemp = join('home', '.codex', 'tmp');
 const recoveryPath = (directory) => join(directory, 'promotion-recovery.json');
+
+function backupFailureReason(error) {
+  // File names, link targets and arbitrary error messages may contain private data.
+  if (error instanceof ArtifactValidationError) return error.reason;
+  return (
+    getSystemErrorMap().get(error?.errno)?.[0] ?? 'could not verify or copy the stopped profile and home'
+  );
+}
 
 function createPromotionBackup(directory, copy) {
   const backup = mkdtempSync(join(directory, 'before-promotion-'));
   try {
-    const digest = artifactDigest(directory, promotionTrees, true);
-    for (const name of promotionTrees) copy(join(directory, name), join(backup, name), copyMode);
-    if (
-      artifactDigest(backup, promotionTrees, true) !== digest ||
-      artifactDigest(directory, promotionTrees, true) !== digest
-    ) {
-      throw new Error('Pre-promotion data changed during backup');
+    // Codex regenerates its temporary command links. Skip only this directory
+    // in the live source. Copies and restored data must match in full.
+    const sourceDigest = () => artifactDigest(directory, promotionTrees, true, codexTemp);
+    const digest = sourceDigest();
+    const tempPath = join(directory, codexTemp);
+    const filter = (path) => path !== tempPath || !lstatSync(path).isDirectory();
+    for (const name of promotionTrees)
+      copy(join(directory, name), join(backup, name), { ...copyMode, filter });
+    if (artifactDigest(backup, promotionTrees, true) !== digest || sourceDigest() !== digest) {
+      throw new ArtifactValidationError('Pre-promotion data changed during backup', directory);
     }
     writeJson(join(backup, 'complete.json'), { digest });
     return backup;
   } catch (error) {
     throw new Error(
-      `Incomplete pre-promotion backup retained at ${backup}; candidate was never started`,
+      `Incomplete pre-promotion backup retained at ${backup}; candidate was never started. ${backupFailureReason(error)}`,
       { cause: error },
     );
   }
