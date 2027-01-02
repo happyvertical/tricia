@@ -274,6 +274,22 @@ through the packages' existing operations. The desktop launch test uses a
 synthetic Excel workbook and a fixed mapping to exercise review, a repeated
 save and restart without sending anything to a provider.
 
+## Sales and stock integration
+
+This integration requires the recipe factories, transaction host and local
+PDF intake changes in [SMRT #6787](https://github.com/happyvertical/smrt/issues/6787).
+It is for local testing with the corresponding SDK build until all desktop
+pins can move to one published release. The normal 0.83.4 install lacks
+these APIs.
+
+Choose **Sales and stock** and approve the template. Import opening stock,
+then use **Actions** to approve the location and the unit for each SKU.
+Drafting an order leaves stock unchanged. Posting takes stock, replaying
+the same request leaves the quantity alone, and reversing it returns the
+units. The launch test checks a three-unit sale, retry and reversal.
+PDF intake is available to the local desktop owner and shares the workbook
+queue. Existing Stock and orders installations keep their selected profile.
+
 ## Profiles and storage
 
 Fresh installations open the builder using `runtime`. Existing App Shell

@@ -1,0 +1,22 @@
+{
+  "id": "sales-and-stock",
+  "name": "Sales and stock",
+  "description": "Keep customers and products, receive stock and record sales that reduce stock.",
+  "icon": "receipt",
+  "template": {
+    "format": 1,
+    "definition": {
+      "format": 1,
+      "name": "Sales and stock",
+      "recipes": [
+        "products.simple",
+        "inventory.stock",
+        "profiles.identity",
+        "commerce.customers",
+        "commerce.sales",
+        "commerce.market-stock"
+      ],
+      "models": {}
+    }
+  }
+}

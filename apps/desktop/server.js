@@ -16,6 +16,7 @@ const selected = await selectTriciaProfile({
 process.env.SMRT_DATA_DIR = selected.dataDirectory;
 
 if (selected.profile === 'builder') {
+  process.env.SMRT_APP_SHELL_DOCUMENTS = '1';
   process.env.SMRT_APP_SHELL_PACKAGES = builderPackages.join(',');
   process.env.SMRT_APP_SHELL_PACKAGES_FROM = fileURLToPath(import.meta.url);
   process.env.SMRT_APP_SHELL_TEMPLATES_DIR = fileURLToPath(

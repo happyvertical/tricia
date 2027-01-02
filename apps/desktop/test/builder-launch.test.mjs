@@ -468,3 +468,81 @@ test('the packed inventory starter saves a reviewed workbook once and reopens th
     assert.deepEqual(products.map((row) => row.name).sort(), ['Raisin bun', 'Seeded rye']);
   });
 });
+
+test('a reviewed stock sheet supplies a sale and its reversal on the local desktop', {
+  timeout: 150_000,
+  skip: process.platform === 'win32' && 'This probe checks graceful POSIX shutdown',
+}, async (t) => {
+  const { stockWorkbook } = await import('./support/stock-workbook.mjs');
+  const { randomUUID } = await import('node:crypto');
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'tricia-market-launch-')));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  await withSidecar(root, 1, false, async (session) => {
+    const { request, cookie, origin } = session;
+    const json = async (response, status = 200) => {
+      assert.equal(response.status, status, await response.clone().text());
+      return response.json();
+    };
+    const read = async (path) => json(await request(path, { headers: { cookie } }));
+    const post = await approveStarter(session, 'sales-and-stock');
+    assert.deepEqual((await read('/api/shell/documents/items')).items, []);
+    const workbook = await stockWorkbook();
+    const load = async (step, details) => {
+      const body = new FormData();
+      body.set('workbook', workbook, 'stock.xlsx');
+      for (const [key, value] of Object.entries(details)) body.set(key, value);
+      return json(
+        await request(`/api/shell/import/packages/${step}`, {
+          method: 'POST',
+          headers: { cookie, origin },
+          body,
+        }),
+      );
+    };
+    const { review, mapping } = await load('stock', {});
+    await load('apply', { mapping: JSON.stringify(mapping), reviewed: review.fingerprint });
+    const setupRoute = '/api/shell/market-stock';
+    const { setup } = await read(setupRoute);
+    assert.equal(setup.settings, null);
+    assert.equal(setup.locations.length, 1);
+    assert.equal(setup.products.length, 2);
+    const settings = {
+      locationId: setup.locations[0].id,
+      skuUnits: Object.fromEntries(setup.products.map(({ skuId }) => [skuId, 'each'])),
+    };
+    await json(await post(setupRoute, settings));
+    assert.deepEqual((await read(setupRoute)).setup.settings, settings);
+    const create = async (model, data) =>
+      json(await post(`/api/shell/records/${model}`, data), 201);
+    const person = await create('Profile', { name: 'Sample customer' });
+    const customer = await create('Customer', { profileId: person.id });
+    const { skuId } = setup.products.find(({ name }) => name === 'Seeded rye');
+    const available = async () => {
+      const { records } = await read('/api/shell/records/StockLevel');
+      return Number(records.find((row) => row.skuId === skuId && row.state === 'available').qty);
+    };
+    const operation = async (name, data, operationId = randomUUID()) => {
+      const response = await post(`/api/shell/package-operations/commerce.market-stock/${name}`, {
+        ...data,
+        operationId,
+        effectiveAt: '2026-12-24T12:00:00.000Z',
+      });
+      return (await json(response)).result;
+    };
+    const { receipt } = await operation('createDraftOrder', {
+      customerId: customer.id,
+      currency: 'CAD',
+      lines: [{ skuId, quantity: 3, unitPrice: 650 }],
+    });
+    assert.equal(receipt.totalAmount, 1950);
+    assert.equal(await available(), 12);
+    const order = { contractId: receipt.contractId };
+    const operationId = randomUUID();
+    await operation('postMarketSale', order, operationId);
+    assert.equal(await available(), 9);
+    assert.equal((await operation('postMarketSale', order, operationId)).replayed, true);
+    assert.equal(await available(), 9);
+    await operation('reverseMarketSale', order);
+    assert.equal(await available(), 12);
+  });
+});
