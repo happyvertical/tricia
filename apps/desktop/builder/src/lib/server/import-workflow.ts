@@ -705,6 +705,70 @@ export function workbookConsentResponse(error: unknown): Response {
   return json({ error: error.disclosure, consent: error.token }, error.status);
 }
 
+export function createWorkbookConsent(
+  connection: (owner: Principal) => Promise<{
+    identity: string;
+    local: boolean;
+    label: string;
+  }>,
+) {
+  // Only an owner-confirmed submission can turn this short-lived challenge
+  // into a durable grant. There is at most one pending approval per owner.
+  const pendingConsent = new Map<
+    string,
+    { token: string; scope: string; expires: number }
+  >();
+  const authorize = async (
+    owner: Principal,
+    action: 'upload' | 'revision' | 'retry' | 'package',
+    scope: unknown,
+    consent?: string | null,
+    previous?: string,
+  ): Promise<string | undefined> => {
+    const selected = await connection(owner).catch((error) => {
+      if (error instanceof HttpError) throw error;
+      throw new HttpError(
+        409,
+        'Connect your assistant in Settings before sending workbook context.',
+      );
+    });
+    if (selected.local || selected.identity === previous)
+      return selected.identity;
+    const actor = JSON.stringify([owner.id, owner.tenantId]);
+    const attempt = digest(JSON.stringify([action, scope, selected.identity]));
+    const pending = pendingConsent.get(actor);
+    if (
+      pending &&
+      pending.scope === attempt &&
+      pending.token === consent &&
+      pending.expires > Date.now()
+    ) {
+      pendingConsent.delete(actor);
+      return selected.identity;
+    }
+    const token = randomUUID();
+    pendingConsent.set(actor, {
+      token,
+      scope: attempt,
+      expires: Date.now() + 5 * 60_000,
+    });
+    if (action === 'package')
+      throw new WorkbookConsentRequired(
+        token,
+        `Send workbook structure to ${selected.label}? This includes sheet and column names, types, row counts, available operations and your note. The workbook and its data rows stay here.`,
+      );
+    const prior =
+      action === 'upload'
+        ? ''
+        : ' The prior design and your revision instructions may also be sent.';
+    throw new WorkbookConsentRequired(
+      token,
+      `Send workbook structure to ${selected.label}? This can include sheet and column names, types, row counts, relationship hints and design checks. The workbook file and sample rows stay here.${prior}`,
+    );
+  };
+  return Object.assign(authorize, { clear: () => pendingConsent.clear() });
+}
+
 export function createShellImportService(options: ShellImportOptions) {
   const { db, root } = options;
   const newWorkflow =
@@ -862,56 +926,9 @@ export function createShellImportService(options: ShellImportOptions) {
     db,
     ...options.assistant,
   });
-  // Only an owner-confirmed submission can turn this short-lived challenge
-  // into a durable grant. There is at most one pending approval per owner.
-  const pendingConsent = new Map<
-    string,
-    { token: string; scope: string; expires: number }
-  >();
-  const authorizeModel = async (
-    owner: Principal,
-    action: 'upload' | 'revision' | 'retry',
-    scope: unknown,
-    consent?: string | null,
-    previous?: string,
-  ): Promise<string | undefined> => {
-    if (options.tracked || options.ready) return;
-    const selected = await assistant.connection(owner).catch((error) => {
-      if (error instanceof HttpError) throw error;
-      throw new HttpError(
-        409,
-        'Connect your assistant in Settings before sending workbook context.',
-      );
-    });
-    if (selected.local || selected.identity === previous)
-      return selected.identity;
-    const actor = JSON.stringify([owner.id, owner.tenantId]);
-    const attempt = digest(JSON.stringify([action, scope, selected.identity]));
-    const pending = pendingConsent.get(actor);
-    if (
-      pending &&
-      pending.scope === attempt &&
-      pending.token === consent &&
-      pending.expires > Date.now()
-    ) {
-      pendingConsent.delete(actor);
-      return selected.identity;
-    }
-    const token = randomUUID();
-    pendingConsent.set(actor, {
-      token,
-      scope: attempt,
-      expires: Date.now() + 5 * 60_000,
-    });
-    const prior =
-      action === 'upload'
-        ? ''
-        : ' The prior design and your revision instructions may also be sent.';
-    throw new WorkbookConsentRequired(
-      token,
-      `Send workbook structure to ${selected.label}? This can include sheet and column names, types, row counts, relationship hints and design checks. The workbook file and sample rows stay here.${prior}`,
-    );
-  };
+  const consent = createWorkbookConsent(assistant.connection);
+  const authorizeModel = (...args: Parameters<typeof consent>) =>
+    options.tracked || options.ready ? undefined : consent(...args);
   const expectedConnection = (row: AppImport): string | undefined => {
     const grant = details(row).connectionGrant;
     if (!grant && !options.ready && !options.tracked)
@@ -3995,7 +4012,7 @@ export function createShellImportService(options: ShellImportOptions) {
       });
     },
     dispose() {
-      pendingConsent.clear();
+      consent.clear();
       setWorkingCopyReplaced(null);
       unsubscribe();
       kit.dispose();
@@ -4005,14 +4022,17 @@ export function createShellImportService(options: ShellImportOptions) {
 }
 
 /** Raw binary body keeps the JSON route's 1 MiB ceiling out of this path. */
-export async function readUpload(request: Request): Promise<Uint8Array> {
+export async function readUpload(
+  request: Request,
+  maxBytes = IMPORT_MAX_BYTES,
+): Promise<Uint8Array> {
   const length = Number(request.headers.get('content-length'));
   const tooLarge = () =>
     new HttpError(
       413,
       'This workbook is larger than 25 MB. Save a smaller workbook and try again.',
     );
-  if (length > IMPORT_MAX_BYTES) throw tooLarge();
+  if (length > maxBytes) throw tooLarge();
   const reader = request.body?.getReader();
   if (!reader) throw new HttpError(400, 'Choose a workbook to import.');
   const chunks: Uint8Array[] = [];
@@ -4022,7 +4042,7 @@ export async function readUpload(request: Request): Promise<Uint8Array> {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > IMPORT_MAX_BYTES) {
+      if (size > maxBytes) {
         await reader.cancel();
         throw tooLarge();
       }

@@ -11,6 +11,7 @@ import {
   type AssistantTurnDriver,
   AssistantTurnUserError,
   chatClientForTracking,
+  runAssistantTurn,
   runWorkflowStepTurn,
   type WorkflowStepTurnOptions,
 } from '@happyvertical/smrt-chat';
@@ -355,7 +356,7 @@ export function createImportAssistant(
       input: {
         engine?: AssistantEngineId;
         prompt: ResolvedPrompt;
-        parent: WorkflowStepTurnOptions['tracking']['parent'];
+        parent?: WorkflowStepTurnOptions['tracking']['parent'];
         signal: AbortSignal;
         expectedConnection?: string;
         tracked?: TrackedAiClient;
@@ -446,7 +447,7 @@ export function createImportAssistant(
         engine === 'claude-code' || engine === 'codex'
           ? options.driver
           : undefined;
-      const result = await runWorkflowStepTurn({
+      const optionsForTurn = {
         // The built-in runner replaces ai with the tracked client before calling it.
         ai: ai ?? {
           chat: async () => {
@@ -466,8 +467,14 @@ export function createImportAssistant(
             (ollama ? OLLAMA_IMPORT_DEFAULT_TOKENS : IMPORT_MAX_TOKENS),
           IMPORT_MAX_TOKENS,
         ),
-        tracking: { tracked, prompt: input.prompt, parent: input.parent },
-      });
+        tracking: { tracked, prompt: input.prompt },
+      };
+      const result = input.parent
+        ? await runWorkflowStepTurn({
+            ...optionsForTurn,
+            tracking: { ...optionsForTurn.tracking, parent: input.parent },
+          })
+        : await standaloneProposal(optionsForTurn);
       if (input.expectedConnection) {
         const current = await connection(owner);
         if (current.identity !== input.expectedConnection)
@@ -476,4 +483,37 @@ export function createImportAssistant(
       return result;
     },
   };
+}
+
+/** A single proposal has no workflow job. Use the same pinned binding and
+ * tracked tool-free turn as a workflow step, without a parent handoff. */
+async function standaloneProposal(
+  options: Omit<WorkflowStepTurnOptions, 'tracking'> & {
+    tracking: Omit<WorkflowStepTurnOptions['tracking'], 'parent'>;
+  },
+): Promise<string> {
+  let failure: unknown;
+  const turn = runAssistantTurn({
+    ...options,
+    db: options.tracking.tracked.db,
+    systemPrompt: options.tracking.prompt.text,
+    userMessage: 'Return only the requested JSON.',
+    tools: [],
+    extraTools: [],
+    clientTools: [],
+    maxSteps: 1,
+    toolChoice: 'none',
+    onError: (error) => {
+      failure = error;
+    },
+  });
+  let result: Awaited<ReturnType<typeof turn.next>>;
+  do {
+    result = await turn.next();
+  } while (!result.done);
+  if (failure) throw failure;
+  options.signal?.throwIfAborted();
+  if (!['stop', 'no_tools'].includes(result.value.stoppedReason))
+    throw new Error('The workbook proposal did not finish.');
+  return result.value.content;
 }
