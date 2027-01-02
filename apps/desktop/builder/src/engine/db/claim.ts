@@ -22,12 +22,16 @@ const MAX_HEARTBEAT_FAILURES = 3;
 /** Is `e` the kind of error that says the connection, not the statement, failed? */
 function isConnectionError(e: unknown): boolean {
   const x = e as { code?: string; message?: string } | undefined;
-  const code = String(x?.code ?? '');
+  // The SQL adapter can wrap a socket reset in a query error, preserving
+  // its code only in the diagnostic. Trigger the same lock proof in that
+  // case. The proof still decides whether the host must stop.
+  const message = String(x?.message ?? '');
+  const code = String(x?.code ?? /\bcode=(\w+)\b/.exec(message)?.[1] ?? '');
   return (
     code.startsWith('08') ||
     code.startsWith('57P') ||
     ['ECONNRESET', 'EPIPE', 'ETIMEDOUT', 'ECONNREFUSED'].includes(code) ||
-    /connection|terminat/i.test(String(x?.message ?? ''))
+    /connection|terminat/i.test(message)
   );
 }
 
