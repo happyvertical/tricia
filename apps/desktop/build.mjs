@@ -102,7 +102,7 @@ try {
 // here from Tricia's source against the exact same frozen production tree.
 const output = join(desktop, 'build/builder');
 mkdirSync(output, { recursive: true });
-cpSync(join(desktop, 'templates'), join(output, 'templates'), { recursive: true });
+cpSync(join(desktop, 'src', 'templates'), join(output, 'templates'), { recursive: true });
 for (const file of ['bin', 'build', 'dist', 'package.json', 'LICENSE']) {
   cpSync(join(builder, file), join(output, file), { recursive: true });
 }
