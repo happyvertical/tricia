@@ -569,10 +569,16 @@ function verifyPromotionLinks(directory, links, excludedDirectory) {
       if (!part || part === '.') continue;
       current = join(current, part);
       if (current === excludedDirectory)
-        throw new ArtifactValidationError('Symlink points into excluded Codex temporary data', path);
+        throw new ArtifactValidationError(
+          'Symlink points into excluded Codex temporary data',
+          path,
+        );
       if (current === '.' && remaining.length) continue;
       if (dirname(current) === '.' && !promotionTrees.includes(current))
-        throw new ArtifactValidationError(`Absolute or escaping symlink in ${file.split(sep)[0]}`, path);
+        throw new ArtifactValidationError(
+          `Absolute or escaping symlink in ${file.split(sep)[0]}`,
+          path,
+        );
       const alias = links.get(current);
       if (alias) {
         if (++hops > 40) throw new ArtifactValidationError('Too many nested symlinks', path);
@@ -613,7 +619,10 @@ function artifactDigest(directory, paths, allowRelativeLinks = false, excludedDi
       links?.set(file, target);
       hash.update(JSON.stringify([file, 'symlink', target]));
     } else {
-      throw new ArtifactValidationError('Artifact must contain ordinary files and directories', path);
+      throw new ArtifactValidationError(
+        'Artifact must contain ordinary files and directories',
+        path,
+      );
     }
   }
   for (const path of paths) visit(path);
@@ -879,7 +888,8 @@ function backupFailureReason(error) {
   // File names, link targets and arbitrary error messages may contain private data.
   if (error instanceof ArtifactValidationError) return error.reason;
   return (
-    getSystemErrorMap().get(error?.errno)?.[0] ?? 'could not verify or copy the stopped profile and home'
+    getSystemErrorMap().get(error?.errno)?.[0] ??
+    'could not verify or copy the stopped profile and home'
   );
 }
 
