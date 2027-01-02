@@ -27,7 +27,7 @@ a local runtime bundle by passing its output path as `TRICIA_TEST_BUNDLE` to
 ## Desktop shell capabilities
 
 Both the builder and existing Stock and orders installations use SMRT's
-[standalone preset](https://github.com/happyvertical/smrt/blob/v0.83.4/packages/smrt-web/agents/shell-capabilities.md).
+[standalone preset](https://github.com/happyvertical/smrt/blob/v0.84.2/packages/smrt-web/agents/shell-capabilities.md).
 The build checks it against each macOS, Linux and Windows package's installed
 shell. Each profile keeps its own data root and the existing owner sign-in.
 The app works without internet while the local Node sidecar is running.
@@ -164,7 +164,7 @@ Tricia version for local markers.
 
 After selecting the profile and before starting either host, the trusted macOS
 sidecar registers the packaged model control through
-[`@happyvertical/smrt-macos/managed-inference`](https://github.com/happyvertical/smrt/tree/v0.83.4/packages/smrt-macos).
+[`@happyvertical/smrt-macos/managed-inference`](https://github.com/happyvertical/smrt/tree/v0.84.2/packages/smrt-macos).
 SMRT verifies the runtime and model files. Tricia supplies the SDK transfer
 adapter. The packaged runtime targets Apple silicon. Linux, Windows and browser
 sessions display the planned model without loading the Mac installer.

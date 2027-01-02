@@ -369,8 +369,9 @@ export function createNativeCookbookRecipes(options: {
     const requiredModels = coveredModels(catalog, cookbook);
     // A stock recipe may keep models brought by a sibling. Verify their storage
     // without adding those models to the cookbook's exposed lists.
-    for (const recipe of activeRecipes)
+    for (const recipe of activeRecipes) {
       for (const id of recipe.keeps ?? []) requiredModels.add(id);
+    }
     const modelIds = [];
     for (const qualifiedName of requiredModels) {
       const model = ObjectRegistry.getExposureModel(qualifiedName);

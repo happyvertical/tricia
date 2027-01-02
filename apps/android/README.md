@@ -11,7 +11,7 @@ can replace the existing app.
 
 ## Standalone test packaging
 
-[SMRT Android](https://github.com/happyvertical/smrt/tree/v0.83.4/packages/smrt-android)
+[SMRT Android](https://github.com/happyvertical/smrt/tree/v0.84.2/packages/smrt-android)
 now requires an explicit server bundle. Use Node 26, JDK 21, Android SDK 36
 (`ANDROID_HOME`) and the NDK (`ANDROID_NDK_HOME`). The device must run Android
 10 or newer on ARM64.
@@ -64,14 +64,14 @@ published Android host. It checks the APK report against the
 For an emulator check, capture a note and a photo with networking disabled,
 force-stop, reopen and inspect the saved row. Reinstall the same build with
 `adb -s "$serial" install -r "$apk"` and check again. Reconnect, complete
-sign-in and return to **Offline**. The [SMRT emulator fixture](https://github.com/happyvertical/smrt/blob/v0.83.4/packages/smrt-android/COMPOSITION-PROOF.md)
+sign-in and return to **Offline**. The [SMRT emulator fixture](https://github.com/happyvertical/smrt/blob/v0.84.2/packages/smrt-android/COMPOSITION-PROOF.md)
 can simulate the browser return on a disposable emulator. Use the debug
 package name for its browser callback. Keep test trust settings and provider
 fixtures out of the Tricia build.
 
 ## Hosted Android test build
 
-[SMRT Android 0.83.4](https://github.com/happyvertical/smrt/blob/v0.83.4/packages/smrt-android/CLOUD-SESSION.md)
+[SMRT Android 0.84.2](https://github.com/happyvertical/smrt/blob/v0.84.2/packages/smrt-android/CLOUD-SESSION.md)
 can open a hosted Tricia site and hand sign-in to the system browser. The
 hosted APK needs no local server bundle, native bridge or NDK. Keep the
 checked-in configuration standalone.
