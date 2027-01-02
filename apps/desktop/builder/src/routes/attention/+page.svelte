@@ -39,9 +39,15 @@ const attention = $derived(data.attention);
         <div class="smrt-app-shell__card" data-smrt-part="panel">
           <AttentionItemCard item={entry}>
             <p class="smrt-app-shell__sub">
-              {entry.data.kind === 'approval'
-                ? shellT(ShellM['app_shell.attention.kind_approval'])
-                : shellT(ShellM['app_shell.attention.kind_change'])}
+              {#if entry.data.kind === 'approval'}
+                {shellT(ShellM['app_shell.attention.kind_approval'])}
+              {:else if entry.data.kind === 'document'}
+                {shellT(ShellM[entry.data.failed
+                  ? 'app_shell.documents.state_failed'
+                  : 'app_shell.documents.state_unresolved'])}
+              {:else}
+                {shellT(ShellM['app_shell.attention.kind_change'])}
+              {/if}
             </p>
           </AttentionItemCard>
         </div>

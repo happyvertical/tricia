@@ -11,6 +11,12 @@ import { appsRestHandle } from '#lib/server/apps-rest.js';
 import { localPlace, startBackups, stopBackups } from '#lib/server/backup.js';
 import { settlePendingRestore } from '#lib/server/backup-restore.js';
 import { installChangeReview } from '#lib/server/change-review.js';
+import {
+  registerDocumentJobs,
+  releaseDocuments,
+  startDocuments,
+  stopDocuments,
+} from '#lib/server/documents.js';
 import { registerEmbeddedDrain } from '#lib/server/embed-slot.js';
 import { installErrorReporting } from '#lib/server/error-reporting.js';
 import { closeAllStreams } from '#lib/server/events.js';
@@ -95,16 +101,20 @@ export const init = async () => {
         endStreams: closeAllStreams,
         stopWork: async () => {
           stopHostedProvisioning();
+          // The document being read finishes; no new one starts (#6711).
+          const documents = stopDocuments();
           await Promise.all([
             settleHostedProvisioning(),
-            stopShellImports(),
+            stopShellImports(documents),
             // Method runs in flight finish (at most 5 s); no new one starts.
             drainMethodRunner(),
             // Phones have their own listener in this process (#6447).
             stopPhoneAccess(),
             // A backup in progress finishes; what is due waits (#6445).
             stopBackups(),
+            documents,
           ]);
+          releaseDocuments();
         },
       }),
       // One-shot operator commands (`smrt-app-shell migrate-to-postgres`,
@@ -178,7 +188,18 @@ export const init = async () => {
   keepOwnerHandoffFresh(runtime);
   // Backups run by themselves from here on (#6445). Nothing waits for them.
   if (!building) void startBackups(runtime);
-  await shellImports().catch(() => {
+  // Document intake (#6711), where the product turned it on. Its job handler
+  // is registered before any job runner of this process starts: smrt-jobs
+  // closes registration then.
+  if (!building) await registerDocumentJobs();
+  const startQueue = async () => {
+    await startDocuments().catch(() => {
+      process.stderr.write(
+        'Documents are not being read yet. The next start will try again.\n',
+      );
+    });
+  };
+  await shellImports(building ? undefined : startQueue).catch(() => {
     process.stderr.write(
       'Workbook imports are unavailable. Opening Import will try again.\n',
     );

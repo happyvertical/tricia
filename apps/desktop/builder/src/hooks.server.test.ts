@@ -27,6 +27,10 @@ const mocks = vi.hoisted(() => ({
   stopBackups: vi.fn(),
   settleRestore: vi.fn(),
   stopPhones: vi.fn(),
+  registerDocuments: vi.fn(),
+  startDocuments: vi.fn(),
+  stopDocuments: vi.fn(),
+  releaseDocuments: vi.fn(),
   env: { dev: false, building: false },
 }));
 // Isolate the actual owning final hook; external auth/metering hooks retain their own suites.
@@ -73,6 +77,12 @@ vi.mock('#lib/server/backup.js', () => ({
   startBackups: mocks.startBackups,
   stopBackups: mocks.stopBackups,
 }));
+vi.mock('#lib/server/documents.js', () => ({
+  registerDocumentJobs: mocks.registerDocuments,
+  startDocuments: mocks.startDocuments,
+  stopDocuments: mocks.stopDocuments,
+  releaseDocuments: mocks.releaseDocuments,
+}));
 vi.mock('#lib/server/backup-restore.js', () => ({
   settlePendingRestore: mocks.settleRestore,
 }));
@@ -108,6 +118,32 @@ beforeEach(() => {
   mocks.env.dev = false;
   mocks.env.building = false;
   mocks.profile.mockResolvedValue('local');
+  mocks.registerDocuments.mockResolvedValue(undefined);
+  mocks.startDocuments.mockResolvedValue(undefined);
+  mocks.stopDocuments.mockResolvedValue(undefined);
+  mocks.stopImports.mockResolvedValue(undefined);
+});
+it('passes the document drain to the workbook shutdown before releasing handlers', async () => {
+  mocks.imports.mockResolvedValue({});
+  mocks.createDrain.mockClear();
+  await init();
+  const { stopWork } = mocks.createDrain.mock.calls[0][0];
+  // smrt-jobs refuses while any runner of this process still runs.
+  let finish = () => {};
+  const documents = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  mocks.stopDocuments.mockReturnValueOnce(documents);
+  const stopping = stopWork();
+  expect(mocks.stopImports).toHaveBeenCalledExactlyOnceWith(documents);
+  expect(mocks.releaseDocuments).not.toHaveBeenCalled();
+  finish();
+  await expect(stopping).resolves.toBeUndefined();
+  expect(mocks.releaseDocuments).toHaveBeenCalledOnce();
+  // A refusal that is not about the documents is still reported.
+  mocks.stopImports.mockReset().mockRejectedValue(new Error('broken'));
+  await expect(stopWork()).rejects.toThrow('broken');
+  mocks.stopImports.mockReset();
 });
 it('serves the shell when import initialization or recovery fails and can retry imports lazily', async () => {
   const warn = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
@@ -166,6 +202,36 @@ it('settles a prepared restore before anything opens the data, and starts backup
   await init();
   expect(mocks.settleRestore).not.toHaveBeenCalled();
 });
+it('registers the document job handler before the import runner starts, and starts its queue after (#6711)', async () => {
+  mocks.imports.mockImplementation(
+    async (onRegistered?: () => Promise<void>) => {
+      await onRegistered?.();
+      return {};
+    },
+  );
+  await init();
+  const order = (mock: { mock: { invocationCallOrder: number[] } }) =>
+    mock.mock.invocationCallOrder[0];
+  // smrt-jobs closes handler registration once any runner has started.
+  expect(order(mocks.registerDocuments)).toBeLessThan(order(mocks.imports));
+  expect(order(mocks.startDocuments)).toBeGreaterThan(order(mocks.imports));
+  // A queue that cannot start is said once and never stops the shell.
+  const warn = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+  mocks.startDocuments.mockRejectedValueOnce(new Error('private failure'));
+  await init();
+  expect(warn).toHaveBeenCalledWith(
+    'Documents are not being read yet. The next start will try again.\n',
+  );
+  expect(JSON.stringify(warn.mock.calls)).not.toContain('private failure');
+  warn.mockRestore();
+  // Nothing of it runs while the build analyses the routes.
+  mocks.registerDocuments.mockClear();
+  mocks.startDocuments.mockClear();
+  mocks.env.building = true;
+  await init();
+  expect(mocks.registerDocuments).not.toHaveBeenCalled();
+  expect(mocks.startDocuments).not.toHaveBeenCalled();
+});
 it('hands the ordered drain to the entries once the runtime is ready, not under vite dev or build', async () => {
   mocks.imports.mockResolvedValue({});
   const drainFn = vi.fn();
@@ -184,6 +250,11 @@ it('hands the ordered drain to the entries once the runtime is ready, not under 
   expect(mocks.stopImports).toHaveBeenCalledOnce();
   expect(mocks.stopPhones).toHaveBeenCalledOnce();
   expect(mocks.stopBackups).toHaveBeenCalledOnce();
+  // The document being read finishes, then its handler is let go (#6711).
+  expect(mocks.stopDocuments).toHaveBeenCalledOnce();
+  expect(mocks.releaseDocuments.mock.invocationCallOrder[0]).toBeGreaterThan(
+    mocks.stopDocuments.mock.invocationCallOrder[0],
+  );
   // The entry starts phone access: only it has the handler (#6447).
   expect(mocks.install).toHaveBeenCalledWith(
     drainFn,

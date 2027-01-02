@@ -179,6 +179,8 @@ export interface Description {
   packageKept?: Record<string, ('create' | 'update' | 'delete')[]>;
   /** How many package operations the owner may run (#6693); absent with none. */
   packageActions?: number;
+  /** The product turned document intake on (#6711): the menu offers Documents. */
+  documents?: boolean;
   /** Set only on a staff member's filtered description (#5197): granted models, no builder detail. */
   staff?: boolean;
   /** Staff only: what this member may do with each listed model. Absent for the owner (everything). */
@@ -405,7 +407,8 @@ export type ShellEvent =
 /** What each entry of the queue carries beyond the package's fields. */
 export type AttentionData =
   | { kind: 'approval'; summary: string; requestedBy: string }
-  | { kind: 'change'; group: string };
+  | { kind: 'change'; group: string }
+  | { kind: 'document'; itemId: string; failed: boolean };
 
 /** One entry of the owner's "needs your attention" queue (`GET /api/shell/attention`). */
 export type AttentionEntry =

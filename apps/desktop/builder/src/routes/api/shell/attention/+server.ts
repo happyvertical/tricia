@@ -3,7 +3,7 @@
  *
  * `GET /api/shell/attention` -> { items: { key, sourceId, id, title, href,
  *   data }[], count: number }
- * Sources: approvals waiting for a decision, changes waiting for Apply. The
+ * Sources: approvals, changes waiting for Apply, and documents for review. The
  * tenant and recipient are the verified owner's; any failing source fails the
  * whole read (500), never an empty list (`lib/server/attention.ts`).
  */
